@@ -86,9 +86,81 @@ window.__ModuleLoader__.load({
 .jcp-stat b{display:block;font-size:22px;font-weight:650}
 .jcp-stat span{font-size:12px;color:var(--dsw-alias-label-secondary)}
 @media (max-width:720px){.jcp-page{padding:14px 12px 32px}.jcp-grid{grid-template-columns:1fr}.jcp-diff{grid-template-columns:1fr}}
+/* ── 2026-12-03 P0 体验补强 ───────────────────────────────────
+   三体 client 有 237 条 CSS 规则、中土 156 条，我们之前 48 条。
+   差距不在「好看」，在缺了这些结构：抽屉、骨架屏、筛选栏、空态出口。
+   全部只用宿主主题变量，不写死颜色 —— 暗色模式才能跟着变。 */
+.jcp-clickable{cursor:pointer;transition:border-color .15s,transform .15s}
+.jcp-clickable:hover{border-color:var(--dsw-alias-label-secondary);transform:translateY(-1px)}
+.jcp-clickable:focus-visible{outline:2px solid var(--dsw-alias-label-secondary);outline-offset:2px}
+/* 筛选栏 */
+.jcp-filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jcp-select{appearance:none;padding:7px 26px 7px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--dsw-alias-label-secondary) 50%),linear-gradient(135deg,var(--dsw-alias-label-secondary) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.jcp-select:hover{border-color:var(--dsw-alias-label-secondary)}
+.jcp-clear{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:8px;padding:6px 11px;font-size:12px;cursor:pointer;transition:color .15s,border-color .15s}
+.jcp-clear:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-secondary)}
+.jcp-count{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+/* 抽屉：侧滑详情，不打断列表 */
+.jcp-drawer-mask{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;justify-content:flex-end;z-index:60;animation:jcp-fade .16s ease-out}
+.jcp-drawer{width:min(560px,92vw);height:100%;overflow-y:auto;background:var(--dsw-alias-bg-layer-1);border-left:1px solid var(--dsw-alias-border-l1);padding:20px 22px 40px;animation:jcp-slide .2s cubic-bezier(.22,.61,.36,1)}
+.jcp-drawer-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;position:sticky;top:-20px;background:var(--dsw-alias-bg-layer-1);padding:4px 0 10px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.jcp-drawer-head h2{margin:0;font-size:20px;flex:1 1 auto}
+.jcp-drawer-close{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;flex:0 0 auto;transition:color .15s,border-color .15s}
+.jcp-drawer-close:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-secondary)}
+.jcp-drawer-body{font-size:14px;line-height:1.7}
+@keyframes jcp-fade{from{opacity:0}to{opacity:1}}
+@keyframes jcp-slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+/* 骨架屏：让读者知道「正在加载什么形状」，而不是盯一行字 */
+.jcp-skel-head{height:26px;width:210px;border-radius:8px;margin-bottom:6px;background:var(--dsw-alias-bg-layer-2);animation:jcp-pulse 1.3s ease-in-out infinite}
+.jcp-skel-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
+.jcp-skel-line{height:11px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);animation:jcp-pulse 1.3s ease-in-out infinite}
+.jcp-skel-line.w40{width:40%}
+.jcp-skel-line.w60{width:60%}
+.jcp-skel-line.w90{width:90%}
+@keyframes jcp-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+/* 空态出口 */
+.jcp-retry{margin-top:12px;appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;transition:border-color .15s}
+.jcp-retry:hover{border-color:var(--dsw-alias-label-secondary)}
+/* 行内可点链接：让读者能从「看到的名字」直接走到「这个人的档案」 */
+.jcp-link{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-color:var(--dsw-alias-border-l1);transition:color .15s,text-decoration-color .15s}
+.jcp-link:hover{color:var(--dsw-alias-label-primary);text-decoration-color:currentColor}
+.jcp-link:focus-visible{outline:2px solid var(--dsw-alias-label-secondary);outline-offset:2px;border-radius:3px}
+.jcp-chiplink{appearance:none;border:1px solid var(--dsw-alias-border-l1);cursor:pointer;font:inherit;transition:border-color .15s,color .15s}
+.jcp-chiplink:hover{border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion:reduce){.jcp-drawer-mask,.jcp-drawer,.jcp-skel-line,.jcp-skel-head{animation:none}.jcp-clickable:hover{transform:none}}
 `
 
     const PATH = '/plugins/__PLUGIN_ID__'
+
+/**
+ * 读者偏好的持久化。
+ *
+ * ⚠ 三体/中土都有本地持久化，我们之前完全没有 —— 每次刷新都回到第一个
+ *   Tab、筛选条件全丢。
+ *
+ * webview 可能拒绝 localStorage（隐私模式、存储被禁），所以每次读都回落到
+ * 内存值，而不是抛错。**丢一个偏好可以接受，丢整个页面不可以。**
+ * （这个回落写法取自 three-body-atlas 的 readPref/writePref。）
+ */
+const PREF_TAB = 'jcp:tab'
+const PREF_WORK = 'jcp:work'
+const memoryPrefs = {}
+
+function readPref(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key)
+    if (raw != null) return raw
+  } catch { /* 存储不可用，用内存值 */ }
+  return Object.prototype.hasOwnProperty.call(memoryPrefs, key) ? memoryPrefs[key] : fallback
+}
+
+function writePref(key, value) {
+  memoryPrefs[key] = String(value)
+  try {
+    window.localStorage.setItem(key, String(value))
+  } catch { /* 内存副本已经写过了 */ }
+}
 
     async function getJSON(path) {
       const res = await fetch(`${PATH}${path}`, { credentials: 'same-origin' })
@@ -180,6 +252,15 @@ window.__ModuleLoader__.load({
         cannotCompute: '算不出来（分母为 0）',
         levelCoverage: '关卡关联',
         notInAnyLevel: '个妖怪有结局但未关联到关卡',
+        searchChars: '搜索人物（姓名 / 别名 / 摘要）',
+        filterFaction: '按势力筛选',
+        filterKind: '按类型筛选',
+        allFactions: '全部势力',
+        allKinds: '全部类型',
+        clearFilters: '清空筛选',
+        noMatch: '没有匹配的人物',
+        close: '关闭',
+        retry: '重试',
         // T7 扩展（2026-12-03）
         factionTimelineTitle: '势力规模演化',
         factionMatrixTitle: '势力连接强度',
@@ -296,6 +377,15 @@ window.__ModuleLoader__.load({
         cannotCompute: 'Not computable (zero denominator)',
         levelCoverage: 'Level linkage',
         notInAnyLevel: 'demons have an outcome but are linked to no level',
+        searchChars: 'Search characters (name / alias / summary)',
+        filterFaction: 'Filter by faction',
+        filterKind: 'Filter by kind',
+        allFactions: 'All factions',
+        allKinds: 'All kinds',
+        clearFilters: 'Clear filters',
+        noMatch: 'No matching characters',
+        close: 'Close',
+        retry: 'Retry',
         // T7 extension (2026-12-03)
         factionTimelineTitle: 'Faction scale over time',
         factionMatrixTitle: 'Faction connection strength',
@@ -414,35 +504,79 @@ window.__ModuleLoader__.load({
     /** 阅读器页：一本书的详情。 */
     function Reader(props) {
       const { t, workId, onBack } = props
-      const [tab, setTab] = React.useState('overview')
+      // 上次停留的 Tab 会被记住（按作品区分），刷新后回到原处
+      const tabPrefKey = `${PREF_TAB}:${workId}`
+      const [tab, setTabState] = React.useState(() => readPref(tabPrefKey, 'overview'))
+      const setTab = (id) => { setTabState(id); writePref(tabPrefKey, id) }
       const [data, setData] = React.useState(null)
       const [error, setError] = React.useState(null)
       const [openId, setOpenId] = React.useState(null)
+      // 抽屉：侧滑详情，不打断列表（三体用这个模式，内联展开会把列表顶走）
+      const [drawer, setDrawer] = React.useState(null)
+      // 角色页筛选状态（三体有三组筛选 + 本地搜索，我们之前一个都没有）
+      const [charQuery, setCharQuery] = React.useState('')
+      const [charFaction, setCharFaction] = React.useState('')
+      const [charKind, setCharKind] = React.useState('')
 
       React.useEffect(() => {
         let alive = true
         setData(null)
         setError(null)
         setOpenId(null)
+        setDrawer(null)
         getJSON(`/bundle/${encodeURIComponent(workId)}`)
           .then((d) => { if (alive) setData(d) })
           .catch((e) => { if (alive) setError(e.message) })
         return () => { alive = false }
       }, [workId])
 
+      // Esc 关闭抽屉。键盘操作三体/中土都有，我们之前完全没有。
+      React.useEffect(() => {
+        if (!drawer) return undefined
+        const onKey = (ev) => { if (ev.key === 'Escape') setDrawer(null) }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [drawer])
+
+      // 切换作品时清空筛选，避免「换书后列表是空的」这种莫名状态
+      React.useEffect(() => {
+        setCharQuery('')
+        setCharFaction('')
+        setCharKind('')
+      }, [workId])
+
       const back = h('button', { className: 'jcp-back', onClick: onBack }, t('backToShelf'))
+
+      // 骨架屏：三体/中土都有，我们之前只有一个居中的「加载中」。
+      // 骨架让读者知道「正在加载什么形状的东西」，而不是盯着一行字。
+      if (!data && !error) {
+        return h('div', { className: 'jcp-page' },
+          h('style', null, CSS),
+          back,
+          h('div', { className: 'jcp-skel-head' }),
+          h('div', { className: 'jcp-grid' },
+            ...Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'jcp-skel-card' },
+              h('div', { className: 'jcp-skel-line w60' }),
+              h('div', { className: 'jcp-skel-line w90' }),
+              h('div', { className: 'jcp-skel-line w40' })))))
+      }
 
       if (error) {
         return h('div', { className: 'jcp-page' },
           h('style', null, CSS),
           back,
-          h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${error}`))
-      }
-      if (!data) {
-        return h('div', { className: 'jcp-page' },
-          h('style', null, CSS),
-          back,
-          h('div', { className: 'jcp-empty' }, t('loading')))
+          h('div', { className: 'jcp-empty' },
+            h('div', null, `${t('loadFailed')}：${error}`),
+            h('button', {
+              className: 'jcp-retry',
+              onClick: () => {
+                setError(null)
+                setData(null)
+                getJSON(`/bundle/${encodeURIComponent(workId)}`)
+                  .then(setData)
+                  .catch((e) => setError(e.message))
+              },
+            }, t('retry'))))
       }
 
       const chars = data.characters || []
@@ -547,25 +681,72 @@ window.__ModuleLoader__.load({
         // ── 人物：卡片可点开，展开完整档案 ──
         if (tab === 'characters') {
           if (!chars.length) return empty(t('noData'))
-          const open = openId ? chars.find((c) => c.id === openId) : null
+
+          // 本地搜索 + 筛选（三体有阵营/作品/类型三组，我们按本系列的数据给出两组）
+          const q = charQuery.trim().toLowerCase()
+          const kinds = [...new Set(chars.map((c) => c.kind).filter(Boolean))]
+          const filtered = chars.filter((c) => {
+            if (charFaction && c.faction !== charFaction) return false
+            if (charKind && c.kind !== charKind) return false
+            if (!q) return true
+            const hay = [c.name, c.nameEn, c.factionLabel, c.summary,
+              ...(c.alias || []), ...(c.tags || [])].filter(Boolean).join(' ').toLowerCase()
+            return hay.includes(q)
+          })
+          const hasFilter = Boolean(q || charFaction || charKind)
+          const clearAll = () => { setCharQuery(''); setCharFaction(''); setCharKind('') }
+
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            open ? h('div', null, charDetail(open)) : null,
-            h('div', { className: 'jcp-grid' },
-              ...chars.slice(0, 200).map((c) => h('div', {
-                key: c.id,
-                className: 'jcp-card',
-                style: { cursor: 'pointer' },
-                onClick: () => setOpenId(openId === c.id ? null : c.id),
+            // 筛选栏
+            h('div', { className: 'jcp-filterbar' },
+              h('input', {
+                className: 'jcp-input',
+                placeholder: t('searchChars'),
+                value: charQuery,
+                onChange: (e) => setCharQuery(e.target.value),
+                'aria-label': t('searchChars'),
+              }),
+              h('select', {
+                className: 'jcp-select',
+                value: charFaction,
+                onChange: (e) => setCharFaction(e.target.value),
+                'aria-label': t('filterFaction'),
               },
-                h('h3', null, c.name || c.id),
-                h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
-                  h(Faction, { label: c.factionLabel, color: factionColor.get(c.faction) }),
-                  h(Canon, { list: c.canon })),
-                h('p', null, c.summary || ''),
-                (c.relations || []).length
-                  ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 6 } },
-                      `${(c.relations || []).length} ${t('relOf')}`)
-                  : null))))
+                h('option', { value: '' }, t('allFactions')),
+                ...factions.map((f) => h('option', { key: f.id, value: f.id }, f.name))),
+              kinds.length > 1 ? h('select', {
+                className: 'jcp-select',
+                value: charKind,
+                onChange: (e) => setCharKind(e.target.value),
+                'aria-label': t('filterKind'),
+              },
+                h('option', { value: '' }, t('allKinds')),
+                ...kinds.map((k) => h('option', { key: k, value: k }, k))) : null,
+              hasFilter ? h('button', { className: 'jcp-clear', onClick: clearAll }, t('clearFilters')) : null,
+              h('span', { className: 'jcp-count' },
+                `${filtered.length} / ${chars.length}`)),
+
+            // 空结果：区分「没数据」与「筛选没命中」——
+            // 后者要给出清空筛选的出口，否则读者以为书里没这个人
+            !filtered.length
+              ? h('div', { className: 'jcp-empty' },
+                  h('div', null, t('noMatch')),
+                  h('button', { className: 'jcp-retry', onClick: clearAll }, t('clearFilters')))
+              : h('div', { className: 'jcp-grid' },
+                  ...filtered.slice(0, 300).map((c) => h('div', {
+                    key: c.id,
+                    className: 'jcp-card jcp-clickable',
+                    onClick: () => setDrawer({ kind: 'character', id: c.id }),
+                  },
+                    h('h3', null, c.name || c.id),
+                    h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
+                      h(Faction, { label: c.factionLabel, color: factionColor.get(c.faction) }),
+                      h(Canon, { list: c.canon })),
+                    h('p', null, c.summary || ''),
+                    (c.relations || []).length
+                      ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 6 } },
+                          `${(c.relations || []).length} ${t('relOf')}`)
+                      : null))))
         }
 
         // ── 搜索：接 /search-all/<work>?query= ──
@@ -610,6 +791,9 @@ window.__ModuleLoader__.load({
         }
 
         // ── 关系：按阵营分组，把关系边铺开 ──
+        // 每个名字都可点击 → 打开该人物的抽屉，不离开当前 Tab。
+        // 三体的 LoreTab/TechTab 都是这么做的（点任何引用都能跳），
+        // 我们之前只能「看」，看到什么就是什么。
         if (tab === 'relations') {
           if (!chars.length) return empty(t('noData'))
           const byFaction = new Map()
@@ -625,15 +809,23 @@ window.__ModuleLoader__.load({
                 h('h3', null, h(Faction, { label: (f && f.name) || fid, color: (f && f.color) || factionColor.get(fid) })),
                 h('ul', { className: 'jcp-rel' },
                   ...list.map((c) => h('li', { key: c.id },
-                    h('b', null, c.name || c.id),
+                    h('b', {
+                      className: 'jcp-link',
+                      role: 'button',
+                      tabIndex: 0,
+                      onClick: () => setDrawer({ kind: 'character', id: c.id }),
+                      onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDrawer({ kind: 'character', id: c.id }) } },
+                    }, c.name || c.id),
                     (c.relations || []).length
-                      ? ` — ${(c.relations || []).map((r) => `${charName.get(r.to) || r.to}(${r.label || r.type})`).join('、')}`
+                      ? ' — ' + (c.relations || []).map((r) => `${charName.get(r.to) || r.to}(${r.label || r.type})`).join('、')
                       : '')))
               )
             }))
         }
 
         // ── 时间线：按纪元分组 ──
+        // 事件卡片里列出关联人物，点名字开抽屉。
+        // 之前时间线是死的：看到「208 赤壁」想去查周瑜，只能自己切到人物页再找。
         if (tab === 'timeline') {
           if (!events.length) return empty(t('noData'))
           const byEra = new Map()
@@ -643,15 +835,27 @@ window.__ModuleLoader__.load({
             byEra.get(k).push(e)
           }
           const eraName = new Map(eras.map((x) => [x.id, x.name]))
+          // 拆成小函数，避免五层嵌套 —— 上一版就是在这里数错括号
+          const castChips = (e) => {
+            const list = e.characters || []
+            if (!list.length) return null
+            return h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
+              ...list.slice(0, 8).map((cid) => h('button', {
+                key: cid,
+                className: 'jcp-chip jcp-chiplink',
+                onClick: () => setDrawer({ kind: 'character', id: cid }),
+              }, charName.get(cid) || cid)))
+          }
+          const eventCard = (e) => h('div', { className: 'jcp-card', key: e.id },
+            h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
+            h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
+            h('p', null, e.desc || ''),
+            castChips(e))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             ...[...byEra.entries()].map(([eid, list]) => h('div', { key: eid },
               h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } },
                 eraName.get(eid) || eid),
-              h('div', { className: 'jcp-grid' },
-                ...list.map((e) => h('div', { className: 'jcp-card', key: e.id },
-                  h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
-                  h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
-                  h('p', null, e.desc || '')))))))
+              h('div', { className: 'jcp-grid' }, ...list.map(eventCard)))))
         }
 
         // ── 史源差异：本项目的核心卖点，小说写法 ↔ 史书记载并排 ──
@@ -684,13 +888,20 @@ window.__ModuleLoader__.load({
         }
 
         // ── 名句 ──
+        // 说话人可点击 → 抽屉。名句最自然的下一步就是「这人是谁」。
         if (tab === 'quotes') {
           if (!quotes.length) return empty(t('noData'))
           return h('div', { className: 'jcp-grid' },
             ...quotes.map((q) => h('div', { className: 'jcp-card', key: q.id },
               h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
               h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
-                `${t('speaker')}：${charName.get(q.speaker) || q.speaker || '—'}`,
+                t('speaker') + '：',
+                q.speaker
+                  ? h('button', {
+                      className: 'jcp-link',
+                      onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
+                    }, charName.get(q.speaker) || q.speaker)
+                  : '—',
                 q.context ? ` · ${q.context}` : ''),
               h('div', { style: { marginTop: 6 } }, h(Canon, { list: q.canon })))))
         }
@@ -737,6 +948,10 @@ window.__ModuleLoader__.load({
       })()
 
       const counts = data.counts || {}
+      // 抽屉内容：按 kind 分派。抽屉不打断列表，可连续浏览（三体用这个模式）。
+      const drawerChar = drawer && drawer.kind === 'character'
+        ? chars.find((c) => c.id === drawer.id)
+        : null
       return h('div', { className: 'jcp-page' },
         h('style', null, CSS),
         back,
@@ -750,7 +965,29 @@ window.__ModuleLoader__.load({
             'aria-selected': tab === id ? 'true' : 'false',
             onClick: () => setTab(id),
           }, label))),
-        body)
+        body,
+        // 抽屉遮罩 + 面板
+        drawerChar ? h('div', {
+          className: 'jcp-drawer-mask',
+          onClick: () => setDrawer(null),
+          role: 'presentation',
+        },
+          h('aside', {
+            className: 'jcp-drawer',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': drawerChar.name || drawerChar.id,
+            onClick: (ev) => ev.stopPropagation(),
+          },
+            h('div', { className: 'jcp-drawer-head' },
+              h('h2', null, drawerChar.name || drawerChar.id),
+              h('button', {
+                className: 'jcp-drawer-close',
+                onClick: () => setDrawer(null),
+                'aria-label': t('close'),
+              }, '✕')),
+            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar))))
+        : null)
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -1443,12 +1680,20 @@ window.__ModuleLoader__.load({
       const t = useTranslator(ctx)
       const [books, setBooks] = React.useState(null)
       const [error, setError] = React.useState(null)
-      const [picked, setPicked] = React.useState(null)
+      // 记住上次打开的书：重开面板直接回到那本书，而不是每次都从书架开始
+      const [picked, setPickedState] = React.useState(() => readPref(PREF_WORK, ''))
+      const setPicked = (id) => { setPickedState(id); writePref(PREF_WORK, id || '') }
 
       React.useEffect(() => {
         let alive = true
         getJSON('/catalog')
-          .then((d) => { if (alive) setBooks(d.books || []) })
+          .then((d) => {
+            if (!alive) return
+            const list = d.books || []
+            setBooks(list)
+            // 记住的那本书可能已经不存在了（作品被删/改名），这时回退到书架
+            setPickedState((cur) => (cur && !list.some((b) => b.id === cur) ? '' : cur))
+          })
           .catch((e) => { if (alive) setError(e.message) })
         return () => { alive = false }
       }, [])
@@ -1456,14 +1701,28 @@ window.__ModuleLoader__.load({
       if (error) {
         return h('div', { className: 'jcp-page' },
           h('style', null, CSS),
-          h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${error}`))
+          h('div', { className: 'jcp-empty' },
+            h('div', null, `${t('loadFailed')}：${error}`),
+            h('button', {
+              className: 'jcp-retry',
+              onClick: () => {
+                setError(null)
+                setBooks(null)
+                getJSON('/catalog').then((d) => setBooks(d.books || [])).catch((e) => setError(e.message))
+              },
+            }, t('retry'))))
       }
       if (!books) {
         return h('div', { className: 'jcp-page' },
           h('style', null, CSS),
-          h('div', { className: 'jcp-empty' }, t('loading')))
+          h('div', { className: 'jcp-skel-head' }),
+          h('div', { className: 'jcp-grid' },
+            ...Array.from({ length: 3 }, (_, i) => h('div', { key: i, className: 'jcp-skel-card' },
+              h('div', { className: 'jcp-skel-line w60' }),
+              h('div', { className: 'jcp-skel-line w90' }),
+              h('div', { className: 'jcp-skel-line w40' })))))
       }
-      if (picked) return h(Reader, { t, workId: picked, onBack: () => setPicked(null) })
+      if (picked) return h(Reader, { t, workId: picked, onBack: () => setPicked('') })
       return h(Shelf, { t, books, onPick: setPicked })
     }
 

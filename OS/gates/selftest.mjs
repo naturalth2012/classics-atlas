@@ -1101,6 +1101,100 @@ export function apply(ctx) {
     await check('G26', 'golden(同名但加限定词区分)', run, ctxFor(golden2), false)
   }
 
+  // ── G27 面板交互密度下限 ─────────────────────────────────────
+  //
+  // 2026-12-03 新增。为什么需要它：
+  //   用户指出「功能比较简单不完整，对比三体或指环王差距非常大」。
+  //   实测：onClick 10 vs 三体 86，无骨架屏/无抽屉/无持久化。
+  //   而当时 **24 条门禁全部通过** —— 因为所有门禁都只判数据层，
+  //   **没有一条判「这个页面能不能用」**。
+  //
+  // 这条门禁的作用是「防回退」，不是「追平三体」。
+  {
+    const { run, FLOOR } = await import('./g27-ui-interaction-floor.mjs')
+
+    // golden：满足全部下限的 client
+    //
+    // ⚠ 两个坑，都踩过：
+    //   ① fixture 必须**自带**足够多的交互，不能依赖母版当前的 client 恰好达标 ——
+    //      否则母版一改，fixture 就跟着漂。
+    //   ② G27 数的是**源码里的字面量**，不是运行时的元素数。
+    //      所以不能在源码里写 `for (...) rows.push(h('button', { onClick }))` ——
+    //      那样源码只有 1 处 onClick，运行时却有 20 个。必须真的重复写出来。
+    const GOOD_CSS = Array.from({ length: FLOOR.cssRules + 5 }, (_, i) => `.jcp-x${i}{color:red}`).join('\n')
+    // 每条都是源码里真实出现的一个 onClick / onChange / onKeyDown
+    const clicks = Array.from({ length: FLOOR.interactions + 6 },
+      (_, i) => `      h('button', { key: ${i}, className: 'jcp-b', onClick: () => setDrawer({ id: ${i} }) }, 'x'),`).join('\n')
+    const changes = Array.from({ length: FLOOR.inputs + 2 },
+      (_, i) => `      h('input', { key: ${i}, value: q, onChange: (e) => setQ(e.target.value) }),`).join('\n')
+    const GOOD_BODY = `
+      const [q, setQ] = React.useState('')
+      const [drawer, setDrawer] = React.useState(null)
+      const [err, setErr] = React.useState(null)
+      React.useEffect(() => {
+        const onKey = (ev) => { if (ev.key === 'Escape') setDrawer(null) }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [])
+      if (!data) return h('div', { className: 'jcp-skel-card' }, t('loading'))
+      if (!data.length) return h('div', { className: 'jcp-empty' }, t('noData'))
+      if (err) return h('div', { className: 'jcp-empty' }, t('loadFailed'))
+      return h('div', null,
+${changes}
+${clicks}
+        drawer ? h('div', { className: 'jcp-drawer' }) : null)
+    `
+    const GOOD_CLIENT = `window.__ModuleLoader__.load({
+  id: '__PACKAGE_NAME__',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const CSS = \`${GOOD_CSS}\n.jcp-a:focus-visible{outline:2px solid}\n@media (prefers-reduced-motion:reduce){.jcp-a{animation:none}}\`
+    function Panel(props) {${GOOD_BODY}}
+    return { inject: ['slots'], apply(ctx) { ctx.slots.inject('main', () => ctx.slots.register({ name: 'main' }, Panel)) } }
+  },
+})
+`
+    const GOOD_CLIENT_FULL = GOOD_CLIENT
+
+    const g27Golden = makeMinimal('g27-golden', (d) => {
+      writeData(d, 'client.js', GOOD_CLIENT_FULL)
+    })
+    await check('G27', 'golden(交互/输入/CSS/三态/抽屉/可访问性齐备)', run, ctxFor(g27Golden), false)
+
+    // mutant ①：交互元素被删到下限以下
+    //
+    // 保留前 2 行 click，其余全删 —— 失败原因唯一，不连坐别的判据。
+    // ⚠ 不能用 String.replace 的回调「按偏移裁剪」：那个回调的第三个参数是
+    //   **捕获组偏移量**，不是匹配位置，写错了会静默变成 no-op（mutant 恒过）。
+    //   这里显式拆行处理，不依赖回调语义。
+    const fewInteractions = GOOD_CLIENT_FULL.split('\n').reduce((acc, line) => {
+      if (/h\('button', \{ key: \d+, className: 'jcp-b', onClick:/.test(line)) {
+        acc.n++
+        if (acc.n > 2) return acc
+      }
+      acc.out.push(line)
+      return acc
+    }, { out: [], n: 0 }).out.join('\n')
+    const g27M1 = makeMinimal('g27-mutant-few', (d) => writeData(d, 'client.js', fewInteractions))
+    await check('G27', 'mutant(交互元素低于下限)', run, ctxFor(g27M1), true)
+
+    // mutant ②：输入控件全删（没有搜索/筛选）
+    const noInputs = GOOD_CLIENT_FULL.replace(/^\s+h\('input', \{ key: \d+[^\n]+\n/gm, '')
+    const g27M2 = makeMinimal('g27-mutant-noinput', (d) => writeData(d, 'client.js', noInputs))
+    await check('G27', 'mutant(无输入控件)', run, ctxFor(g27M2), true)
+
+    // mutant ③：CSS 规则被清空（全靠内联 style，改不动主题）
+    const noCss = GOOD_CLIENT_FULL.replace(/const CSS = `[^`]*`/, 'const CSS = ``')
+    const g27M3 = makeMinimal('g27-mutant-nocss', (d) => writeData(d, 'client.js', noCss))
+    await check('G27', 'mutant(CSS 规则不足)', run, ctxFor(g27M3), true)
+
+    // mutant ④：抽屉没有 Esc 关闭（键盘用户被困）
+    const noEsc = GOOD_CLIENT_FULL.replace(/if \(ev\.key === 'Escape'\) setDrawer\(null\)/, 'void 0')
+    const g27M4 = makeMinimal('g27-mutant-noesc', (d) => writeData(d, 'client.js', noEsc))
+    await check('G27', 'mutant(抽屉无 Esc 关闭)', run, ctxFor(g27M4), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——

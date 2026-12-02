@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.11：24 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.12：25 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（81 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（86 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g26-*.mjs            24 条门禁，各自独立
+│  │  └─ g1…g27-*.mjs            25 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 24 条
+node OS/gates/run.mjs                      # 全部 25 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 24 条门禁速查
+## 6. 25 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -195,10 +195,11 @@ node OS/gates/extract-contract.mjs
 | **G24** | 关卡序列完整性 | `order` 必须是 1..N 连续；`id` 编号须与 `order` 对应；不得超过 `LEVEL_TARGET` | 关卡顺序错乱、完成度算错（20→40 数字在涨、语义已偏） |
 | **G25** | 关卡字段实质内容 | `scene` 不得等于 `title`、`desc` 不得等于 `insight`（占比 ≤10%） | 字段填了但都是占位，81 关看起来完整实为 61 关空壳 |
 | **G26** | 同类别同名实体 | 同作品同类别内 `name`/`title`/`term` 不得重复 | 同一实体被建了两个 id，G3 看不到（两个 id 都唯一） |
+| **G27** | 面板交互密度下限 | 交互元素 ≥18、输入控件 ≥4、CSS 规则 ≥40；三态齐全；有抽屉+Esc；有 focus-visible 与 prefers-reduced-motion | 数据全对但页面只能看不能操作（本项目「合法但不正确」第三次） |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 24 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 25 条必须能同时通过同一份完整 fixture**。
 
-> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 81 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
+> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 86 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 
 ---
 
@@ -321,3 +322,8 @@ node OS/gates/extract-contract.mjs
 18. **T7 的三项时间类计算只在「year 是公元纪年」的作品上有意义**。三国 year='184'，西游 year='第 24–26 回'。`parseYear()` 对回目返回 null，于是西游的 `factionTimeline`/`characterSpans` 返回 `n=0` 加一句「无法计算」，**不是算出假时间轴**。这是正确的失败方式。
 19. **T7 的「活跃」是代理指标**。原著不记生卒年，「某年活跃」只表示「该人物至少参与一个该年事件」，不是「该年活着」。势力演化图不能读成人口曲线。
 20. **三国 `other` 势力在 200 年后无活跃，是数据覆盖不足**。样本只有 38 个事件，群雄（刘表、马腾等）在 200 年后的活动没被收录。这是数据欠账，不是计算错误，也不打算靠编造事件填补。
+21. **「合法但不正确」已出现三次，这是判据设计的结构性盲区**。① `lv25` 两条 `demons` 行（每行单独合法）；② 61 关 `scene===title` 占位（字段都在、序列自洽）；③ 面板交互密度只有对标的 12%（25 条门禁全绿）。三次都是「所有门禁都通过，但东西不能用」。**门禁擅长判「有没有」，不擅长判「有没有用」。** G25/G26/G27 分别补上了这三处，但这个盲区本身没有消失 —— 下一种「合法但不正确」会换个地方出现。
+22. **G27 只判静态存在，不判好用**。有抽屉不代表抽屉好用，有搜索不代表搜得准，交互元素够多不代表流程顺畅。这条门禁能防「功能被删掉」，不能证明「体验良好」。阈值取的是「修复后实测值的一半左右」，目的是**防回退**，不是逼着追平三体（120 vs 我们 29）。
+23. **视觉验证至今仍未做过**。边界第 4 条从项目开始就写着「视觉/暗色对比度/窄屏排版必须在真实浏览器里看」，2026-12-03 这次补了骨架屏、抽屉、焦点环、`prefers-reduced-motion`，但**依然没有打开浏览器看过一眼**。补的全是结构，不是观感。这一条是「已登记但未执行」的欠账，不是「已解决」。
+24. **SKELETON 文件回母版时必须保留占位符**。2026-12-03 我把实例的 `client.js` 直接 copy 到母版，把 `__PLUGIN_ID__` / `__PACKAGE_NAME__` / `__WORK_TITLE__` 全替换成了实例的实际值。后果：G16 判「模块 id == 包名」失败、G20 判「路径命中路由」失败、将来 `new-work` 生成的新实例 `PATH` 会指向 classics-atlas。**正确流程是「在母版里改，再向下刷新」，不是「在实例里改，再复制上去」。** 已加验证：与 `git show HEAD` 比对占位符集合，缺一个就报。
+25. **门禁数的是源码字面量，不是运行时行为**。G27 的 golden fixture 我写成 `for (let i=0;i<24;i++) rows.push(h('button',{onClick}))`，运行时 24 个按钮、源码只有 1 处 `onClick` → golden 判失败。这不是门禁的 bug：静态分析只能看源码。**写 fixture 时必须按「源码里出现几次」而不是「运行时几个」来算。**
