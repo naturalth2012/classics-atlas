@@ -1,7 +1,7 @@
 {
   "_note": "由 node OS/tools/stamp-template.mjs 生成，勿手改。改母版后必须重新盖章，否则 G1 报错。",
   "version": "1.0.0",
-  "stampedAt": "2026-12-02T15:09:12.359Z",
+  "stampedAt": "2026-12-02T15:11:08.569Z",
   "skeleton": [
     "engine.js",
     "engines.js",

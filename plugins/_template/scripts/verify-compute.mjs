@@ -4,10 +4,15 @@
  * 图算法最容易「看起来对但算错」。Brandes 介数中心性尤其容易写错
  * （delta 累加方向、sigma 归一、无向图除 2）。
  * 所以用教科书例子验证，不靠肉眼看输出合不合理。
+ *
+ * ⚠ 本脚本不进 SKELETON（不被 refresh-work 复制到实例）：
+ *   同样的断言已固化进 scripts/selfcheck.mjs 的 18 项，
+ *   这里保留是为了单独调试图算法时不必跑完整 selfcheck。
+ *   路径用相对 `../compute.js`，在母版与实例里都能跑。
  */
 import {
   degreeCentrality, betweennessCentrality, graphMetrics, parseChapter, levelProfile,
-} from 'file:///D:/DeepSeekBook/plugins/_template/compute.js'
+} from '../compute.js'
 
 let fail = 0
 function eq(name, actual, expected, tol = 1e-9) {
