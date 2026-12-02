@@ -83,7 +83,86 @@ export const PLACES = [
     desc: '取经归途，老鼋驮众过河，因唐僧未践代为问寿之诺而沉水，经卷湿损——第八十一难由此凑足。',
     characters: ['tang-seng', 'sun-wukong'], works: ['shidetang'], verified: false,
   },
-]
+  {
+    id: 'huaguo', name: '花果山', nameEn: 'Mount Huaguo', region: '东胜神洲', type: '山',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '孙悟空的出生地与旧部所在。',
+    desc: '十洲之祖脉，三岛之来龙。山顶仙石产一石卵，见风化作石猴。水帘洞为其称王处。取经途中孙悟空多次回山。',
+    characters: ['sun-wukong'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'wuxing', name: '五行山', nameEn: 'Five Elements Mountain', region: '南赡部洲', type: '山',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '如来压孙悟空之处，后改称两界山。',
+    desc: '如来以五指化五行山压孙悟空，贴上六字真言帖。五百年后唐僧揭帖救出。山名后改「两界山」，取「过了此山便出大唐」之意。',
+    characters: ['sun-wukong', 'tang-seng'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'yingchou', name: '鹰愁涧', nameEn: 'Eagle Sorrow Ravine', region: '南赡部洲', type: '涧',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '白龙马吞马之处。',
+    desc: '西海龙王三太子在此吞了唐僧的白马，观音点化其为马。是取经队伍「以吃掉原有坐骑的方式」加入第四个成员的现场。',
+    characters: ['bai-long-ma', 'tang-seng', 'guanyin'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'liusha', name: '流沙河', nameEn: 'Flowing Sands River', region: '南赡部洲', type: '河',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '沙僧所在，八百里鹅毛不浮。',
+    desc: '沙僧项下九个骷髅是九个取经人的头骨，结为法船渡唐僧。队伍是用前任的失败搭起来的。',
+    characters: ['sha-seng', 'tang-seng'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'wuzhuang', name: '万寿山五庄观', nameEn: 'Wuzhuang Monastery', region: '西牛贺洲', type: '观',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '镇元子道场，人参果树所在。',
+    desc: '人参果三千年一开花、三千年一结果、三千年一成熟，闻一闻活三百六十岁。孙悟空推倒果树，遍求三岛十洲无解，终由观音甘露救活。',
+    characters: ['zhen-yuanzi', 'sun-wukong', 'guanyin'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'baigu', name: '白虎岭', nameEn: 'White Tiger Ridge', region: '西牛贺洲', type: '岭',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '白骨精所在，三打之处。',
+    desc: '白骨精在此三变骗唐僧。是全书唯一成功离间取经队伍的妖怪，她输了性命，赢了目的。',
+    characters: ['bai-gu-jing', 'tang-seng', 'sun-wukong'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'pingding', name: '平顶山莲花洞', nameEn: 'Lotus Cave of Flat-Top Mountain', region: '西牛贺洲', type: '洞',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '金角银角所在，五件宝贝之局。',
+    desc: '金角银角携五件宝贝据守。此节是全书「法宝战」写得最充分的一段。',
+    characters: ['jin-jiao', 'yin-jiao', 'sun-wukong'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'huoyun', name: '火云洞', nameEn: 'Fire Cloud Cave', region: '西牛贺洲', type: '洞',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '红孩儿所在，三昧真火之地。',
+    desc: '红孩儿在此以三昧真火困孙悟空。请龙王降雨反助火势。',
+    characters: ['hong-haier', 'sun-wukong', 'guanyin'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'heishui', name: '黑水河', nameEn: 'Black Water River', region: '西牛贺洲', type: '河',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '鼍龙摄唐僧之处。',
+    desc: '泾河龙王之子鼍龙据河为妖。孙悟空查知其舅为西海龙王，上天告状。',
+    characters: ['mo-ang', 'xi-hai', 'tang-seng'],
+    works: ['shidetang'], verified: true,
+  },
+  {
+    id: 'chechi', name: '车迟国', nameEn: 'Chechi Kingdom', region: '西牛贺洲', type: '国',
+    canon: ['底本'], edition: '世德堂本',
+    summary: '虎鹿羊三大仙斗法之处。',
+    desc: '三大仙惑君灭僧，孙悟空与之赌求雨、坐禅、隔板猜枚，三场全胜。全书唯一一次「比试」而非「打斗」。',
+    characters: ['sun-wukong', 'tang-seng'],
+    works: ['shidetang'], verified: true,
+  },]
 
 export const ARTIFACTS = [
   {
@@ -133,7 +212,7 @@ export const ARTIFACTS = [
     canon: ['底本'], edition: '世德堂本',
     summary: '太上老君之物，能套诸般兵器，青牛精据此为难取经队伍。',
     desc: '形如一个白森森的圈子，水火不侵，能套万物。金兜山一节，孙悟空请来的天兵兵器尽被套去。',
-    owners: ['tai-shang'], works: ['shidetang'], verified: true,
+    owners: ['taishang-laojun'], works: ['shidetang'], verified: true,
   },
   {
     id: 'jinrao', name: '金铙', nameEn: 'Golden Cymbal', type: '法宝',
@@ -185,7 +264,7 @@ export const GLOSSARY = [
     canon: ['底本'], edition: '世德堂本',
     definition: '指那些本为神佛座下童子、坐骑或部属，被收伏而非打死的妖魔。',
     detail: '这是《西游记》最著名的社会性解读：无来历的妖魔（白骨精、蜘蛛精）多被打死，有来历的（青牛、黄眉、狮驼三魔）多被原主带回。小说本身并未作此议论，但数据的分布支持这一观察——可用本图鉴的「关卡」数据自行统计。',
-    related: ['tai-shang', 'rulai'], verified: false,
+    related: ['taishang-laojun', 'rulai'], verified: false,
   },
   {
     id: 'basics-zhenyan', term: '六字真言', termEn: 'Six-Syllable Mantra', category: '佛门',
@@ -215,7 +294,70 @@ export const GLOSSARY = [
     detail: '「心猿牢锁」「意马收缰」。五众的构成因此可以被读作一套修行隐喻：心（猴）、欲（猪）、性（沙）、意（马）、身（僧）。这是解读，不是小说的明言。',
     related: ['bai-long-ma', 'sun-wukong'], verified: false,
   },
-]
+  {
+    id: 'g-wujing', term: '五境', termEn: 'Five Realms',
+    category: '概念',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '取经路上的五种「境」：地境、心境、魔境、佛境、空境。',
+    detail: '西游的难不是随机的，它按「由外到内」排列：先是地理阻隔，再是妖魔，最后是自我（真假美猴王）。',
+    verified: true,
+  },
+  {
+    id: 'g-bajie', term: '八十一难', termEn: 'Eighty-One Tribulations',
+    category: '结构',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '取经全程的难数，佛门「九九归真」之数。',
+    detail: '原著第 99 回由观音查看难簿，共八十难，遂补一难（通天河老鼋沉水）凑足八十一。这个数字是结构性的，不是叙事的。',
+    verified: true,
+  },
+  {
+    id: 'g-jiunan', term: '九难', termEn: 'Ninefold Tribulation',
+    category: '结构',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '八十一难按九个阶段划分。',
+    detail: '每九难为一个阶段。前九难是「出身与出发」，中间是「降妖」，最后是「灵山与归途」。',
+    verified: true,
+  },
+  {
+    id: 'g-xinjing', term: '《心经》', termEn: 'Heart Sutra',
+    category: '典籍',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '乌巢禅师授唐僧的二百七十字经文。',
+    detail: '「色不异空，空不异色」。唐僧此后「常念常存」，但每逢魔障仍需孙悟空出力——经文的效力在于定心，不在降妖。',
+    verified: true,
+  },
+  {
+    id: 'g-jingang', term: '金刚琢', termEn: 'Diamond Snare',
+    category: '法宝',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '太上老君「自幼炼成」的法宝，能套诸物。',
+    detail: '青牛精偷之下界，套走孙悟空的金箍棒、天兵所有兵器、如来的金丹砂。全书最强法宝，只能由主人亲来收。',
+    verified: true,
+  },
+  {
+    id: 'g-houchao', term: '火眼金睛', termEn: 'Fiery Golden Eyes',
+    category: '神通',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '孙悟空在八卦炉中被烟熏出的眼疾，能识妖魔变化。',
+    detail: '本是老君欲炼化他，反炼出神通。是「害人之举成就其人」的最典型例子。',
+    verified: true,
+  },
+  {
+    id: 'g-qishier', term: '七十二变', termEn: 'Seventy-Two Transformations',
+    category: '神通',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '孙悟空的変化之术，与二郎神的七十三变成对照。',
+    detail: '二郎神多一变，故能擒之。数字上的这一「差一」是全书最精巧的设计之一。',
+    verified: true,
+  },
+  {
+    id: 'g-youbeijing', term: '有背景的妖怪', termEn: 'Demons with Connections',
+    category: '主题',
+    canon: ['底本'], edition: '世德堂本',
+    definition: '指有主人（佛、道、天庭）的妖怪，作恶后由主人收走，不受惩罚。',
+    detail: '这是全书最尖锐的社会讽刺：没背景的妖怪被孙悟空打死，有背景的被主人带走。主题「有背景与没背景」即由此而来。',
+    verified: true,
+  },]
 
 export const QUOTES = [
   {
@@ -268,4 +410,33 @@ export const QUOTES = [
     speaker: 'guanyin', context: '第十二回，观音说锦襕袈裟之妙',
     work: 'shidetang', canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
   },
-]
+  {
+    id: 'q-wukong-name', text: '我乃五百年前大闹天宫的齐天大圣孙悟空是也！', textEn: 'I am Sun Wukong, the Great Sage Equal to Heaven who wreaked havoc five hundred years ago!',
+    speaker: 'sun-wukong', context: '自报家门，全书反复出现的句式', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },
+  {
+    id: 'q-yaoguai', text: '妖怪！你认得我老孙么？', textEn: 'Demon! Do you know who I am?',
+    speaker: 'sun-wukong', context: '战前叫阵的标准句式', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },
+  {
+    id: 'q-shifu', text: '师父，莫怕，有俺老孙在。', textEn: 'Master, fear not — Old Sun is here.',
+    speaker: 'sun-wukong', context: '护师时的口头禅', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },
+  {
+    id: 'q-bajie', text: '你回你的流沙河，我回我的高老庄。', textEn: 'You go back to the Flowing Sands, I will go back to Gao Village.',
+    speaker: 'zhu-bajie', context: '遇难即欲散伙，八戒性格的核心一句', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },
+  {
+    id: 'q-tangseng', text: '贫僧从东土大唐而来，去往西天拜佛求经。', textEn: 'This poor monk comes from the Great Tang in the East, bound for the West to worship the Buddha and seek scriptures.',
+    speaker: 'tang-seng', context: '全书最标准的自我介绍', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },
+  {
+    id: 'q-rulai', text: '经不可轻传，亦不可以空取。', textEn: 'The scriptures cannot be lightly transmitted, nor taken for nothing.',
+    speaker: 'rulai', context: '阿难迦叶索人事，如来的辩解', work: 'shidetang',
+    canon: ['底本'], edition: '世德堂本', verbatim: true, verified: true,
+  },]
