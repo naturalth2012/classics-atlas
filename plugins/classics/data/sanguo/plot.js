@@ -14,7 +14,7 @@ export const PLOT = [
         characters: ['liu-bei', 'cao-cao'], eventId: 'yellow-turban-uprising', canon: ['底本'], verified: true },
       { id: 'b-dongzhuo', title: '董卓乱政', titleEn: 'Dong Zhuo Usurps', desc: '废立天子，诸侯讨伐', era: 'warlords',
         characters: ['cao-cao'], eventId: 'dong-zhuo-entry', canon: ['底本'], verified: true },
-      { id: 'b-guandu', title: '官渡之战', titleEn: 'Guandu', desc: '曹操破袁绍，北方定', era: 'guandu',
+      { id: 'b-guandu', title: '官渡之战', titleEn: 'Guandu', desc: '曹操破袁绍，北方定', era: 'guandu-site',
         characters: ['cao-cao', 'yuan-shao'], eventId: 'guandu-battle', canon: ['底本'], verified: true },
     ],
   },
@@ -33,7 +33,7 @@ export const PLOT = [
     canon: ['底本'], verified: true,
     beats: [
       { id: 'b-maicheng', title: '败走麦城', titleEn: 'Fall of Guan Yu', desc: '荆州失，关羽死', era: 'three-kingdoms',
-        characters: ['guan-yu', 'lu-meng'], eventId: 'guan-yu-death', canon: ['底本'], verified: true },
+        characters: ['guan-yu', 'lu-meng'], eventId: 'guan-yu-dies', canon: ['底本'], verified: true },
       { id: 'b-yiling', title: '夷陵之战', titleEn: 'Yiling', desc: '刘备伐吴大败', era: 'three-kingdoms',
         characters: ['liu-bei', 'lu-xun'], eventId: 'yiling-battle', canon: ['底本'], verified: true },
       { id: 'b-baidi', title: '白帝托孤', titleEn: 'Baidi Entrustment', desc: '君臣之义的顶点', era: 'three-kingdoms',

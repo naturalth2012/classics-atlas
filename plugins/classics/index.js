@@ -483,6 +483,67 @@ export function apply(ctx, config = {}) {
           }
           lines.push(`  ⚠ ${d.caveat}`)
         }
+
+        // ── T7 扩展（2026-12-03）──
+        // 势力演化 / 连接强度 / 活跃跨度 / 史源分歧。
+        // 前三项依赖可解析为纪年的 year；西游用回目，会显式说明「无法计算」，
+        // 而不是算出一条假时间轴。
+        const ft = r.factionTimeline
+        if (ft) {
+          lines.push('')
+          if (ft.years && ft.years.length) {
+            lines.push(`势力规模演化（${ft.scope}，${ft.span.min}–${ft.span.max}）`)
+            for (const s of ft.series) {
+              lines.push(`  ${s.faction}  总 ${s.total} 人  峰值 ${s.peak}  活跃 ${s.firstYear ?? '—'}–${s.lastYear ?? '—'}`)
+            }
+            lines.push(`  ⚠ ${ft.note}`)
+            if (ft.undated) lines.push(`  ⚠ 另有 ${ft.undated} 个事件无纪年，未计入`)
+          } else {
+            lines.push(`势力规模演化：无法计算（${ft.note}）`)
+          }
+        }
+
+        const fm = r.factionMatrix
+        if (fm && fm.factions.length) {
+          lines.push('')
+          lines.push(`势力连接强度（密度，${fm.scope}）`)
+          const ids = fm.factions.map((f) => f.id)
+          lines.push('        ' + ids.map((x) => x.slice(0, 6).padStart(7)).join(''))
+          for (const row of fm.matrix) {
+            const cells = row.cells.map((c) => c.density.toFixed(3).padStart(7)).join('')
+            lines.push('  ' + row.faction.slice(0, 6).padEnd(6) + cells)
+          }
+          lines.push(`  ⚠ ${fm.note}`)
+        }
+
+        const cs = r.characterSpans
+        if (cs) {
+          lines.push('')
+          if (cs.list && cs.list.length) {
+            lines.push(`人物活跃跨度（${cs.scope}，平均 ${cs.avgSpan.toFixed(1)} 年）`)
+            for (const x of cs.list.slice(0, 8)) {
+              lines.push(`  ${x.name}  ${x.first}–${x.last}  跨度 ${x.span} 年  出场 ${x.count} 次`)
+            }
+            lines.push(`  ⚠ ${cs.note}`)
+          } else {
+            lines.push(`人物活跃跨度：无法计算（${cs.note}）`)
+          }
+        }
+
+        const cd = r.canonDivergence
+        if (cd && cd.n) {
+          lines.push('')
+          lines.push(`史源分歧（${cd.scope}，多 canon ${cd.multiCanon} 条 / ${(cd.multiCanonRatio * 100).toFixed(1)}%）`)
+          for (const k of cd.perKind) {
+            if (!k.multi) continue
+            lines.push(`  ${k.kind}：${k.multi}/${k.total} 条同时属于多类史源`)
+          }
+          if (cd.crossCheck.count) {
+            lines.push(`  演义 vs 史书对照：${cd.crossCheck.count} 条`)
+          }
+          lines.push(`  ⚠ ${cd.note}`)
+        }
+
         return { text: lines.join('\n') }
       },
     }, 'compute')

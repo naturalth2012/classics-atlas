@@ -7,32 +7,11 @@
  */
 export const PLACES = [
   {
-    id: 'huaguo-shan', name: '花果山', nameEn: 'Mount Huaguo', region: '东胜神洲傲来国',
-    type: '仙山', faction: 'pilgrim', canon: ['底本'], edition: '世德堂本',
-    summary: '十洲之祖脉，三岛之来龙，孙悟空的出生地与旧部所在。',
-    desc: '山顶一块仙石产卵化猴。山中有水帘洞，洞天福地，自成一方。孙悟空两次离山（求道、闹天宫）两次归山，最终封佛后未再回。',
-    characters: ['sun-wukong'], works: ['shidetang'], verified: true,
-  },
-  {
     id: 'shuilian-dong', name: '水帘洞', nameEn: 'Water Curtain Cave', region: '花果山',
     type: '洞府', faction: 'pilgrim', canon: ['底本'], edition: '世德堂本',
     summary: '花果山瀑布之后的天成洞府，石猴因敢入而得王位。',
     desc: '「一派白虹起，千寻雪浪飞」。石猴率先跃入，发现内有石窝、石灶、石碗，是天造地设的家当，众猴遂拜为美猴王。',
     characters: ['sun-wukong'], works: ['shidetang'], verified: true,
-  },
-  {
-    id: 'wuxing-shan', name: '五行山', nameEn: 'Five Elements Mountain', region: '南赡部洲界',
-    type: '山镇', faction: 'buddha', canon: ['底本'], edition: '世德堂本',
-    summary: '如来手掌所化，压孙悟空五百年的山。',
-    desc: '由金、木、水、火、土五座联山组成，山顶贴六字真言帖「唵嘛呢叭咪吽」。唐僧揭帖后山裂猴出。',
-    characters: ['sun-wukong', 'tang-seng', 'rulai'], works: ['shidetang'], verified: true,
-  },
-  {
-    id: 'liusha-he', name: '流沙河', nameEn: 'Flowing Sands River', region: '西牛贺洲界',
-    type: '大河', faction: 'pilgrim', canon: ['底本'], edition: '世德堂本',
-    summary: '八百里流沙，鹅毛不浮，沙僧据此为妖。',
-    desc: '沙僧项下九个骷髅，是取经人前九世的头骨。九骷髅结作法船，方渡唐僧。',
-    characters: ['sha-seng', 'tang-seng'], works: ['shidetang'], verified: true,
   },
   {
     id: 'gaolao-zhuang', name: '高老庄', nameEn: 'Gao Village', region: '乌斯藏国',
@@ -47,13 +26,6 @@ export const PLACES = [
     summary: '镇元子的道场，人参果树所在。',
     desc: '人参果三千年一开花、三千年一结果、三千年一成熟，一万年只结三十个。果树被推倒后，观音以甘露救活。',
     characters: ['zhen-yuanzi', 'sun-wukong', 'guanyin'], works: ['shidetang'], verified: true,
-  },
-  {
-    id: 'huoyun-dong', name: '火云洞', nameEn: 'Fire Cloud Cave', region: '号山',
-    type: '妖洞', faction: 'demon', canon: ['底本'], edition: '世德堂本',
-    summary: '红孩儿的洞府，「三昧真火」的出处。',
-    desc: '红孩儿在此自号圣婴大王，以三昧真火困住孙悟空。凡水不能灭，龙王降雨反助其势。',
-    characters: ['hong-haier', 'sun-wukong'], works: ['shidetang'], verified: true,
   },
   {
     id: 'huoyan-shan', name: '火焰山', nameEn: 'Flaming Mountain', region: '西牛贺洲',
@@ -239,32 +211,11 @@ export const ARTIFACTS = [
 
 export const GLOSSARY = [
   {
-    id: 'basics-eighty-one', term: '八十一难', termEn: 'Eighty-One Tribulations', category: '结构',
-    canon: ['底本'], edition: '世德堂本',
-    definition: '取经全程须历的劫难总数，凑足方可成佛。',
-    detail: '回末有「九九八十一难」的清单，与回目并非一一对应。全书实际的妖魔遭遇少于 81，部分「难」是人际困境（如女儿国、灭法国）。这个数字的意义在仪式性，不在计数精确。',
-    related: ['tang-seng'], verified: true,
-  },
-  {
     id: 'basics-jindou-yun', term: '筋斗云', termEn: 'Somersault Cloud', category: '法力',
     canon: ['底本'], edition: '世德堂本',
     definition: '孙悟空所学的腾云之法，一翻十万八千里。',
     detail: '须菩提祖师所授。十万八千里恰好等于取经路程，这个巧合被反复解读为「能力不能替代过程」——他翻得过去，但唐僧必须走过去。',
     related: ['sun-wukong'], verified: true,
-  },
-  {
-    id: 'basics-72-bian', term: '七十二变', termEn: 'Seventy-Two Transformations', category: '法力',
-    canon: ['底本'], edition: '世德堂本',
-    definition: '地煞数变化，孙悟空所习。',
-    detail: '与猪八戒的三十六变（天罡数）相对。变化之术在书中有明确限制：变人物时尾巴不好处理，变器物时体积受限——这些限制常成为情节的转折点。',
-    related: ['sun-wukong', 'zhu-bajie'], verified: true,
-  },
-  {
-    id: 'basics-you-background', term: '有背景的妖怪', termEn: 'Demons with Connections', category: '解读',
-    canon: ['底本'], edition: '世德堂本',
-    definition: '指那些本为神佛座下童子、坐骑或部属，被收伏而非打死的妖魔。',
-    detail: '这是《西游记》最著名的社会性解读：无来历的妖魔（白骨精、蜘蛛精）多被打死，有来历的（青牛、黄眉、狮驼三魔）多被原主带回。小说本身并未作此议论，但数据的分布支持这一观察——可用本图鉴的「关卡」数据自行统计。',
-    related: ['taishang-laojun', 'rulai'], verified: false,
   },
   {
     id: 'basics-zhenyan', term: '六字真言', termEn: 'Six-Syllable Mantra', category: '佛门',

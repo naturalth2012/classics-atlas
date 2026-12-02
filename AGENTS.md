@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.10：23 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.11：24 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（76 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（81 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g25-*.mjs            23 条门禁，各自独立
+│  │  └─ g1…g26-*.mjs            24 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 23 条
+node OS/gates/run.mjs                      # 全部 24 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 23 条门禁速查
+## 6. 24 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -194,10 +194,11 @@ node OS/gates/extract-contract.mjs
 | **G23** | 结局类型契约 | `outcome` ∈ 五值域；demon 必须有 outcome；非 unknown 须有 fate；outcome 与 fate 不得方向性矛盾 | 存活率只能靠正则猜 fate，实测会猜错 |
 | **G24** | 关卡序列完整性 | `order` 必须是 1..N 连续；`id` 编号须与 `order` 对应；不得超过 `LEVEL_TARGET` | 关卡顺序错乱、完成度算错（20→40 数字在涨、语义已偏） |
 | **G25** | 关卡字段实质内容 | `scene` 不得等于 `title`、`desc` 不得等于 `insight`（占比 ≤10%） | 字段填了但都是占位，81 关看起来完整实为 61 关空壳 |
+| **G26** | 同类别同名实体 | 同作品同类别内 `name`/`title`/`term` 不得重复 | 同一实体被建了两个 id，G3 看不到（两个 id 都唯一） |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 23 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 24 条必须能同时通过同一份完整 fixture**。
 
-> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 76 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
+> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 81 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 
 ---
 
@@ -314,3 +315,9 @@ node OS/gates/extract-contract.mjs
 12. **定位 JS 数组边界不能用 `lastIndexOf`**。2026-12-02 写数据脚本时用 `lastIndexOf('\n]')` 找 `CHARACTERS` 的结尾，但文件里有多个数组，结果 11 个妖怪被插进了 `RELATION_TYPES`。门禁（G2/G3/G4）当场抓到。**教训：数组边界要用该数组自己的结束位置，不能用全文件搜索。**
 13. **G25 只判「字段是否互相复制」，不判内容是否准确**。它能抓「scene 等于 title」这类占位，但抓不到「scene 写了一个错的地名」。字段质量的下限有门禁，上限仍靠人工。
 14. **「字段填了」不等于「字段有用」**。2026-12-02 补 81 难时 scene/desc 全部是占位，81 关看起来字段齐全，实际 61 关是空壳。G2 判字段存在、G24 判序列自洽，都不管内容。**这是「合法但不正确」的第二次出现**（第一次是 lv25 有两条 demons 行，后者覆盖前者）。
+15. **G21 曾对 AnalysisView 完全失明**。`Reader` 与 `AnalysisView` 都用变量名 `data`，但前者读 `/bundle`、后者读 `/compute`。`RESOURCE_READS` 只能登记 `data → bundle`，于是 AnalysisView 的 11 个字段读取**从未被检查**。实测：把 `data.factionTimeline` 改成不存在的字段，G21 仍 PASS。2026-12-03 修（按组件登记 `COMPONENT_READS`）并补回归 fixture。**门禁通过 ≠ 门禁覆盖。**
+16. **fixture 缺陷会伪装成门禁通过，这是第四次**。G21 的 fixture 里 work id 是 `__WORK_SLUG__`（母版占位符），而 `ctxFor` 传的是 `'fixture'`，于是 `/compute/fixture` 返回 `{error:'unknown work'}`，被 `if (body.error) continue` 跳过 → `okCount=0` → 整节静默跳过 → mutant 永不失败。修法是先从 `/catalog` 取真实 work id（注意 catalog 是 **exact** 路由且返回字段叫 `books` 不是 `works`）。
+17. **断言必须写进母版，不能只写实例**。2026-12-03 把 T7 断言写进实例 selfcheck（694 项），随后 `refresh-work` 用母版骨架覆盖实例，断言静默消失（回到 671 项）。母版是唯一真源，实例的骨架文件随时会被覆盖。
+18. **T7 的三项时间类计算只在「year 是公元纪年」的作品上有意义**。三国 year='184'，西游 year='第 24–26 回'。`parseYear()` 对回目返回 null，于是西游的 `factionTimeline`/`characterSpans` 返回 `n=0` 加一句「无法计算」，**不是算出假时间轴**。这是正确的失败方式。
+19. **T7 的「活跃」是代理指标**。原著不记生卒年，「某年活跃」只表示「该人物至少参与一个该年事件」，不是「该年活着」。势力演化图不能读成人口曲线。
+20. **三国 `other` 势力在 200 年后无活跃，是数据覆盖不足**。样本只有 38 个事件，群雄（刘表、马腾等）在 200 年后的活动没被收录。这是数据欠账，不是计算错误，也不打算靠编造事件填补。

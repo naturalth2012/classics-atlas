@@ -24,6 +24,7 @@
 | [0015](0015-demon-outcome-and-survival-rate.md) | 新增 levels[].demons 与 characters[].outcome + G23；兑现妖怪存活率，并更正 ADR-0013 的拒绝理由 | 已采纳 | 2026-12-02 |
 | [0016](0016-81-tribulations-and-g24.md) | 81 难回归原著难簿原名 + 新增 G24 关卡序列完整性 | 已采纳 | 2026-12-02 |
 | [0017](0017-level-substance-and-g25.md) | 清理 61 关 scene/desc 占位欠账 + 新增 G25 字段实质内容 | 已采纳 | 2026-12-02 |
+| [0018](0018-sanguo-wrapup-g26-and-t7.md) | 三国收尾：14 组同名重复 + G26 + T7 四项计算 + G21 盲区修复 | 已采纳 | 2026-12-03 |
 
 ## 2. 何时必须写 ADR
 

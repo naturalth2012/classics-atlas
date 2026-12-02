@@ -258,6 +258,90 @@ const compute = await load('compute.js')
   assert(full.demons && typeof full.demons.n === 'number', 'computeAll 必须包含 demons 一项')
 }
 
+// ── T7 扩展（势力演化 / 连接强度 / 活跃跨度 / 史源分歧）─────────
+//
+// ⚠ 这些断言必须写在**母版**里。
+//   2026-12-03 第一次写进了实例的 selfcheck，随后 `refresh-work` 用母版骨架
+//   覆盖实例，断言静默消失（671 项 vs 694 项）。母版是唯一真源。
+{
+  // ① parseYear：两种 year 语义必须区分开
+  //
+  // 三国 year='184'（公元纪年，可比较）；西游 year='第 24–26 回'（回目，不可比较）。
+  // 硬把回目转成数字会算出假时间轴。
+  assert(compute.parseYear('184')?.from === 184, 'parseYear 必须解析公元纪年')
+  assert(compute.parseYear('208-209')?.to === 209, 'parseYear 必须解析年份区间')
+  assert(compute.parseYear('第 24–26 回') === null, 'parseYear 必须拒绝回目格式')
+  assert(compute.parseYear('取经') === null, 'parseYear 必须拒绝非数字标签')
+  assert(compute.parseYear('') === null, 'parseYear 必须拒绝空值')
+  assert(compute.parseYear(220)?.from === 220, 'parseYear 必须接受数字')
+  assert(compute.parseYear('9999') === null, 'parseYear 必须拒绝超出公元范围的值')
+
+  // ② factionMatrix：密度必须按最大可能边数算，不能只比边数
+  //
+  // 构造：A 势力 2 人互相有边（1 条，max=1，密度 1.0）
+  //       B 势力 2 人 + C 势力 2 人，只有 1 条跨边（max=4，密度 0.25）
+  // 只比边数会认为两者一样（都是 1 条），密度能区分。
+  const mkChar = (id, faction, rels) => ({
+    id, name: id, faction, kind: '将', canon: '底本', edition: 'x', verified: true,
+    summary: 's', relations: (rels || []).map((to) => ({ to, type: 'ally', label: 'l' })),
+  })
+  const fm = compute.factionMatrix([
+    mkChar('a1', 'A', ['a2']), mkChar('a2', 'A', []),
+    mkChar('b1', 'B', ['c1']), mkChar('b2', 'B', []),
+    mkChar('c1', 'C', []), mkChar('c2', 'C', []),
+  ])
+  const cellOf = (row, withF) => fm.matrix.find((r) => r.faction === row).cells.find((c) => c.with === withF)
+  assert(cellOf('A', 'A').density === 1, '同势力满连时密度应为 1')
+  assert(Math.abs(cellOf('B', 'C').density - 0.25) < 1e-9, '跨势力密度应为 边数/(na×nb)')
+
+  // ③ factionTimeline：无纪年作品必须返回 n=0 而不是假数据
+  const noDate = compute.factionTimeline([mkChar('x', 'A')], [
+    { id: 'e1', title: 't', year: '第 1 回', characters: ['x'] },
+  ])
+  assert(noDate.n === 0, '无纪年事件时 factionTimeline.n 必须为 0')
+  assert(noDate.years.length === 0, '无纪年事件时不得产出年份轴')
+  assert(noDate.undated === 1, '无纪年事件必须计入 undated')
+
+  // 有纪年时必须真的算出年份轴
+  const dated = compute.factionTimeline([mkChar('x', 'A')], [
+    { id: 'e1', title: 't1', year: '184', characters: ['x'] },
+    { id: 'e2', title: 't2', year: '208', characters: ['x'] },
+  ])
+  assert(dated.n === 2, '有纪年事件应全部计入')
+  assert(dated.years.join(',') === '184,208', '年份轴必须去重升序')
+  assert(dated.series[0].firstYear === 184 && dated.series[0].lastYear === 208, '势力活跃区间必须正确')
+
+  // ④ characterSpans：跨度 = 末次 − 首次
+  const sp = compute.characterSpans([mkChar('x', 'A')], [
+    { id: 'e1', title: 't1', year: '184', characters: ['x'] },
+    { id: 'e2', title: 't2', year: '234', characters: ['x'] },
+  ])
+  assert(sp.list[0].span === 50, '人物跨度应为末次年 − 首次年')
+  assert(sp.list[0].first === 184 && sp.list[0].last === 234, '首末年份必须正确')
+
+  // ⑤ canonDivergence：多 canon 记录必须被统计
+  const cdv = compute.canonDivergence({
+    characters: [
+      { id: 'p', name: 'p', canon: ['底本', '史书'] },
+      { id: 'q', name: 'q', canon: ['底本'] },
+    ],
+    differences: [{ id: 'd', topic: 't', canon: ['底本', '史书'] }],
+  })
+  assert(cdv.multiCanon === 2, '多 canon 记录数必须正确')
+  assert(cdv.crossCheck.count === 1, '演义 vs 史书对照必须只数同时含两类的条数')
+
+  // ⑥ computeAll 必须包含四项 T7 结果
+  //
+  // ⚠ 各节是独立 {} 块，`dataMod` / `eng` / `full` 跨块不可见。
+  //   这里自己加载一次数据（曾因跨块引用连崩两次）。
+  const t7data = await load('data/index.js')
+  const t7 = engine.createEngine(t7data).compute({ target: 81 })
+  assert(t7.factionTimeline && typeof t7.factionTimeline.n === 'number', 'computeAll 必须包含 factionTimeline')
+  assert(t7.factionMatrix && Array.isArray(t7.factionMatrix.matrix), 'computeAll 必须包含 factionMatrix')
+  assert(t7.characterSpans && typeof t7.characterSpans.n === 'number', 'computeAll 必须包含 characterSpans')
+  assert(t7.canonDivergence && typeof t7.canonDivergence.n === 'number', 'computeAll 必须包含 canonDivergence')
+}
+
 console.log('\n' + '-'.repeat(52))
 console.log(`${checks} 项检查通过，${failures.length} 项失败。`)
 for (const f of failures) console.log(`  FAIL ${f}`)

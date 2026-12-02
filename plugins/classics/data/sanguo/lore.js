@@ -44,14 +44,6 @@ export const PLACES = [
     works: ['maozonggang'], verified: true,
   },
   {
-    id: 'guandu', name: '官渡', nameEn: 'Guandu', region: '冀州', type: '地',
-    canon: ['底本'], edition: '毛宗岗本',
-    summary: '曹操破袁绍之处。',
-    desc: '今河南中牟东北。',
-    characters: ['cao-cao', 'yuan-shao'],
-    works: ['maozonggang'], verified: true,
-  },
-  {
     id: 'yiling', name: '夷陵', nameEn: 'Yiling', region: '荆州', type: '地',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '陆逊火烧连营、刘备大败之处。',
@@ -182,13 +174,6 @@ export const PLACES = [
 
 export const ARTIFACTS = [
   {
-    id: 'green-dragon', name: '青龙偃月刀', nameEn: 'Green Dragon Crescent Blade', type: '兵器',
-    canon: ['底本'], edition: '毛宗岗本',
-    summary: '关羽所用长刀，重八十二斤。',
-    desc: '演义中的标志性兵器。史书仅载关羽"策马刺良于万众之中"，未言刀名。',
-    owners: ['guan-yu'], works: ['maozonggang'], verified: true,
-  },
-  {
     id: 'zhangba-serpent', name: '丈八蛇矛', nameEn: 'Serpent Spear', type: '兵器',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '张飞所用长矛。',
@@ -201,13 +186,6 @@ export const ARTIFACTS = [
     summary: '诸葛亮标志性持物，纶巾羽扇。',
     desc: '演义以此塑造其从容形象。史书未特载。',
     owners: ['zhuge-liang'], works: ['maozonggang'], verified: false,
-  },
-  {
-    id: 'seven-star-sword', name: '七星宝刀', nameEn: 'Seven-Star Blade', type: '兵器',
-    canon: ['底本'], edition: '毛宗岗本',
-    summary: '王允所有，曹操借以刺董卓。',
-    desc: '曹操刺董不成，遂以献刀为名脱身。',
-    owners: ['cao-cao'], works: ['maozonggang'], verified: true,
   },
   {
     id: 'jade-seal', name: '传国玉玺', nameEn: 'Imperial Jade Seal', type: '器物',
@@ -281,14 +259,6 @@ export const ARTIFACTS = [
     works: ['maozonggang'], verified: true,
   },
   {
-    id: 'imperial-seal', name: '传国玉玺', nameEn: 'Imperial Seal', type: '印玺',
-    canon: ['底本'], edition: '毛宗岗本',
-    summary: '秦始皇所制，汉室正统的象征。',
-    desc: '孙坚入洛阳得于井中，后归袁术，袁术据此称帝而败。玉玺在演义中是「名分」的具象，得之者未必得天下。',
-    owners: ['sun-jian', 'yuan-shao'],
-    works: ['maozonggang'], verified: true,
-  },
-  {
     id: 'seven-star-blade', name: '七星宝刀', nameEn: 'Seven-Star Blade', type: '兵器',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '王允所有，曹操借以刺董卓。',
@@ -346,14 +316,6 @@ export const GLOSSARY = [
     definition: '《三国演义》是小说，《三国志》是史书，二者对同一人物事件的叙述常有出入。',
     detail: '典型差异：草船借箭、空城计、三气周瑜、华容道释曹皆为演义虚构；史实中周瑜"性度恢廓"，赤壁首功在周瑜而非诸葛亮。本项目在每个实体上标注 canon，就是为了让这种差异可查。',
     related: ['zhou-yu', 'cao-cao-shi'], verified: true,
-  },
-  {
-    id: 'xie-tianzi', term: '挟天子以令诸侯', termEn: 'Holding the Emperor to command the lords',
-    category: '典故',
-    canon: ['底本'], edition: '毛宗岗本',
-    definition: '曹操的核心政治策略，以汉室名义号令天下。',
-    detail: '荀彧劝曹操迎献帝都许，从此曹操的军事行动皆以汉室名义进行，对手则成「逆贼」。这是演义中「名分」决定正当性的最典型例证。',
-    verified: true,
   },
   {
     id: 'san-fen', term: '三分天下', termEn: 'Tripartite Division',
@@ -417,22 +379,6 @@ export const GLOSSARY = [
     canon: ['底本'], edition: '毛宗岗本',
     definition: '周瑜打黄盖，以自伤取信于敌。',
     detail: '黄盖诈降需先受杖责以示决裂。「周瑜打黄盖，一个愿打，一个愿挨」由此成为俗语。',
-    verified: true,
-  },
-  {
-    id: 'caochuan', term: '草船借箭', termEn: 'Borrowing Arrows with Straw Boats',
-    category: '典故',
-    canon: ['底本'], edition: '毛宗岗本',
-    definition: '诸葛亮雾夜借箭十万，演义虚构。',
-    detail: '《三国志》无此事，仅记孙权船受箭而平衡的轶事。演义移花接木至诸葛亮，是「多智近妖」形象的重要构成。',
-    verified: true,
-  },
-  {
-    id: 'kongcheng', term: '空城计', termEn: 'Empty Fort Strategy',
-    category: '典故',
-    canon: ['底本'], edition: '毛宗岗本',
-    definition: '诸葛亮焚香抚琴退司马懿，演义虚构。',
-    detail: '《三国志》无载，裴松之注亦辨其非。演义以此写诸葛亮之「胆」，与司马懿之「疑」成对照。',
     verified: true,
   },
   {

@@ -7,7 +7,7 @@
 export const ERAS = [
   { id: 'yellow-turban', name: '黄巾之乱', nameEn: 'Yellow Turban Rebellion', range: '184', desc: '张角起事，汉末大乱之始', order: 1, canon: ['底本'] },
   { id: 'warlords', name: '群雄割据', nameEn: 'Warlord Era', range: '189-200', desc: '董卓乱政至官渡之前', order: 2, canon: ['底本'] },
-  { id: 'guandu', name: '官渡之战', nameEn: 'Battle of Guandu', range: '200', desc: '曹操破袁绍，北方归属定', order: 3, canon: ['底本'] },
+  { id: 'guandu-site', name: '官渡之战', nameEn: 'Battle of Guandu', range: '200', desc: '曹操破袁绍，北方归属定', order: 3, canon: ['底本'] },
   { id: 'chibi', name: '赤壁之战', nameEn: 'Battle of Red Cliffs', range: '208', desc: '孙刘联军破曹，三分之势成', order: 4, canon: ['底本'] },
   { id: 'three-kingdoms', name: '三国鼎立', nameEn: 'Three Kingdoms', range: '220-263', desc: '魏蜀吴相继称帝', order: 5, canon: ['底本'] },
   { id: 'unification', name: '三家归晋', nameEn: 'Jin Unification', range: '263-280', desc: '魏灭蜀、晋代魏、晋灭吴', order: 6, canon: ['底本'] },
@@ -47,7 +47,7 @@ export const EVENTS = [
     works: ['maozonggang'], importance: 4, verified: true,
   },
   {
-    id: 'guandu-battle', era: 'guandu', year: '200', order: 5,
+    id: 'guandu-battle', era: 'guandu-site', year: '200', order: 5,
     title: '官渡之战', titleEn: 'Battle of Guandu',
     canon: ['底本'], edition: '毛宗岗本',
     desc: '曹操以少胜多破袁绍。关键在许攸叛投献烧乌巢之计。袁绍多谋少断、不听田丰沮授，是败因。',
@@ -77,14 +77,6 @@ export const EVENTS = [
     desc: '曹操败走华容道，关羽念旧情释之。演义以此写关羽之"义"，也是诸葛亮"夜观天象"知其必放人的伏笔。史书无此情节。',
     characters: ['cao-cao', 'guan-yu', 'zhuge-liang'],
     works: ['maozonggang'], importance: 4, verified: true,
-  },
-  {
-    id: 'guan-yu-death', era: 'three-kingdoms', year: '219', order: 9,
-    title: '败走麦城', titleEn: 'Fall of Guan Yu',
-    canon: ['底本'], edition: '毛宗岗本',
-    desc: '关羽水淹七军后荆州后方空虚，吕蒙白衣渡江袭取荆州。关羽败走麦城，被孙权所杀。此事直接引发夷陵之战。',
-    characters: ['guan-yu', 'lu-meng', 'sun-quan'],
-    works: ['maozonggang'], importance: 5, verified: true,
   },
   {
     id: 'cao-cao-death', era: 'three-kingdoms', year: '220', order: 10,
@@ -231,7 +223,7 @@ export const EVENTS = [
     works: ['maozonggang'], importance: 5, verified: true,
   },
   {
-    id: 'white-horse', era: 'guandu', year: '200', order: 28,
+    id: 'white-horse', era: 'guandu-site', year: '200', order: 28,
     title: '白马·延津之战', titleEn: 'Battles of Baima and Yanjin',
     canon: ['底本'], edition: '毛宗岗本',
     desc: '袁绍遣颜良攻白马，曹操用荀攸声东击西之计，关羽单骑刺颜良于万众之中。文丑继至，亦为关羽所斩。河北双雄一日俱丧，袁绍军心始摇。',
@@ -239,7 +231,7 @@ export const EVENTS = [
     works: ['maozonggang'], importance: 5, verified: true,
   },
   {
-    id: 'guandu-fire', era: 'guandu', year: '200', order: 29,
+    id: 'guandu-fire', era: 'guandu-site', year: '200', order: 29,
     title: '乌巢烧粮', titleEn: 'Burning the Grain at Wuchao',
     canon: ['底本'], edition: '毛宗岗本',
     desc: '许攸背袁投曹，献计袭乌巢。曹操亲率五千骑夜行，焚袁绍屯粮。袁军大溃，张郃、高览降曹。官渡一战，北方归属遂定。',
@@ -247,7 +239,7 @@ export const EVENTS = [
     works: ['maozonggang'], importance: 5, verified: true,
   },
   {
-    id: 'guo-jia-dies', era: 'guandu', year: '207', order: 30,
+    id: 'guo-jia-dies', era: 'guandu-site', year: '207', order: 30,
     title: '郭嘉遗计定辽东', titleEn: 'Guo Jia and His Last Stratagem',
     canon: ['底本'], edition: '毛宗岗本',
     desc: '郭嘉随征乌桓，病卒于易州，年三十八。临终留书，预言辽东公孙康必斩袁熙袁尚以献。曹操依计按兵不动，二袁首级果至。',

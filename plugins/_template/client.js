@@ -180,6 +180,17 @@ window.__ModuleLoader__.load({
         cannotCompute: '算不出来（分母为 0）',
         levelCoverage: '关卡关联',
         notInAnyLevel: '个妖怪有结局但未关联到关卡',
+        // T7 扩展（2026-12-03）
+        factionTimelineTitle: '势力规模演化',
+        factionMatrixTitle: '势力连接强度',
+        spansTitle: '人物活跃跨度',
+        canonDivergenceTitle: '史源分歧',
+        peakLabel: '峰值',
+        activeRange: '活跃区间',
+        avgLabel: '平均',
+        yearsUnit: '年',
+        crossCheckLabel: '演义 vs 史书对照',
+        undatedEvents: '个事件无纪年，未计入',
         degree: '度数',
         betweenness: '介数',
         centralityTitle: '关系中心性',
@@ -285,6 +296,17 @@ window.__ModuleLoader__.load({
         cannotCompute: 'Not computable (zero denominator)',
         levelCoverage: 'Level linkage',
         notInAnyLevel: 'demons have an outcome but are linked to no level',
+        // T7 extension (2026-12-03)
+        factionTimelineTitle: 'Faction scale over time',
+        factionMatrixTitle: 'Faction connection strength',
+        spansTitle: 'Character active spans',
+        canonDivergenceTitle: 'Canon divergence',
+        peakLabel: 'Peak',
+        activeRange: 'Active',
+        avgLabel: 'Average',
+        yearsUnit: 'y',
+        crossCheckLabel: 'Novel vs history cross-checks',
+        undatedEvents: 'events have no calendar year and are excluded',
         degree: 'Degree',
         betweenness: 'Betweenness',
         centralityTitle: 'Relation centrality',
@@ -1302,6 +1324,112 @@ window.__ModuleLoader__.load({
                 `⚠ ${dm.notInAnyLevel.length} ${t('notInAnyLevel')}`)
             : null,
           h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 6 } }, `⚠ ${dm.caveat}`)))
+      }
+
+      // ⑧ 势力规模演化（T7）
+      //
+      // ⚠ 只对「year 是公元纪年」的作品有效。西游用回目，这里会显示「无法计算」
+      //   而不是画一条假时间轴。
+      const ft = data.factionTimeline
+      if (ft) {
+        if (ft.years && ft.years.length) {
+          const maxPeak = Math.max(...ft.series.map((s) => s.peak), 1)
+          blocks.push(card(`${t('factionTimelineTitle')} · ${ft.span.min}–${ft.span.max}`, 'ftl',
+            h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+              `${t('scopeLabel')}：${ft.scope}`),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+              ...ft.series.map((s) => h('div', { key: s.faction },
+                h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+                  h('span', null, s.faction),
+                  h('span', null, `${t('peakLabel')} ${s.peak} / ${s.total}`)),
+                bar(s.peak / maxPeak, `ft-${s.faction}`),
+                h('div', { className: 'jcp-muted', style: { fontSize: 11 } },
+                  `${t('activeRange')} ${s.firstYear ?? '—'}–${s.lastYear ?? '—'}`)))),
+            h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 8 } }, `⚠ ${ft.note}`),
+            ft.undated
+              ? h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 4 } },
+                  `⚠ ${ft.undated} ${t('undatedEvents')}`)
+              : null))
+        } else {
+          blocks.push(card(t('factionTimelineTitle'), 'ftl',
+            h('div', { className: 'jcp-muted', style: { fontSize: 12 } },
+              `${t('cannotCompute')}：${ft.note}`)))
+        }
+      }
+
+      // ⑨ 势力连接强度矩阵（T7）
+      //
+      // 显示密度而不是边数：只比边数会被势力规模误导
+      // （魏 20 人 × 蜀 15 人最多 300 条边，汉 5 人 × 吴 18 人最多 90 条）。
+      const fm = data.factionMatrix
+      if (fm && fm.factions.length) {
+        const ids = fm.factions.map((f) => f.id)
+        blocks.push(card(t('factionMatrixTitle'), 'fmx',
+          h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+            `${t('scopeLabel')}：${fm.scope}`),
+          h('div', { style: { overflowX: 'auto' } },
+            h('table', { style: { borderCollapse: 'collapse', fontSize: 11 } },
+              h('thead', null, h('tr', null,
+                h('th', { style: { padding: '3px 5px' } }, ''),
+                ...ids.map((x) => h('th', { key: x, style: { padding: '3px 5px', fontWeight: 400 } }, x)))),
+              h('tbody', null, ...fm.matrix.map((row) => h('tr', { key: row.faction },
+                h('th', { style: { padding: '3px 5px', fontWeight: 400, textAlign: 'left' } }, row.faction),
+                ...row.cells.map((c) => h('td', {
+                  key: c.with,
+                  style: {
+                    padding: '3px 5px',
+                    textAlign: 'right',
+                    // 密度越高底色越深：对角线（同势力内部）通常最深
+                    background: `rgba(90,140,200,${Math.min(c.density * 1.6, 0.75)})`,
+                  },
+                  title: `${c.edges}/${c.max}`,
+                }, c.density.toFixed(3)))))))),
+          h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 8 } }, `⚠ ${fm.note}`)))
+      }
+
+      // ⑩ 人物活跃跨度（T7）
+      const cs = data.characterSpans
+      if (cs) {
+        if (cs.list && cs.list.length) {
+          const top = cs.list.slice(0, 10)
+          const maxSpan = Math.max(...top.map((x) => x.span), 1)
+          blocks.push(card(`${t('spansTitle')} · ${t('avgLabel')} ${cs.avgSpan.toFixed(1)}`, 'sp',
+            h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+              `${t('scopeLabel')}：${cs.scope}`),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+              ...top.map((x) => h('div', { key: x.id },
+                h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+                  h('span', null, x.name),
+                  h('span', null, `${x.first}–${x.last}（${x.span}${t('yearsUnit')}）`)),
+                bar(x.span / maxSpan, `sp-${x.id}`)))),
+            h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 8 } }, `⚠ ${cs.note}`)))
+        } else {
+          blocks.push(card(t('spansTitle'), 'sp',
+            h('div', { className: 'jcp-muted', style: { fontSize: 12 } },
+              `${t('cannotCompute')}：${cs.note}`)))
+        }
+      }
+
+      // ⑪ 史源分歧分布（T7）
+      //
+      // 这是本系列相对三体/中土的核心差异点 —— 那两个没有「史源」这一维。
+      const cd = data.canonDivergence
+      if (cd && cd.n) {
+        const maxTotal = Math.max(...cd.perKind.map((k) => k.total), 1)
+        blocks.push(card(`${t('canonDivergenceTitle')} · ${(cd.multiCanonRatio * 100).toFixed(1)}%`, 'cdv',
+          h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+            `${t('scopeLabel')}：${cd.scope}`),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+            ...cd.perKind.map((k) => h('div', { key: k.kind },
+              h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+                h('span', null, k.kind),
+                h('span', null, `${k.multi}/${k.total}`)),
+              bar(k.total / maxTotal, `cd-${k.kind}`)))),
+          cd.crossCheck.count
+            ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
+                `${t('crossCheckLabel')} ${cd.crossCheck.count}`)
+            : null,
+          h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 4 } }, `⚠ ${cd.note}`)))
       }
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },

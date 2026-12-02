@@ -62,18 +62,6 @@ export const EVENTS = [
     characters: ['tang-seng', 'sun-wukong', 'zhu-bajie', 'sha-seng'], works: ['shidetang'], importance: 2, verified: true,
   },
   {
-    id: 'ginseng-fruit', era: 'middle', year: '第 24–26 回', order: 9,
-    title: '五庄观人参果', canon: ['底本'], edition: '世德堂本',
-    desc: '孙悟空偷打人参果，推倒果树。遍求三岛十洲无解，最终观音以甘露救活，镇元子与孙悟空结为兄弟。',
-    characters: ['sun-wukong', 'zhen-yuanzi', 'guanyin'], works: ['shidetang'], importance: 2, verified: true,
-  },
-  {
-    id: 'white-bone', era: 'middle', year: '第 27 回', order: 10,
-    title: '三打白骨精', canon: ['底本'], edition: '世德堂本',
-    desc: '白骨夫人三度化形，孙悟空三度打杀。唐僧以「行凶」逐之，写贬书断绝师徒。这一节是全书师徒信任的最低点。',
-    characters: ['tang-seng', 'sun-wukong', 'zhu-bajie'], works: ['shidetang'], importance: 3, verified: true,
-  },
-  {
     id: 'yellow-robe', era: 'middle', year: '第 28–31 回', order: 11,
     title: '黄袍怪与宝象国', canon: ['底本'], edition: '世德堂本',
     desc: '孙悟空被逐后，唐僧遭黄袍怪所擒。八戒以激将法请回孙悟空。妖魔本相为奎木狼，仅「罚去烧火」。',
@@ -199,7 +187,7 @@ export const EVENTS = [
     id: 'ev-baigujing', era: 'middle', year: '取经', order: 28,
     title: '三打白骨精', titleEn: 'Three Strikes at White Bone Demon',
     canon: ['底本'], edition: '世德堂本',
-    desc: '白骨精三变骗唐僧，皆被孙悟空识破打死。唐僧以为其滥杀，写下贬书逐之。',
+    desc: '白骨精三变骗唐僧，皆被孙悟空识破打死。唐僧以为其滥杀，写下贬书逐之。这一节是全书师徒信任的最低点。',
     characters: ['sun-wukong', 'tang-seng', 'bai-gu-jing', 'zhu-bajie'],
     works: ['shidetang'], importance: 5, verified: true,
   },

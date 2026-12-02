@@ -64,6 +64,27 @@ function makeMinimal(name, inject) {
     'export * from "./plot.js"',
     '',
   ].join('\n'), 'utf8')
+
+  // ⚠ 2026-12-03：catalog.js 用**静态路径** `./data/__WORK_SLUG__/index.js`。
+  //   上面把 _book/ 摊平到了 data/，但 catalog 仍指向 data/<slug>/ →
+  //   所有路由都返回 ERR_MODULE_NOT_FOUND → G21 拿不到任何响应 →
+  //   okCount=0 → 静默跳过 → mutant 永不失败。
+  //   （这是「fixture 缺陷伪装成门禁通过」的第四次出现。）
+  //   修法：同时建 data/<slug>/ 目录并指向同一份数据。
+  const catalogPath = path.join(dir, 'catalog.js')
+  if (fs.existsSync(catalogPath)) {
+    const catSrc = fs.readFileSync(catalogPath, 'utf8')
+    const slug = catSrc.match(/id:\s*'([^']+)'/)?.[1]
+    const loadPath = catSrc.match(/import\('\.\/data\/([^/]+)\/index\.js'\)/)?.[1]
+    for (const sub of [slug, loadPath].filter(Boolean)) {
+      const subDir = path.join(dir, 'data', sub)
+      if (!fs.existsSync(subDir)) {
+        fs.mkdirSync(subDir, { recursive: true })
+        // 只写一个转发入口，避免复制两份数据造成不一致
+        fs.writeFileSync(path.join(subDir, 'index.js'), 'export * from "../index.js"\n')
+      }
+    }
+  }
   // ⚠ 顺序要紧：基线必须在 inject **之前**生成。
   // 若反过来，mutant 注入的中文字面量会被写进基线，于是「新增硬编码」变成「基线内」，
   // G12 的 mutant 就永远通过了 —— 这正是自测自己要防的那类退化。
@@ -842,6 +863,42 @@ export function apply(ctx) {
     // mutant：client 读 res.groupz，但响应里只有 groups
     const badField = makeMinimal('g21-mutant', injectProbe('groupz'))
     await check('G21', 'mutant(读了响应里没有的字段)', run, ctxFor(badField), true)
+
+    // ── 盲区回归：同名变量指向不同路由 ────────────────────────
+    //
+    // 2026-12-03 发现的真盲区：
+    //   Reader 与 AnalysisView 都用叫 `data` 的变量，但来源不同 ——
+    //     Reader       → /bundle   { characters, events, ... }
+    //     AnalysisView → /compute  { centrality, graph, ... }
+    //   RESOURCE_READS 只能登记 `data → bundle`，于是 AnalysisView 的读取
+    //   **从未被检查**。实测：把 data.factionTimeline 改成不存在的字段，G21 仍 PASS。
+    //
+    // 这个 fixture 必须保证 mutant 的失败原因由 fixture 自身保证：
+    //   在 AnalysisView 里读一个 compute 响应中不存在的字段。
+    //   如果只依赖「模板当前恰好没有该字段」，模板一改就会变成 no-op。
+    const injectAnalysisProbe = (field) => (dir) => {
+      const clientPath = path.join(dir, 'client.js')
+      let src = fs.readFileSync(clientPath, 'utf8')
+      // 在 AnalysisView 里插入一行读取 data.<field>
+      // 用 data 变量名，与 Reader 的 data 同名 —— 这正是盲区的成因
+      const marker = 'function AnalysisView(props) {'
+      const i = src.indexOf(marker)
+      if (i < 0) return false
+      // 找到该函数内第一个 return h( 之前插入
+      const retI = src.indexOf('return h(', i)
+      if (retI < 0) return false
+      src = src.slice(0, retI) + `void data.${field}\n      ` + src.slice(retI)
+      fs.writeFileSync(clientPath, src, 'utf8')
+      return true
+    }
+
+    // golden：AnalysisView 读的字段在 /compute 响应里存在
+    const aGood = makeMinimal('g21-analysis-golden', injectAnalysisProbe('centrality'))
+    await check('G21', 'golden(AnalysisView 读 /compute 的真实字段)', run, ctxFor(aGood), false)
+
+    // mutant：AnalysisView 读 /compute 里没有的字段
+    const aBad = makeMinimal('g21-analysis-mutant', injectAnalysisProbe('centralityBOGUS'))
+    await check('G21', 'mutant(AnalysisView 读 /compute 不存在的字段)', run, ctxFor(aBad), true)
   }
 
   // ── G22 范式要求的工具必须注册 ────────────────────────────────
@@ -1011,6 +1068,37 @@ export function apply(ctx) {
     }
     const mutantB = makeMinimal('g25-mutant-desc', (d) => writeData(d, 'data/plot.js', mk(allDescDup)))
     await check('G25', 'mutant(desc 全部等于 insight)', run, ctxFor(mutantB), true)
+  }
+
+  // ── G26 同类别同名实体 ───────────────────────────────────────
+  //
+  // 2026-12-03 新增。为什么需要它：
+  //   G3 只判 id 唯一。**同名不同 id 是同一实体的两个副本**，G3 完全看不到 ——
+  //   两个 id 都合法、都唯一，数据却重复了一份。
+  //   实测两作品共 14 组同名重复，全部 canon=['底本']（真重复，非史源对照）。
+  {
+    const { run } = await import('./g26-duplicate-names.mjs')
+
+    // golden：同类别内名称各异
+    const golden = makeMinimal('g26-golden', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'caocao', name: '曹操', kind: '主公', canon: '底本', edition: '嘉靖本', verified: true, summary: '魏武帝', relations: [] },
+  { id: 'liubei', name: '刘备', kind: '主公', canon: '底本', edition: '嘉靖本', verified: true, summary: '昭烈帝', relations: [] },
+]`)))
+    await check('G26', 'golden(名称各异)', run, ctxFor(golden), false)
+
+    // mutant：两个 id 同名
+    const mutant = makeMinimal('g26-mutant', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'caocao', name: '曹操', kind: '主公', canon: '底本', edition: '嘉靖本', verified: true, summary: '魏武帝', relations: [] },
+  { id: 'cao-cao-shi', name: '曹操', kind: '主公', canon: '史书', edition: '三国志', verified: true, summary: '史书曹操', relations: [] },
+]`)))
+    await check('G26', 'mutant(同名不同 id)', run, ctxFor(mutant), true)
+
+    // golden2：同名但用限定词区分（这是正确的做法，不该报错）
+    const golden2 = makeMinimal('g26-golden2', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'caocao', name: '曹操', kind: '主公', canon: '底本', edition: '嘉靖本', verified: true, summary: '魏武帝', relations: [] },
+  { id: 'cao-cao-shi', name: '曹操（史）', kind: '主公', canon: '史书', edition: '三国志', verified: true, summary: '史书曹操', relations: [] },
+]`)))
+    await check('G26', 'golden(同名但加限定词区分)', run, ctxFor(golden2), false)
   }
 
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────

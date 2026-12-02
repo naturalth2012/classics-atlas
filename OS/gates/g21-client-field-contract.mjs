@@ -49,6 +49,26 @@ export const RESOURCE_READS = {
 }
 
 /**
+ * 同一变量名在不同组件里指向**不同路由**时的覆盖表。
+ *
+ * ⚠ 2026-12-03 发现 G21 有盲区：
+ *   `Reader` 与 `AnalysisView` 都用一个叫 `data` 的变量，但来源完全不同 ——
+ *     Reader       getJSON(`/bundle/...`)  → { characters, events, ... }
+ *     AnalysisView getJSON(`/compute/...`) → { centrality, graph, demons, ... }
+ *   `RESOURCE_READS` 只能登记 `data → bundle`，于是 AnalysisView 的
+ *   `data.*` 读取**从未被检查过**。
+ *
+ *   验证方法：把 client 里 `data.factionTimeline` 改成不存在的
+ *   `data.factionTimelineBOGUS`，G21 依然 PASS —— 门禁通过不等于门禁覆盖。
+ *
+ * 修法：按「组件名 → 变量 → 路由」登记。命中 COMPONENT_READS 的组件优先用它，
+ *      否则回落到 RESOURCE_READS。新增读 compute 的组件时必须在此登记。
+ */
+export const COMPONENT_READS = {
+  AnalysisView: { data: 'compute' },
+}
+
+/**
  * 同一路由的**多形态字段**：某字段只在特定参数下才出现。
  *
  * 为什么需要这张表：`/graph` 有两个形态，返回结构完全不同——
@@ -190,12 +210,29 @@ export async function run(ctx) {
       return hit ? hit.path : null
     }
 
-    // 每个登记的资源变量，检查它读的字段是否真在返回结构里
+    // 每个登记的资源变量，检查它读的字段是否真在返回结构里。
+    //
+    // ⚠ 2026-12-03 修盲区：同名变量在不同组件里可能指向不同路由
+    //   （Reader.data → /bundle，AnalysisView.data → /compute）。
+    //   只按变量名登记会让后者**从未被检查**。
+    //   所以这里把「组件级登记」展开成 (组件, 变量, 路由) 三元组一起遍历。
+    const targets = []
     for (const [varName, op] of Object.entries(RESOURCE_READS)) {
+      targets.push({ varName, op, component: null })
+    }
+    for (const [component, map] of Object.entries(COMPONENT_READS)) {
+      for (const [varName, op] of Object.entries(map)) {
+        targets.push({ varName, op, component })
+      }
+    }
+
+    for (const { varName, op, component } of targets) {
       if (!usesRoute(clientSrc, op)) continue // client 没用这条路由
 
-      // 只在「同时读该变量 + 调该路由」的组件片段里判定，避免同名变量串味
-      const scopes = resourceScopes(clientSrc, varName, op)
+      // 只在「同时读该变量 + 调该路由」的组件片段里判定，避免同名变量串味。
+      // 指定了 component 时，进一步收窄到该组件。
+      let scopes = resourceScopes(clientSrc, varName, op)
+      if (component) scopes = scopes.filter((s) => s.component === component)
       if (!scopes.length) continue
 
       // 用默认书调一次该路由
@@ -207,16 +244,37 @@ export async function run(ctx) {
       //   字段只要在**任一形态**中存在就算合法。
       const opPrefix = prefixOf(op)
       if (!opPrefix) continue
-      const urls = [`${opPrefix}/${work.id}`]
+      // ⚠ work id 不能用 ctx 里的 `work.id`。
+      //   fixture 的 work.id 是 'fixture'，但 fixture 的 catalog 里
+      //   真实 id 是 `__WORK_SLUG__`（母版占位符未替换）。
+      //   用 'fixture' 调路由会返回 `{ error: 'unknown work' }`，
+      //   被下面的 `if (body.error) continue` 跳过 → okCount=0 → 整节静默跳过
+      //   → mutant 永不失败。这是「fixture 缺陷伪装成门禁通过」的第三次出现。
+      //
+      //   注意两点：
+      //     ① catalog 是 **exact** 路由（不是 prefix），不带 work id
+      //     ② 返回字段是 `books`（不是 works），另有 `defaultWork`
+      const catRoute = routes.find((r) => r.path.endsWith('/catalog'))
+      let realWorkId = work.id
+      if (catRoute) {
+        const cat = await callRoute(routes, catRoute.path)
+        const list = Array.isArray(cat?.books) ? cat.books : Array.isArray(cat?.works) ? cat.works : []
+        const ids = list.map((w) => w?.id).filter(Boolean)
+        if (ids.includes(work.id)) realWorkId = work.id
+        else if (typeof cat?.defaultWork === 'string' && cat.defaultWork) realWorkId = cat.defaultWork
+        else if (ids.length) realWorkId = ids[0]
+      }
+
+      const urls = [`${opPrefix}/${realWorkId}`]
       if (op === 'graph') {
         // focus 必须用**真实存在的 id**，否则引擎返回 {error:'not found'}，
         // 探测不到聚焦形态。先从 bundle 取第一个角色。
-        const bundleBody = await callRoute(routes, `${prefixOf('bundle')}/${work.id}`)
+        const bundleBody = await callRoute(routes, `${prefixOf('bundle')}/${realWorkId}`)
         const firstChar = bundleBody && !bundleBody.__err && Array.isArray(bundleBody.characters)
           ? bundleBody.characters[0]
           : null
         if (firstChar && firstChar.id) {
-          urls.push(`${opPrefix}/${work.id}?focus=${encodeURIComponent(firstChar.id)}`)
+          urls.push(`${opPrefix}/${realWorkId}?focus=${encodeURIComponent(firstChar.id)}`)
         }
       }
       if (op === 'search-all') urls.push(`${opPrefix}/${work.id}?query=${encodeURIComponent('的')}`)

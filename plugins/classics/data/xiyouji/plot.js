@@ -15,7 +15,7 @@ export const PLOT = [
       { id: 'b04', title: '观音东寻取经人', desc: '如来发愿传经，观音沿途点化三徒一马。', era: 'prologue', characters: ['guanyin', 'rulai'], eventId: 'guanyin-seeks', canon: ['底本'], verified: true, tier: 3 },
       { id: 'b05', title: '唐僧出发', desc: '水陆大会后奉旨西行，出关即遇虎穴，随从尽死。', era: 'prologue', characters: ['tang-seng', 'tang-taizong'], eventId: 'tang-departs', canon: ['底本'], verified: true, tier: 3 },
       { id: 'b06', title: '收三徒一马', desc: '五行山、鹰愁涧、高老庄、流沙河，队伍成型。', era: 'early', characters: ['tang-seng', 'sun-wukong', 'zhu-bajie', 'sha-seng', 'bai-long-ma'], canon: ['底本'], verified: true, tier: 3 },
-      { id: 'b07', title: '五庄观与白骨', desc: '人参果之劫后紧接三打白骨精，师徒信任降到最低点。', era: 'middle', characters: ['sun-wukong', 'zhen-yuanzi', 'tang-seng'], eventId: 'white-bone', canon: ['底本'], verified: true, tier: 3 },
+      { id: 'b07', title: '五庄观与白骨', desc: '人参果之劫后紧接三打白骨精，师徒信任降到最低点。', era: 'middle', characters: ['sun-wukong', 'zhen-yuanzi', 'tang-seng'], eventId: 'ev-baigujing', canon: ['底本'], verified: true, tier: 3 },
       { id: 'b08', title: '被逐与请回', desc: '黄袍怪一节，八戒以激将法请回孙悟空。', era: 'middle', characters: ['sun-wukong', 'zhu-bajie', 'huang-pao'], eventId: 'yellow-robe', canon: ['底本'], verified: true, tier: 3 },
       { id: 'b09', title: '中段诸难', desc: '平顶山、乌鸡国、红孩儿、车迟国、通天河，一路以「求人」解厄。', era: 'middle', characters: ['sun-wukong', 'guanyin'], canon: ['底本'], verified: true, tier: 3 },
       { id: 'b10', title: '真假美猴王', desc: '六耳猕猴现形，天宫地府皆不能辨，如来识破。', era: 'late', characters: ['sun-wukong', 'rulai'], eventId: 'true-false-monkey', canon: ['底本'], verified: true, tier: 3 },

@@ -534,6 +534,263 @@ export function demonSurvival(chars = [], levels = []) {
 }
 
 // ══════════════════════════════════════════════════════════════
+// C5 势力演化与连接强度（T7）
+// ══════════════════════════════════════════════════════════════
+
+/**
+ * 把 `year` 解析为**可比较的纪年数字**。
+ *
+ * ⚠ 两个作品的 year 语义完全不同：
+ *   三国   '184'        → 公元纪年，可比较
+ *   西游   '第 24–26 回' → 回目，**不是纪年**，不可比较
+ *
+ * 所以这里返回 null 表示「不是纪年」，而不是硬转成数字。
+ * 硬转会让西游的「第 24 回」变成 24 年，算出假的时间轴。
+ *
+ * 返回 { from, to } 或 null。
+ */
+export function parseYear(year) {
+  if (typeof year === 'number' && Number.isFinite(year)) return { from: year, to: year }
+  const s = String(year ?? '').trim()
+  if (!s) return null
+  // 纯数字（可带区间）：184 / 208-209 / 208–209
+  const m = s.match(/^(\d{1,4})(?:\s*[-–~]\s*(\d{1,4}))?$/)
+  if (!m) return null
+  const from = Number(m[1])
+  const to = m[2] ? Number(m[2]) : from
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return null
+  // 公元纪年合理范围（防止「第 24 回」这类被误判）
+  if (from < 1 || from > 3000 || to < 1 || to > 3000) return null
+  return { from: Math.min(from, to), to: Math.max(from, to) }
+}
+
+/**
+ * 势力规模演化：每个势力在不同纪年下的人物活跃数。
+ *
+ * 「活跃」的定义：该人物至少参与一个该年发生的事件。
+ * 这是**代理指标**，不是「该年有多少人活着」—— 原著不记生卒年。
+ *
+ * @param {object[]} characters
+ * @param {object[]} events
+ */
+export function factionTimeline(characters, events) {
+  const factionOf = new Map(characters.map((c) => [c.id, c.faction || '_']))
+  const nameOf = new Map(characters.map((c) => [c.id, c.name || c.id]))
+
+  // 只取可解析为纪年的事件
+  const dated = []
+  let undated = 0
+  for (const e of events) {
+    const y = parseYear(e.year)
+    if (!y) { undated++; continue }
+    dated.push({ year: y.from, chars: Array.isArray(e.characters) ? e.characters : [], id: e.id, title: e.title })
+  }
+
+  if (!dated.length) {
+    return {
+      scope: '无可解析为纪年的事件',
+      n: 0,
+      note: '本作品的 events[].year 不是公元纪年（如西游用回目），时间轴无法计算',
+      undated,
+      years: [],
+      series: [],
+    }
+  }
+
+  const years = [...new Set(dated.map((d) => d.year))].sort((a, b) => a - b)
+  const factions = [...new Set(characters.map((c) => c.faction || '_'))].filter((f) => f !== '_')
+
+  // 每个势力每年活跃人物集合
+  const series = factions.map((f) => {
+    const byYear = new Map()
+    for (const d of dated) {
+      for (const cid of d.chars) {
+        if (factionOf.get(cid) !== f) continue
+        if (!byYear.has(d.year)) byYear.set(d.year, new Set())
+        byYear.get(d.year).add(cid)
+      }
+    }
+    const points = years.map((y) => ({
+      year: y,
+      active: byYear.get(y)?.size ?? 0,
+    }))
+    const counts = points.map((p) => p.active).filter((x) => x > 0)
+    return {
+      faction: f,
+      total: characters.filter((c) => c.faction === f).length,
+      peak: counts.length ? Math.max(...counts) : 0,
+      // 首次/末次出场年 —— 势力的「存续区间」
+      firstYear: points.find((p) => p.active > 0)?.year ?? null,
+      lastYear: [...points].reverse().find((p) => p.active > 0)?.year ?? null,
+      points,
+    }
+  })
+
+  return {
+    scope: `本作品 ${dated.length} 个有纪年的事件`,
+    n: dated.length,
+    undated,
+    note: '「活跃」= 该年至少参与一个事件，不是「该年活着」（原著不记生卒年）',
+    years,
+    span: { min: years[0], max: years[years.length - 1] },
+    series,
+  }
+}
+
+/**
+ * 势力间连接强度矩阵。
+ *
+ * 与 `factionEdges` 的区别：那个只数边，这个算**密度**
+ * （边数 / 两势力人数的最大可能配对数），密度才可比。
+ *
+ * 为什么必须算密度：魏 20 人 × 蜀 15 人 = 最多 300 条边，实测 20 条；
+ * 汉 5 人 × 吴 18 人 = 最多 90 条，实测 1 条。只比边数会得出
+ * 「魏蜀关系是汉吴的 20 倍」，但按密度是 0.067 vs 0.011 —— 差 6 倍。
+ *
+ * @param {object[]} characters
+ */
+export function factionMatrix(characters) {
+  const byFac = new Map()
+  for (const c of characters) {
+    const f = c.faction || '_'
+    if (!byFac.has(f)) byFac.set(f, [])
+    byFac.get(f).push(c)
+  }
+  const factions = [...byFac.keys()].filter((f) => f !== '_').sort()
+
+  // 数边（无向去重）
+  const count = new Map()
+  const factionOf = new Map(characters.map((c) => [c.id, c.faction || '_']))
+  const seen = new Set()
+  for (const c of characters) {
+    for (const r of c.relations || []) {
+      const a = factionOf.get(c.id) || '_'
+      const b = factionOf.get(r.to) || '_'
+      if (a === '_' || b === '_') continue
+      const key = a === b ? `${a}|${a}` : [a, b].sort().join('|')
+      if (seen.has(key + ':' + [c.id, r.to].sort().join(','))) continue
+      seen.add(key + ':' + [c.id, r.to].sort().join(','))
+      count.set(key, (count.get(key) || 0) + 1)
+    }
+  }
+
+  const cell = (a, b) => {
+    const n = count.get(a === b ? `${a}|${a}` : [a, b].sort().join('|')) || 0
+    const na = byFac.get(a)?.length ?? 0
+    const nb = byFac.get(b)?.length ?? 0
+    // 同势力：n*(n-1)/2；跨势力：na*nb
+    const max = a === b ? (na * (na - 1)) / 2 : na * nb
+    return { edges: n, max, density: max > 0 ? n / max : 0 }
+  }
+
+  return {
+    scope: `本作品 ${characters.length} 位人物的势力归属`,
+    n: characters.length,
+    factions: factions.map((f) => ({ id: f, size: byFac.get(f).length })),
+    matrix: factions.map((a) => ({
+      faction: a,
+      cells: factions.map((b) => ({ with: b, ...cell(a, b) })),
+    })),
+    note: '密度 = 实际边数 / 最大可能边数（同势力 n(n-1)/2，跨势力 na×nb）。只比边数会被势力规模误导。',
+  }
+}
+
+/**
+ * 人物活跃跨度：首次与末次参与事件的年份区间。
+ *
+ * 只对可解析纪年的作品有意义。
+ */
+export function characterSpans(characters, events) {
+  const dated = []
+  for (const e of events) {
+    const y = parseYear(e.year)
+    if (!y) continue
+    dated.push({ year: y.from, chars: Array.isArray(e.characters) ? e.characters : [] })
+  }
+  if (!dated.length) {
+    return { scope: '无可解析为纪年的事件', n: 0, list: [], note: '本作品的 year 不是公元纪年' }
+  }
+
+  const map = new Map()
+  for (const d of dated) {
+    for (const cid of d.chars) {
+      if (!map.has(cid)) map.set(cid, { id: cid, first: d.year, last: d.year, count: 0 })
+      const x = map.get(cid)
+      x.first = Math.min(x.first, d.year)
+      x.last = Math.max(x.last, d.year)
+      x.count++
+    }
+  }
+
+  const nameOf = new Map(characters.map((c) => [c.id, c.name || c.id]))
+  const list = [...map.values()]
+    .map((x) => ({ ...x, name: nameOf.get(x.id) || x.id, span: x.last - x.first }))
+    .sort((a, b) => b.span - a.span || b.count - a.count)
+
+  const spans = list.map((x) => x.span).filter((x) => x >= 0)
+  return {
+    scope: `本作品 ${list.length} 位有纪年事件的人物`,
+    n: list.length,
+    avgSpan: spans.length ? spans.reduce((a, b) => a + b, 0) / spans.length : 0,
+    list,
+    note: '跨度 = 末次出场年 − 首次出场年。原著不记生卒年，这是「叙事跨度」不是「寿命」。',
+  }
+}
+
+/**
+ * 史源分歧分布：每类实体里「多 canon」的比例，以及演义 vs 史书的对照条数。
+ *
+ * 这是本项目的核心卖点 —— 三体/中土没有「史源」这一维。
+ */
+export function canonDivergence(bundle) {
+  const KINDS = ['characters', 'events', 'places', 'artifacts', 'glossary', 'quotes', 'differences']
+  const perKind = []
+  let multiTotal = 0
+  let recordTotal = 0
+
+  for (const kind of KINDS) {
+    const list = bundle[kind]
+    if (!Array.isArray(list) || !list.length) continue
+    let multi = 0
+    const tally = new Map()
+    for (const x of list) {
+      const canon = Array.isArray(x.canon) ? x.canon : x.canon ? [x.canon] : []
+      if (canon.length > 1) multi++
+      for (const v of canon) tally.set(v, (tally.get(v) || 0) + 1)
+    }
+    multiTotal += multi
+    recordTotal += list.length
+    perKind.push({
+      kind,
+      total: list.length,
+      multi,
+      multiRatio: list.length ? multi / list.length : 0,
+      tally: [...tally.entries()].map(([canon, count]) => ({ canon, count })).sort((a, b) => b.count - a.count),
+    })
+  }
+
+  // 演义 vs 史书的对照：differences 里 media 含「史书」的条数
+  const diffs = Array.isArray(bundle.differences) ? bundle.differences : []
+  const crossCheck = diffs.filter((d) => {
+    const c = Array.isArray(d.canon) ? d.canon : [d.canon]
+    return c.includes('史书') && c.includes('底本')
+  })
+
+  return {
+    scope: `本作品 ${recordTotal} 条带 canon 的记录`,
+    n: recordTotal,
+    multiCanon: multiTotal,
+    multiCanonRatio: recordTotal ? multiTotal / recordTotal : 0,
+    perKind,
+    crossCheck: {
+      count: crossCheck.length,
+      items: crossCheck.map((d) => ({ id: d.id, topic: d.topic })),
+    },
+    note: '「多 canon」= 一条记录同时属于两类史源（如演义 + 史书），这是史源分层的主要产出。',
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
 // 汇总入口
 // ══════════════════════════════════════════════════════════════
 
@@ -577,5 +834,14 @@ export function computeAll(bundle, opts = {}) {
     levels: levelProfile(levels, opts.target),
     demons: demonSurvival(chars, levels),
     density: contentDensity(bundle),
+
+    // ── T7 扩展（2026-12-03）──
+    // 势力演化、连接强度、活跃跨度、史源分歧。
+    // 前三项依赖「可解析为纪年的 year」；西游用回目，会返回 note 说明无法计算，
+    // 而不是算出假时间轴。canonDivergence 与年份无关，两作品都有效。
+    factionTimeline: factionTimeline(chars, bundle.events || []),
+    factionMatrix: factionMatrix(chars),
+    characterSpans: characterSpans(chars, bundle.events || []),
+    canonDivergence: canonDivergence(bundle),
   }
 }
