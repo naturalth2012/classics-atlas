@@ -54,6 +54,16 @@ export const BOOKS = [
     // 「刚更新」—— 比没有更新提示更糟。宁可要一个需要手动维护但不说谎的日期。
     updatedAt: '__UPDATED_AT__',
     updateNote: '',
+    // 状态：'ready' 可读 | 'planned' 已上架但内容未开工。
+    // planned 的书不建 data/<id>/，loadBook 返回 null，
+    // 书架显示「筹备中」且不可点入 —— 点进去看到空白比看不到更糟。
+    status: 'ready',
+    // 筹备中的书要说明「将来做什么」，否则只是一个空书名。
+    plannedFocus: '',
+    // 默认书：不带 workId 的工具调用与 engine 默认实例绑这本。
+    // 必须显式标记 —— 书架按时代排序时占位书会排在前面，
+    // 靠 BOOKS[0] 会让默认调用打到一本还没开工的书上。
+    default: true,
     load: () => import('./data/__WORK_SLUG__/index.js'),
   },
 ]
@@ -73,14 +83,40 @@ export function catalog() {
 /**
  * 加载一本书的数据集。
  *
- * @returns {Promise<object|null>} 数据集（含 workId/paradigm）；找不到返回 null，不抛。
+ * @returns {Promise<object|null>} 数据集（含 workId/paradigm）；找不到或未就绪返回 null，不抛。
+ *
+ * ── 为什么要 try/catch（2026-12-03）────────────────────────────
+ *
+ * 书架要支持「占位书」：先上架、后补内容。占位书没有 `data/<id>/`，
+ * `book.load()` 的动态 import 会直接抛 ERR_MODULE_NOT_FOUND。
+ *
+ * `/catalog` 用 `Promise.all` 逐本取 stats，**任何一本抛错都会让整个书架 500**。
+ * 一本没开工的书不该让另外七本打不开。
+ *
+ * 所以这里吞掉加载错误并返回 null —— 与「书不存在」同样的处理：
+ * 调用方只需判 null，不用区分「没有这本书」和「这本书还没内容」。
  */
 export async function loadBook(id) {
   const book = getBook(id)
   if (!book) return null
-  const mod = await book.load()
-  return { ...mod, workId: book.id, paradigm: book.paradigm }
+  try {
+    const mod = await book.load()
+    return { ...mod, workId: book.id, paradigm: book.paradigm }
+  } catch {
+    return null
+  }
 }
 
-/** 默认书：BOOKS 的第一本。engine.js 底部的默认实例绑它。 */
-export const DEFAULT_BOOK_ID = BOOKS[0]?.id ?? null
+/**
+ * 默认书：`BOOKS` 里标了 `default: true` 的那本，没有标记则取第一本。
+ *
+ * ── 为什么不能直接取 BOOKS[0]（2026-12-03）────────────────────
+ *
+ * 书架要按时代顺序陈列（山海经 → 三国 → 红楼 …），占位书会排在前面。
+ * 若默认书靠数组顺序，不带 workId 的工具调用会打到一本**还没开工的书**上，
+ * 结果全是空数据 —— 而且看起来像功能坏了，不像数据没做。
+ *
+ * 显式标记让「默认书」与「陈列顺序」解耦：调整书架排序不再影响默认行为。
+ */
+export const DEFAULT_BOOK_ID =
+  (BOOKS.find((b) => b.default === true) ?? BOOKS[0])?.id ?? null

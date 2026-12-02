@@ -644,6 +644,23 @@ export function apply(ctx, config = {}) {
       // 于是所有书都显示「刚更新」——比没有更新提示更糟。
       // 宁可要一个需要手动维护但不说谎的日期。
       const books = await Promise.all(BOOKS.map(async (b) => {
+        // 占位书没有 data/<id>/，跳过加载：省一次注定失败的动态 import，
+        // 也避免把 ERR_MODULE_NOT_FOUND 当成「数据坏了」记录。
+        if (b.status === 'planned') {
+          return {
+            id: b.id,
+            title: b.title,
+            titleEn: b.titleEn,
+            dynasty: b.dynasty,
+            paradigm: b.paradigm,
+            blurb: b.blurb,
+            status: 'planned',
+            plannedFocus: b.plannedFocus ?? '',
+            stats: null,
+            updatedAt: null,
+            updateNote: '',
+          }
+        }
         let stats = null
         try {
           const data = await loadBook(b.id)
@@ -676,6 +693,8 @@ export function apply(ctx, config = {}) {
           stats,
           updatedAt: b.updatedAt ?? null,
           updateNote: b.updateNote ?? '',
+          status: b.status ?? 'ready',
+          plannedFocus: b.plannedFocus ?? '',
         }
       }))
       json(res, 200, { books, defaultWork: DEFAULT_BOOK_ID })

@@ -86,6 +86,54 @@
       "proseNumbers": "error",
       "_why": "2026-12-02 集合化验证：与西游记同插件、不同数据目录。用于证明「加书只写数据 + catalog 加一行」。",
       "claimsFile": "README-sanguo.md"
+    },
+    {
+      "id": "shanhaijing",
+      "name": "山海经",
+      "scope": "advisory",
+      "paradigm": "gazetteer",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+    },
+    {
+      "id": "shuihu",
+      "name": "水浒传",
+      "scope": "advisory",
+      "paradigm": "relation-community",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+    },
+    {
+      "id": "hongloumeng",
+      "name": "红楼梦",
+      "scope": "advisory",
+      "paradigm": "relation-community",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+    },
+    {
+      "id": "liaozhai",
+      "name": "聊斋志异",
+      "scope": "advisory",
+      "paradigm": "anthology",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+    },
+    {
+      "id": "jinpingmei",
+      "name": "金瓶梅",
+      "scope": "advisory",
+      "paradigm": "relation-community",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+    },
+    {
+      "id": "rulinsh",
+      "name": "儒林外史",
+      "scope": "advisory",
+      "paradigm": "anthology",
+      "dir": "plugin:classics",
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
     }
   ],
   "exemptions": {

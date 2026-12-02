@@ -38,6 +38,8 @@
  *   load      () => 数据集模块，键名与 data/index.js 的导出一致
  */
 export const BOOKS = [
+  // ── 已就绪（status: 'ready'）──────────────────────────────
+  // 这两本有完整 data/<id>/，书架可点入。
   {
     id: 'xiyouji',
     title: '西游记',
@@ -45,10 +47,13 @@ export const BOOKS = [
     dynasty: '明',
     paradigm: 'task-chain',
     blurb: '取经四人一马，九九八十一难。神魔小说的集大成者。',
-    // 人工维护：这份数据上次实质性改动的日期（不是文件 mtime）。
-    // 改完数据请同步更新，否则书架上的「更新于」会落后于实际。
     updatedAt: '2026-12-03',
     updateNote: '补齐 81 难关卡字段与妖魔结局，新增存活率计算',
+    status: 'ready',
+    plannedFocus: '',
+    // 默认书：不带 workId 的工具调用绑这本。
+    // 显式标记而不是靠 BOOKS[0] —— 书架按时代排序，占位书排在前面。
+    default: true,
     load: () => import('./data/xiyouji/index.js'),
   },
   {
@@ -58,11 +63,91 @@ export const BOOKS = [
     dynasty: '明',
     paradigm: 'faction-chronicle',
     blurb: '百年群雄，三分天下。演义与史书差异最集中的一部。',
-    // 人工维护：这份数据上次实质性改动的日期（不是文件 mtime）。
-    // 改完数据请同步更新，否则书架上的「更新于」会落后于实际。
     updatedAt: '2026-12-03',
     updateNote: '核心圈 70 人 + 216 条关系，史源差异 16 组',
+    status: 'ready',
+    plannedFocus: '',
+    default: false,
     load: () => import('./data/sanguo/index.js'),
+  },
+
+  // ── 筹备中（status: 'planned'）────────────────────────────
+  //
+  // 先上架、后补内容。不建 data/<id>/，loadBook() 返回 null，
+  // 书架显示「筹备中」且不可点入 —— 点进去看到空白比看不到更糟。
+  //
+  // 选书标准：**五个范式各至少一部代表作**，让「五范式」不是空话。
+  // 顺序按成书时代排，方便读者形成时间感。
+  //
+  // 开工一本书要做的三件事（见 progress/ROADMAP.md）：
+  //   ① 建 data/<id>/（characters/works/timeline/lore/plot 五文件）
+  //   ② 把 status 改成 'ready'、填 updatedAt/updateNote、加上 load
+  //   ③ 在 OS/facts.json 把 scope 从 advisory 改成 enforce
+  {
+    id: 'shanhaijing',
+    title: '山海经',
+    titleEn: 'Classic of Mountains and Seas',
+    dynasty: '先秦',
+    paradigm: 'gazetteer',
+    blurb: '山川异物、神祇异兽的地理志。非叙事文本的形态验证。',
+    status: 'planned',
+    plannedFocus: '地理志范式：按山系分卷，异兽可查其形、其音、其用',
+    default: false,
+  },
+  {
+    id: 'shuihu',
+    title: '水浒传',
+    titleEn: 'Water Margin',
+    dynasty: '明',
+    paradigm: 'relation-community',
+    blurb: '一百单八将，替天行道。座次与派系是全书的结构骨架。',
+    status: 'planned',
+    plannedFocus: '座次回归：108 将的排座次可复算，天罡地煞分层与派系归属',
+    default: false,
+  },
+  {
+    id: 'hongloumeng',
+    title: '红楼梦',
+    titleEn: 'Dream of the Red Chamber',
+    dynasty: '清',
+    paradigm: 'relation-community',
+    blurb: '贾府兴衰，千红一哭。判词与命运是全书的谜底。',
+    status: 'planned',
+    plannedFocus: '判词-命运映射：十二钗判词逐句对应人物结局；脂本/程甲本异文对照',
+    default: false,
+  },
+  {
+    id: 'liaozhai',
+    title: '聊斋志异',
+    titleEn: 'Strange Tales from a Chinese Studio',
+    dynasty: '清',
+    paradigm: 'anthology',
+    blurb: '近五百篇志怪短章。选集形态，篇篇独立。',
+    status: 'planned',
+    plannedFocus: '选集范式：按题材分类（狐/鬼/仙/侠），每篇可独立检索',
+    default: false,
+  },
+  {
+    id: 'jinpingmei',
+    title: '金瓶梅',
+    titleEn: 'The Plum in the Golden Vase',
+    dynasty: '明',
+    paradigm: 'relation-community',
+    blurb: '世情小说之源。市井日常，与红楼的贵族视角互为镜像。',
+    status: 'planned',
+    plannedFocus: '世情网络：非英雄叙事下的日常关系图，与三国/水浒的英雄网络对照',
+    default: false,
+  },
+  {
+    id: 'rulinsh',
+    title: '儒林外史',
+    titleEn: 'The Scholars',
+    dynasty: '清',
+    paradigm: 'anthology',
+    blurb: '讽刺士林，无主线而有人物链。结构特殊的长篇。',
+    status: 'planned',
+    plannedFocus: '链式结构：无中心主角，人物接力式出场，验证「非单主线」的图形态',
+    default: false,
   },
 ]
 
@@ -86,9 +171,18 @@ export function catalog() {
 export async function loadBook(id) {
   const book = getBook(id)
   if (!book) return null
-  const mod = await book.load()
-  return { ...mod, workId: book.id, paradigm: book.paradigm }
+  // 占位书没有 load（也没有 data/<id>/）。这里必须吞掉错误：
+  // /catalog 用 Promise.all 逐本取 stats，任何一本抛错会让整个书架 500。
+  // 一本没开工的书不该让另外七本打不开。
+  if (typeof book.load !== 'function') return null
+  try {
+    const mod = await book.load()
+    return { ...mod, workId: book.id, paradigm: book.paradigm }
+  } catch {
+    return null
+  }
 }
 
-/** 默认书：BOOKS 的第一本。engine.js 底部的默认实例绑它。 */
-export const DEFAULT_BOOK_ID = BOOKS[0]?.id ?? null
+/** 默认书：标了 default: true 的那本，没有标记则取第一本。 */
+export const DEFAULT_BOOK_ID =
+  (BOOKS.find((b) => b.default === true) ?? BOOKS[0])?.id ?? null

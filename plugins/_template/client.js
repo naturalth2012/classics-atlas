@@ -72,6 +72,15 @@ window.__ModuleLoader__.load({
 .jcp-book-stats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}
 .jcp-book-updated{font-size:11px;color:var(--dsw-alias-label-secondary);opacity:.85;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:2px}
 .jcp-clear.on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
+/* ── 筹备中的书（2026-12-03）────────────────────────────────
+   先上架占位、后补内容。卡片保留（让读者知道在计划内），
+   但不可点入 —— 点进去看到空白比看不到更糟。
+   视觉上降低存在感：虚线边框 + 降透明度，与可读的书区分开。 */
+.jcp-book-planned{border-style:dashed;opacity:.72;cursor:default}
+.jcp-book-planned:hover{transform:none;border-color:var(--dsw-alias-border-l1)}
+.jcp-badge-planned{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border:1px dashed var(--dsw-alias-border-l1)}
+.jcp-book-focus{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2);border-radius:7px;padding:7px 9px;display:flex;gap:7px}
+.jcp-book-focus b{flex:0 0 auto;font-weight:650;opacity:.75}
 .jcp-back{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:13px;padding:4px 0;align-self:flex-start}
 .jcp-back:hover{color:var(--dsw-alias-label-primary)}
 .jcp-badge{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-size:11px;color:var(--dsw-alias-label-secondary)}
@@ -262,6 +271,8 @@ const PREF_PROGRESS = 'jcp:progress'
         allDynasties: '全部朝代',
         badgeNew: '有更新',
         badgeReading: '在读',
+        badgePlanned: '筹备中',
+        plannedFocus: '计划',
         updatedAt: '更新于',
         shelfFootnote: '收藏与阅读进度保存在本地浏览器，不会上传。',
         overview: '概览',
@@ -418,6 +429,8 @@ const PREF_PROGRESS = 'jcp:progress'
         allDynasties: 'All dynasties',
         badgeNew: 'Updated',
         badgeReading: 'Reading',
+        badgePlanned: 'Planned',
+        plannedFocus: 'Planned',
         updatedAt: 'Updated',
         shelfFootnote: 'Favourites and reading progress stay in this browser and are never uploaded.',
         overview: 'Overview',
@@ -670,6 +683,7 @@ const PREF_PROGRESS = 'jcp:progress'
 
       // 7 天内算「新」。「更新于」是人工维护的日期，不是文件 mtime —— 见 catalog.js 注释。
       const isFresh = (b) => {
+        if (b.status === 'planned') return false
         if (!b.updatedAt) return false
         const d = new Date(b.updatedAt)
         if (Number.isNaN(d.getTime())) return false
@@ -678,15 +692,20 @@ const PREF_PROGRESS = 'jcp:progress'
 
       /** 一张书卡。整个卡片可点开书，收藏按钮单独 stopPropagation。 */
       const bookCard = (b) => {
+        const isPlanned = b.status === 'planned'
         const p = progress[b.id] || {}
         const st = b.stats || null
         return h('div', {
           key: b.id,
-          className: 'jcp-book',
-          role: 'button',
-          tabIndex: 0,
-          onClick: () => onPick(b.id),
-          onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(b.id) } },
+          className: 'jcp-book' + (isPlanned ? ' jcp-book-planned' : ''),
+          // 筹备中的书不可点入 —— 点进去看到空白比看不到更糟。
+          // 仍保留卡片（让读者知道这本书在计划内），但去掉 button 语义与焦点。
+          role: isPlanned ? undefined : 'button',
+          tabIndex: isPlanned ? undefined : 0,
+          onClick: isPlanned ? undefined : () => onPick(b.id),
+          onKeyDown: isPlanned
+            ? undefined
+            : (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(b.id) } },
         },
           h('div', { className: 'jcp-book-top' },
             h('h2', { className: 'jcp-book-title' }, b.title || b.id),
@@ -702,10 +721,19 @@ const PREF_PROGRESS = 'jcp:progress'
           h('div', { className: 'jcp-book-meta' },
             [b.dynasty, b.titleEn].filter(Boolean).join(' · '),
             b.paradigm ? h('span', { className: 'jcp-badge', style: { marginLeft: 8 } }, b.paradigm) : null,
+            // 筹备中徽标：告诉读者这本书在计划内但还没内容，
+            // 与「有更新」徽标互斥（没内容谈不上更新）。
+            isPlanned ? h('span', { className: 'jcp-badge jcp-badge-planned', style: { marginLeft: 6 } }, '✎ ' + t('badgePlanned')) : null,
             isFresh(b) ? h('span', { className: 'jcp-badge jcp-badge-new', style: { marginLeft: 6 } }, '🆕 ' + t('badgeNew')) : null,
             p.lastTab ? h('span', { className: 'jcp-badge', style: { marginLeft: 6 } }, '▸ ' + t('badgeReading')) : null),
 
           h('p', { className: 'jcp-book-blurb' }, b.blurb || ''),
+
+          // 筹备中的书说明「将来做什么」—— 否则只是一个空书名，
+          // 读者不知道值不值得等。
+          !isPlanned || !b.plannedFocus ? null : h('div', { className: 'jcp-book-focus' },
+            h('b', null, t('plannedFocus')),
+            h('span', null, b.plannedFocus)),
 
           // 规模数字：让读者在打开前就知道这本书有多大
           st
