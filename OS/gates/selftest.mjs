@@ -935,6 +935,40 @@ export function apply(ctx) {
     await check('G23', 'mutant(outcome 非 unknown 但 fate 空)', run, ctxFor(noFate), true)
   }
 
+  // ── G24 关卡序列完整性 ───────────────────────────────────────
+  //
+  // 2026-12-02 新增。为什么需要它：
+  //   21–40 关的 title 是自拟叙事标题，order 却被当「难次」用 ——
+  //   数字在推进（20→40），语义已经偏了，而 23 条门禁没有一条发现。
+  //   G10 只判分母可达性，G13 只判必需导出非空，都不判序列自洽。
+  {
+    const { run } = await import('./g24-level-sequence.mjs')
+
+    const lv = (rows) => `export const LEVELS = [\n${rows.join('\n')}\n]\n`
+    const row = (id, order, title) =>
+      `  { id: '${id}', order: ${order}, title: '${title}', avatars: ['sunwukong'], canon: '底本', edition: '世德堂本', verified: true },`
+
+    // golden：1..3 连续、id 与 order 对应
+    const golden = makeMinimal('g24-golden', (d) => writeData(d, 'data/plot.js',
+      lv([row('lv01', 1, '第一难'), row('lv02', 2, '第二难'), row('lv03', 3, '第三难')])))
+    await check('G24', 'golden(1..3 连续且 id 对应)', run, ctxFor(golden), false)
+
+    // mutant A：order 跳号
+    const gap = makeMinimal('g24-mutant-gap', (d) => writeData(d, 'data/plot.js',
+      lv([row('lv01', 1, '第一难'), row('lv02', 2, '第二难'), row('lv03', 5, '第五难')])))
+    await check('G24', 'mutant(order 跳号)', run, ctxFor(gap), true)
+
+    // mutant B：id 与 order 不一致
+    const mism = makeMinimal('g24-mutant-id', (d) => writeData(d, 'data/plot.js',
+      lv([row('lv01', 1, '第一难'), row('lv02', 3, '第二难'), row('lv03', 2, '第三难')])))
+    await check('G24', 'mutant(id 与 order 不一致)', run, ctxFor(mism), true)
+
+    // mutant C：order 重复
+    const dup = makeMinimal('g24-mutant-dup', (d) => writeData(d, 'data/plot.js',
+      lv([row('lv01', 1, '第一难'), row('lv02', 2, '第二难'), row('lv03', 2, '第三难')])))
+    await check('G24', 'mutant(order 重复)', run, ctxFor(dup), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——

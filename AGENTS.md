@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.8：21 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.9：22 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（69 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（73 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g23-*.mjs            21 条门禁，各自独立
+│  │  └─ g1…g24-*.mjs            22 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 21 条
+node OS/gates/run.mjs                      # 全部 22 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 21 条门禁速查
+## 6. 22 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -192,10 +192,11 @@ node OS/gates/extract-contract.mjs
 | **G21** | 面板字段契约 | client 从路由响应读的每个顶层字段，必须真实存在于该路由的某个形态 | 字段名写错不抛错，只是静默渲染空白 |
 | **G22** | 范式工具契约 | 按 `facts.paradigm` 检查 CONTRACT-paradigm.md 要求的工具是否真的注册 | 契约写了「必须有 *_faction 工具」但没人执行 |
 | **G23** | 结局类型契约 | `outcome` ∈ 五值域；demon 必须有 outcome；非 unknown 须有 fate；outcome 与 fate 不得方向性矛盾 | 存活率只能靠正则猜 fate，实测会猜错 |
+| **G24** | 关卡序列完整性 | `order` 必须是 1..N 连续；`id` 编号须与 `order` 对应；不得超过 `LEVEL_TARGET` | 关卡顺序错乱、完成度算错（20→40 数字在涨、语义已偏） |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 21 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 22 条必须能同时通过同一份完整 fixture**。
 
-> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 69 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
+> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 73 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 
 ---
 
@@ -296,15 +297,17 @@ node OS/gates/extract-contract.mjs
 
 1. **数据未联网逐条核对**。`verified: true` 只表示已按史源三分账的第一/第二层核对过；回目号与判词未与底本电子本逐字 diff。当前未核率 28.8%（基线 35%，`mode: report`）。
 2. **G7 目前只统计不判定**。无历史值，首版判「不上升」会造成第一次提交必红。M3 起转 `enforce`。
-3. **81 难是登记过的欠账**（现 40/81，完成度 49%），不是缺陷。G10 盯着它，不会静默消失。`compute.js` 会把它算成「缺口 41 / 完成度 49%」显式呈现。
+3. **81 难已全部补齐**（81/81，完成度 100%），且每条 `title` 均为原著第 99 回难簿原名，`order` 连续。由 G24 守护序列自洽。
 4. **视觉 / 暗色对比度 / 窄屏排版无法静态验证**。`probe.mjs` 只做结构检查。这三项必须在真实浏览器里看。
 5. **advisory 的两个既有图鉴不参与退出码**。它们抓到的数字（三体 G12×324、中土 G12×164 等）是「门禁在真实代码上有效」的校准证据，**不是待修项**。
 6. **`run.mjs` PASS ≠ 全项目零缺陷**。它只代表 `scope: enforce` 的本系列作品合规。
 7. **三项「可运行的论证」中，一项已兑现、两项仍拒绝**。
-   - ✅ **妖怪存活率已兑现**（2026-12-02，[ADR-0015](progress/adr/0015-demon-outcome-and-survival-rate.md)）：24 个妖魔、分母 22（排除 unknown）、存活率 72.7%。此前 ADR-0013 归因为「样本不足」是**判断错误**，真正根因是缺关联字段（`levels[].demons`）与结局无法机检（`characters[].outcome`）。现已补字段并新增 G23 守护。
+   - ✅ **妖怪存活率已兑现**（2026-12-02，[ADR-0015](progress/adr/0015-demon-outcome-and-survival-rate.md)）：31 个妖魔、分母 29（排除 unknown）、**存活率 65.5%**（被打死 10 / 被原主收走 16 / 被收编 2 / 逃走 1 / 原著未明写 2），**31 只全部关联到关卡**。此前 ADR-0013 归因为「样本不足」是**判断错误**，真正根因是缺关联字段（`levels[].demons`）与结局无法机检（`characters[].outcome`）。现已补字段并新增 G23 守护。
    - ❌ **座次回归**：无座次表，仍拒绝。
    - ❌ **判词-命运映射**：红楼梦未开工，仍拒绝。
-   - ⚠ 存活率的三条限制：关卡关联仅覆盖 12/40 难（其余妖怪出处回目超出当前 40 关范围）；「有无背景」仍未结构化（只能从 fate/details 文本读）；样本量小，不能表述成「西游妖怪的普遍规律」。
+   - ⚠ 存活率的两条限制：**「有无背景」仍未结构化**（只能从 fate/details 文本读，无法直接做交叉表）；样本量小，不能表述成「西游妖怪的普遍规律」。
 8. **计算结果的样本量必须随数字一起给出**。`compute()` 每项都带 `scope` 与 `n`；19 人子图的中心性不能表述成「三国全量」的结论。面板与工具都显示范围。
 9. **G23 只判方向性矛盾，不判细语义**。`fate` 是自由文本，任何关键词匹配都有边界情况。判得太细会误报，误报会让人关掉门禁。
 10. **通用代码里不能写死作品名**。`demonSurvival()` 的 `caveat` 初版写死「不能表述成『西游妖怪的普遍规律』」，而三国也调同一函数（n=0），页面上出现了「西游」二字。第二个作品进来时就会露出来。
+11. **G24 只判序列自洽，不判标题是否忠于难簿**。它能抓 order 跳号/重复/id 错位，但抓不到「标题写错了但 order 对」。81 难标题与难簿的一致性目前只靠人工核对（`progress/reports/_verify-81.mjs` 可复跑）。
+12. **定位 JS 数组边界不能用 `lastIndexOf`**。2026-12-02 写数据脚本时用 `lastIndexOf('\n]')` 找 `CHARACTERS` 的结尾，但文件里有多个数组，结果 11 个妖怪被插进了 `RELATION_TYPES`。门禁（G2/G3/G4）当场抓到。**教训：数组边界要用该数组自己的结束位置，不能用全文件搜索。**

@@ -40,6 +40,7 @@ const GATES = [
   ['G21', './g21-client-field-contract.mjs'],
   ['G22', './g22-paradigm-tools.mjs'],
   ['G23', './g23-outcome-contract.mjs'],
+  ['G24', './g24-level-sequence.mjs'],
 ]
 
 function dirSize(dir, exts) {
