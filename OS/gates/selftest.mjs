@@ -969,6 +969,50 @@ export function apply(ctx) {
     await check('G24', 'mutant(order 重复)', run, ctxFor(dup), true)
   }
 
+  // ── G25 关卡字段实质内容 ─────────────────────────────────────
+  //
+  // 2026-12-02 新增。为什么需要它：
+  //   补 21–81 难时为省事让 scene 默认等于 title、desc 默认等于 insight。
+  //   81 关**看起来全都有 scene 和 desc**，实际 61 关是占位。
+  //   G2 判字段存在、G24 判序列自洽，都不管内容是不是空壳。
+  //
+  // ⚠ 判据是「占比」而非绝对禁止：极少数难的场景名可能真与难名相同
+  //   （如「五庄观中」就发生在五庄观）。所以阈值定 10%。
+  {
+    const { run } = await import('./g25-level-substance.mjs')
+
+    const mk = (rows) => `export const LEVELS = [\n${rows.join('\n')}\n]\n`
+    const row = (id, order, title, scene, desc, insight) =>
+      `  { id: '${id}', order: ${order}, title: '${title}', scene: '${scene}', desc: '${desc}', insight: '${insight}', avatars: ['sunwukong'], canon: '底本', edition: '世德堂本', verified: true },`
+
+    // golden：10 关里只有 1 关 scene===title（10%，未超阈值）
+    const okRows = []
+    for (let i = 1; i <= 10; i++) {
+      const id = `lv${String(i).padStart(2, '0')}`
+      okRows.push(row(id, i, `难${i}`, i === 1 ? `难${i}` : `场景${i}`, `情节${i}`, `解读${i}`))
+    }
+    const golden = makeMinimal('g25-golden', (d) => writeData(d, 'data/plot.js', mk(okRows)))
+    await check('G25', 'golden(10 关中 1 关占位，未超阈值)', run, ctxFor(golden), false)
+
+    // mutant A：全部 scene === title
+    const allDup = []
+    for (let i = 1; i <= 10; i++) {
+      const id = `lv${String(i).padStart(2, '0')}`
+      allDup.push(row(id, i, `难${i}`, `难${i}`, `情节${i}`, `解读${i}`))
+    }
+    const mutantA = makeMinimal('g25-mutant-scene', (d) => writeData(d, 'data/plot.js', mk(allDup)))
+    await check('G25', 'mutant(scene 全部等于 title)', run, ctxFor(mutantA), true)
+
+    // mutant B：全部 desc === insight
+    const allDescDup = []
+    for (let i = 1; i <= 10; i++) {
+      const id = `lv${String(i).padStart(2, '0')}`
+      allDescDup.push(row(id, i, `难${i}`, `场景${i}`, `同一段${i}`, `同一段${i}`))
+    }
+    const mutantB = makeMinimal('g25-mutant-desc', (d) => writeData(d, 'data/plot.js', mk(allDescDup)))
+    await check('G25', 'mutant(desc 全部等于 insight)', run, ctxFor(mutantB), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——
