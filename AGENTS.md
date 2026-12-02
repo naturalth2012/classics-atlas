@@ -195,7 +195,7 @@ node OS/gates/extract-contract.mjs
 | **G24** | 关卡序列完整性 | `order` 必须是 1..N 连续；`id` 编号须与 `order` 对应；不得超过 `LEVEL_TARGET` | 关卡顺序错乱、完成度算错（20→40 数字在涨、语义已偏） |
 | **G25** | 关卡字段实质内容 | `scene` 不得等于 `title`、`desc` 不得等于 `insight`（占比 ≤10%） | 字段填了但都是占位，81 关看起来完整实为 61 关空壳 |
 | **G26** | 同类别同名实体 | 同作品同类别内 `name`/`title`/`term` 不得重复 | 同一实体被建了两个 id，G3 看不到（两个 id 都唯一） |
-| **G27** | 面板交互密度下限 | 交互元素 ≥18、输入控件 ≥4、CSS 规则 ≥40；三态齐全；有抽屉+Esc；有 focus-visible 与 prefers-reduced-motion | 数据全对但页面只能看不能操作（本项目「合法但不正确」第三次） |
+| **G27** | 面板交互密度下限 | 交互元素 ≥40、输入控件 ≥9、CSS 规则 ≥100；三态齐全；有抽屉+Esc；有 focus-visible 与 prefers-reduced-motion | 数据全对但页面只能看不能操作（本项目「合法但不正确」第三次） |
 
 **V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 25 条必须能同时通过同一份完整 fixture**。
 
