@@ -21,6 +21,7 @@
 | [0012](0012-g21-client-field-contract.md) | 新增 G21：面板读取字段必须存在于路由响应（含按组件作用域判定、多形态登记） | 已采纳 | 2026-12-02 |
 | [0013](0013-compute-layer-and-refused-analyses.md) | 新增 compute.js 做四项可复算统计；明确拒绝三项数据不足的承诺计算 | 已采纳 | 2026-12-02 |
 | [0014](0014-g22-paradigm-tools.md) | 新增 G22：范式要求的工具必须注册（含 fixture 不得依赖母版当前缺陷的通则） | 已采纳 | 2026-12-02 |
+| [0015](0015-demon-outcome-and-survival-rate.md) | 新增 levels[].demons 与 characters[].outcome + G23；兑现妖怪存活率，并更正 ADR-0013 的拒绝理由 | 已采纳 | 2026-12-02 |
 
 ## 2. 何时必须写 ADR
 

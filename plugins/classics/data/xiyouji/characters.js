@@ -157,6 +157,7 @@ export const CHARACTERS = [
     summary: '孙悟空结义大哥，火焰山一节的正面对手。',
     details: '与孙悟空等七人结义，后因红孩儿被观音收去做善财童子而与取经队伍结仇。火焰山一节与孙悟空赌变化，是全书少数在武力与变化上都与孙悟空对等的角色。',
     fate: '被收伏，归顺佛门。',
+    outcome: 'taken',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '结义兄弟转仇敌' },
       { to: 'hong-haier', type: 'family', label: '父子' },
@@ -172,6 +173,8 @@ export const CHARACTERS = [
     faction: 'demon', factionLabel: '妖魔', kind: '配角', canon: ['底本'], edition: '世德堂本',
     summary: '牛魔王之妻，芭蕉扇持有者，火焰山一节的关键。',
     details: '因儿子红孩儿被观音收走而怨恨孙悟空。芭蕉扇一扇熄火、二扇生风、三扇下雨，是全书最具体的"宝物决定情节"的例子。',
+    fate: '原著未明写其最终结局。火焰山后携扇隐修，后得正果（一说归隐）。',
+    outcome: 'unknown',
     relations: [
       { to: 'niu-mowang', type: 'romance', label: '夫妻' },
       { to: 'hong-haier', type: 'family', label: '母子' },
@@ -188,6 +191,7 @@ export const CHARACTERS = [
     summary: '牛魔王与铁扇公主之子，号圣婴大王，三昧真火险些烧死孙悟空。',
     details: '在火云洞称王，三昧真火非同寻常之火，凡水不能灭。最终被观音以天罡刀化莲台收为善财童子。此事的后果比事件本身更重要：它让牛魔王一家与取经队伍结下不解之仇。',
     fate: '被观音收为善财童子。',
+    outcome: 'converted',
     relations: [
       { to: 'niu-mowang', type: 'family', label: '父子' },
       { to: 'tie-shan', type: 'family', label: '母子' },
@@ -204,6 +208,8 @@ export const CHARACTERS = [
     faction: 'demon', factionLabel: '妖魔', kind: '配角', canon: ['底本'], edition: '世德堂本',
     summary: '碗子山波月洞妖王，本相为二十八宿之奎木狼，为一段情而下界。',
     details: '与百花羞公主有前缘，携其下界十三年。这一节的特殊性在于：他不是为了吃唐僧，而是为了守住一段关系。最终被收回天庭，仅"罚去烧火"。',
+    fate: '被孙悟空查知为奎木狼下界，玉帝贬其去兜率宫烧火。',
+    outcome: 'taken',
     relations: [
       { to: 'baihua-xiu', type: 'romance', label: '夫妻十三年' },
       { to: 'sun-wukong', type: 'conflict', label: '被其击败' },
@@ -524,6 +530,7 @@ export const CHARACTERS = [
     summary: '三变骗唐僧，致孙悟空被逐。',
     details: '尸魔成精，三变（少女、老妇、老翁）皆被孙悟空识破打死，终现白骨。唐僧以为悟空滥杀，写下贬书。是全书唯一成功「离间」取经队伍的妖怪——她输了性命，赢了目的。',
     fate: '被孙悟空三打，现白骨而死。无背景，无主人来救。',
+    outcome: 'slain',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '三打，终被其打死' },
       { to: 'tang-seng', type: 'rival', label: '三变骗之，致其逐悟空' },
@@ -541,6 +548,7 @@ export const CHARACTERS = [
     summary: '灵山脚下的黄毛貂鼠，三昧神风吹伤悟空眼。',
     details: '本为灵山脚下得道的黄毛貂鼠，偷了琉璃盏内的清油。其三昧神风能吹伤孙悟空火眼金睛。须灵吉菩萨以飞龙宝杖、定风丹制之。',
     fate: '被灵吉菩萨以飞龙宝杖收伏，现黄毛貂鼠原形。有背景（灵山）。',
+    outcome: 'taken',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '三昧神风吹伤其眼' },
       { to: 'guanyin', type: 'rival', label: '灵吉菩萨奉观音命收之' },
@@ -557,6 +565,7 @@ export const CHARACTERS = [
     summary: '平顶山二魔之一，太上老君看金炉童子。',
     details: '与弟银角携五件宝贝（紫金红葫芦、羊脂玉净瓶、幌金绳、七星剑、芭蕉扇）下界。五件宝贝轮番使用，是全书「法宝战」写得最充分的一段。',
     fate: '被太上老君收回，现童子原形。有背景（道祖）。',
+    outcome: 'taken',
     relations: [
       { to: 'yin-jiao', type: 'family', label: '兄弟' },
       { to: 'taishang-laojun', type: 'servant', label: '看金炉童子' },
@@ -574,6 +583,7 @@ export const CHARACTERS = [
     summary: '平顶山二魔之一，与兄共持五件宝贝。',
     details: '与金角同下界。曾以移山之法压孙悟空，又以葫芦装之。最终与兄同被老君收回。',
     fate: '被太上老君收回，现童子原形。有背景（道祖）。',
+    outcome: 'taken',
     relations: [
       { to: 'jin-jiao', type: 'family', label: '兄弟' },
       { to: 'taishang-laojun', type: 'servant', label: '看银炉童子' },
@@ -592,6 +602,7 @@ export const CHARACTERS = [
     summary: '唯一伤过如来的妖怪，倒马毒桩扎伤悟空。',
     details: '曾在灵山听经，因不敬被如来推了一把，遂以倒马毒桩扎伤如来手指——全书唯一伤过如来的角色。其毒连孙悟空与猪八戒都受不住，须昴日星官现本相（公鸡）啼叫而伏。',
     fate: '被昴日星官啼叫降伏，八戒筑死。有背景（灵山听经）。',
+    outcome: 'slain',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '倒马毒桩扎伤其头' },
       { to: 'rulai', type: 'rival', label: '唯一伤过如来者' },
@@ -609,6 +620,7 @@ export const CHARACTERS = [
     summary: '与孙悟空一模一样，天宫地府皆不能辨。',
     details: '善聆音，能察理，知前后，万物皆明。打伤唐僧、夺走行李，与孙悟空从地上打到天宫、地府、灵山。谛听听出却不敢说，终由如来点破本相，被孙悟空一棒打死。',
     fate: '被如来识破本相，孙悟空一棒打死。无背景。',
+    outcome: 'slain',
     relations: [
       { to: 'sun-wukong', type: 'identity', label: '二心，一模一样' },
       { to: 'rulai', type: 'rival', label: '唯如来能识破' },
@@ -626,6 +638,7 @@ export const CHARACTERS = [
     summary: '盘丝洞七妖，濯垢泉沐浴。',
     details: '七姐妹占盘丝洞，吐丝困人。孙悟空变老鹰叼走其衣，八戒变鲇鱼在水中戏之。后被孙悟空打死。她们的师兄多目怪（蜈蚣精）随后报仇。',
     fate: '被孙悟空打死。无背景。',
+    outcome: 'slain',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '被其打死' },
       { to: 'zhu-bajie', type: 'rival', label: '八戒变鲇鱼戏之' },
@@ -642,6 +655,7 @@ export const CHARACTERS = [
     summary: '青狮、白象、大鹏，全书规模最大的一伙。',
     details: '青狮为文殊坐骑，白象为普贤坐骑，大鹏为如来舅父。三魔据狮驼岭，妖众四万七千，是全书规模最大的妖魔集团。大鹏曾以一己之力吞尽一国。最终三魔各归其主。',
     fate: '青狮归文殊、白象归普贤、大鹏归如来。三魔皆有背景，无一阵亡。',
+    outcome: 'taken',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '三魔合围，悟空几死' },
       { to: 'rulai', type: 'family', label: '大鹏为如来舅父' },
@@ -658,6 +672,7 @@ export const CHARACTERS = [
     summary: '弥勒座下司磬童子，假设小雷音寺。',
     details: '偷了弥勒的金钹与后天袋（人种袋）下界，假设小雷音寺诱唐僧拜佛。后天袋能装诸天神将，孙悟空遍请援兵皆被装去。终由弥勒以瓜田之计收伏。',
     fate: '被弥勒佛收伏归位。有背景（未来佛）。',
+    outcome: 'taken',
     relations: [
       { to: 'mi-le', type: 'servant', label: '司磬童子' },
       { to: 'sun-wukong', type: 'rival', label: '后天袋装尽援兵' },
@@ -675,6 +690,7 @@ export const CHARACTERS = [
     summary: '如来舅父，狮驼岭三魔中最强者。',
     details: '凤凰之子，如来名义上的舅父。一翅九万里，比孙悟空筋斗云更快，两次将其擒住。吞尽狮驼国一国君臣百姓。最终如来亲至，以金光摄之。',
     fate: '被如来以金光摄伏，归灵山。有背景（如来舅父）。',
+    outcome: 'taken',
     relations: [
       { to: 'rulai', type: 'family', label: '如来舅父' },
       { to: 'sun-wukong', type: 'rival', label: '两擒悟空，速度过之' },
@@ -693,6 +709,7 @@ export const CHARACTERS = [
     summary: '太上老君坐骑，金刚琢套尽诸天神兵。',
     details: '偷了老君的金刚琢下界。此琢能套诸物，孙悟空的金箍棒、天兵的所有兵器、如来的金丹砂皆被套去。是全书「法宝最强」的妖怪，最终只能由主人亲来。',
     fate: '被太上老君以芭蕉扇收伏，现青牛原形。有背景（道祖坐骑）。',
+    outcome: 'taken',
     relations: [
       { to: 'taishang-laojun', type: 'servant', label: '坐骑，偷金刚琢下界' },
       { to: 'sun-wukong', type: 'rival', label: '套走金箍棒' },
@@ -709,6 +726,7 @@ export const CHARACTERS = [
     summary: '广寒宫捣药玉兔，下界为天竺国公主。',
     details: '因与嫦娥有隙而下界，抛素娥于荒野，自变公主。欲招唐僧为驸马，被孙悟空识破。太阴星君亲来收之。',
     fate: '被太阴星君收回广寒宫。有背景（月宫）。',
+    outcome: 'taken',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '被其识破' },
       { to: 'tang-seng', type: 'rival', label: '欲招为驸马' },
@@ -725,6 +743,7 @@ export const CHARACTERS = [
     summary: '碧波潭驸马，全书唯一逃走的妖怪。',
     details: '与万圣龙王合谋盗取舍利。孙悟空请二郎神助战，九头虫被哮天犬咬掉一头，负痛逃往北海。是全书唯一明确「逃走未获」的妖怪。',
     fate: '被哮天犬咬掉一头，逃往北海，未获。无背景，但逃了。',
+    outcome: 'escaped',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '盗舍利，被其讨伐' },
       { to: 'er-lang', type: 'rival', label: '被哮天犬咬掉一头' },
@@ -741,6 +760,7 @@ export const CHARACTERS = [
     summary: '玄英洞三犀牛精之一，假佛偷油。',
     details: '与避暑、避尘三兄弟居玄英洞，假变佛像偷食酥合香油。孙悟空请四木禽星下界，三犀被擒。',
     fate: '三犀被四木禽星擒杀，锯角剥皮。无背景。',
+    outcome: 'slain',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '被其讨伐' },
     ],
@@ -756,6 +776,7 @@ export const CHARACTERS = [
     summary: '平顶山狐母，幌金绳的主人。',
     details: '金角银角的母亲（一说干娘），居压龙洞，持有幌金绳。孙悟空变作其形骗得宝贝，后将其打死。是「妖怪也有家属」这一设定的典型。',
     fate: '被孙悟空打死。无背景。',
+    outcome: 'slain',
     relations: [
       { to: 'jin-jiao', type: 'family', label: '母子（干亲）' },
       { to: 'sun-wukong', type: 'rival', label: '被其变相骗宝后打死' },
@@ -772,6 +793,7 @@ export const CHARACTERS = [
     summary: '寿星坐骑，比丘国国丈。',
     details: '南极仙翁（寿星）的坐骑，下界为比丘国国丈，蛊惑国王以小儿心肝为药引。孙悟空识破后，寿星亲来收之。是「有背景妖怪害人最多」的典型之一。',
     fate: '被寿星收归。有背景（寿星坐骑）。',
+    outcome: 'taken',
     relations: [
       { to: 'sun-wukong', type: 'rival', label: '被其识破' },
     ],
@@ -787,6 +809,7 @@ export const CHARACTERS = [
     summary: '托塔李天王义女，无底洞摄唐僧。',
     details: '灵山老鼠成精，因偷吃香花宝烛被李天王父子拿获，饶命后拜为义女。后下界居无底洞，摄唐僧欲成亲。孙悟空查出其来历，上天告状，李天王亲来收之。',
     fate: '被李天王父子收归天庭。有背景（李天王义女）。',
+    outcome: 'taken',
     relations: [
       { to: 'li-tianwang', type: 'family', label: '义父女' },
       { to: 'ne-zha', type: 'family', label: '义兄' },
@@ -804,7 +827,8 @@ export const CHARACTERS = [
     canon: ['底本'], edition: '世德堂本',
     summary: '白龙马之父，黑水河与碧波潭的牵连者。',
     details: '西海龙王敖闰，白龙马之父。其妹之子（小鼍龙）在黑水河为妖，其婿九头虫在碧波潭盗宝。龙族在全书是「介于神妖之间」的存在。',
-    fate: '取经功成后白龙马归其族。',
+    fate: '原著未写其结局。白龙马取经功成后归龙族，其自身仍为西海龙王。',
+    outcome: 'unknown',
     relations: [
       { to: 'bai-long-ma', type: 'family', label: '父子' },
       { to: 'jiu-tou', type: 'family', label: '翁婿' },
@@ -821,6 +845,7 @@ export const CHARACTERS = [
     summary: '西海龙王外甥，黑水河为妖。',
     details: '泾河龙王之子，父母亡后投西海龙王。被派守黑水河，遂据河为妖，摄唐僧。孙悟空查知其来历，西海龙王遣太子摩昂擒之。',
     fate: '被西海龙王太子摩昂擒回。有背景（龙族）。',
+    outcome: 'taken',
     relations: [
       { to: 'xi-hai', type: 'family', label: '舅甥' },
       { to: 'tang-seng', type: 'rival', label: '摄其入水府' },
@@ -837,6 +862,7 @@ export const CHARACTERS = [
     summary: '即青牛精的别称，金兜山之主。',
     details: '与青牛精为同一角色的另一称法，居金兜山金兜洞。此条保留以对应原文异称，不重复计入存活率统计。',
     fate: '同青牛精，被太上老君收伏。有背景。',
+    outcome: 'taken',
     relations: [
       { to: 'qing-niu', type: 'identity', label: '同一角色的异称' },
       { to: 'sun-wukong', type: 'rival', label: '金刚琢套棒' },

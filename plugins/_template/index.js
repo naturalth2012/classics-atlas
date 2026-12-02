@@ -462,6 +462,27 @@ export function apply(ctx, config = {}) {
             + (r.levels.gap !== null ? `，缺口 ${r.levels.gap}` : '')
             + (r.levels.completion !== null ? `，完成度 ${(r.levels.completion * 100).toFixed(0)}%` : ''))
         }
+        // 妖怪结局（ADR-0015）。样本量必须随数字出现 ——
+        // 24 个妖魔的 72.7% 不能表述成「西游妖怪的普遍规律」。
+        if (r.demons && r.demons.n) {
+          const d = r.demons
+          lines.push('')
+          lines.push(`妖怪结局（${d.scope}，分母 ${d.denominator}，不含「原著未明写」）`)
+          for (const k of ['slain', 'taken', 'converted', 'escaped', 'unknown']) {
+            if (d.tally[k]) lines.push(`  ${d.labels[k]}：${d.tally[k]}`)
+          }
+          lines.push(`  存活率 ${d.survivalRate === null ? '算不出来（分母为 0）' : (d.survivalRate * 100).toFixed(1) + '%'}`
+            + `（存活 ${d.survived}/${d.denominator}）`)
+          if (d.levels.coverage !== null) {
+            lines.push(`  关卡关联：${d.levels.withDemons}/${d.levels.total} 难挂了妖怪`
+              + `（${(d.levels.coverage * 100).toFixed(0)}%）`)
+          }
+          if (d.notInAnyLevel.length) {
+            lines.push(`  ⚠ ${d.notInAnyLevel.length} 个妖怪有结局但未关联到任何关卡`
+              + '（多为关卡尚未做到该回目，不是它们没出场）')
+          }
+          lines.push(`  ⚠ ${d.caveat}`)
+        }
         return { text: lines.join('\n') }
       },
     }, 'compute')

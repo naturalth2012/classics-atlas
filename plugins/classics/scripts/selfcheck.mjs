@@ -215,6 +215,47 @@ const compute = await load('compute.js')
     assert(full.centrality.betweennessAll[d.id] !== undefined,
       `介数全量表应覆盖 ${d.id}`)
   }
+
+  // ── 妖怪结局（demonSurvival，ADR-0015）──────────────────────
+  //
+  // 用**构造数据**验算法，不用真实数据验数字：
+  // 真实数据的数字会随内容变化，写成断言等于把测试绑死在某一版数据上。
+  const mkDemon = (id, outcome, fate) => ({ id, name: id, faction: 'demon', outcome, fate })
+  const ds = compute.demonSurvival([
+    mkDemon('a', 'slain', '被打死。'),
+    mkDemon('b', 'slain', '被斩。'),
+    mkDemon('c', 'taken', '被主人收回。'),
+    mkDemon('d', 'converted', '被收编。'),
+    mkDemon('e', 'escaped', '逃走未获。'),
+    mkDemon('f', 'unknown', '原著未明写。'),
+    { id: 'g', name: 'g', faction: 'pilgrim' }, // 非妖怪，不应计入
+  ], [
+    { id: 'lv1', demons: ['a', 'b'] },
+    { id: 'lv2', demons: ['c'] },
+    { id: 'lv3' },
+  ])
+
+  assert(ds.n === 6, `妖怪数应为 6（非 demon 阵营不计），实得 ${ds.n}`)
+  assert(ds.tally.slain === 2 && ds.tally.taken === 1
+    && ds.tally.converted === 1 && ds.tally.escaped === 1 && ds.tally.unknown === 1,
+  '五类结局计数错误')
+  // 分母排除 unknown：6 个里 1 个 unknown ⇒ 分母 5
+  assert(ds.denominator === 5, `分母应排除 unknown（应为 5），实得 ${ds.denominator}`)
+  assert(ds.survived === 3, `存活应为 taken+converted+escaped=3，实得 ${ds.survived}`)
+  assert(Math.abs(ds.survivalRate - 3 / 5) < 1e-9, '存活率应为 3/5')
+  // 关卡覆盖
+  assert(ds.levels.withDemons === 2 && ds.levels.total === 3, '关卡覆盖计数错误')
+  // 有结局但未挂关卡的：d/e/f 三个（f 是 unknown，也算未挂）
+  assert(ds.notInAnyLevel.length === 3, `未挂关卡的应为 3 个，实得 ${ds.notInAnyLevel.length}`)
+  assert(typeof ds.caveat === 'string' && ds.caveat.length > 0, '必须带 caveat 警示')
+
+  // 分母为 0 时必须返回 null，不能返回 0 ——「0%」和「算不出来」是两回事
+  const empty = compute.demonSurvival([mkDemon('x', 'unknown', '未明写。')], [])
+  assert(empty.denominator === 0, 'unknown-only 时分母应为 0')
+  assert(empty.survivalRate === null, '分母为 0 时存活率必须是 null，不是 0')
+
+  // 汇总入口必须包含 demons
+  assert(full.demons && typeof full.demons.n === 'number', 'computeAll 必须包含 demons 一项')
 }
 
 console.log('\n' + '-'.repeat(52))

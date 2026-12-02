@@ -27,6 +27,7 @@ export async function run(ctx) {
     const glossary = kindOf(data.exports, 'glossary')
     const quotes = kindOf(data.exports, 'quotes')
     const plot = kindOf(data.exports, 'plot')
+    const levels = kindOf(data.exports, 'levels')
 
     const charIds = new Set(characters.filter((c) => c && c.silent !== true).map((c) => c.id))
     const eventIds = new Set(events.map((e) => e.id))
@@ -82,6 +83,16 @@ export async function run(ctx) {
       const sp = q?.speaker
       if (sp === 'narrator' || sp === undefined || sp === null || sp === '') continue
       check(sp, allCharIds, `quotes[${q.id}].speaker`, 'speaker')
+    }
+    // 2026-12-02 X2 补：levels[].demons 是本难妖怪的引用。
+    //
+    // 为什么必须补在这里：G4 的校验面是**逐字段硬编码**的，
+    // 加了新引用字段却不登记，就等于「数据里有引用、门禁不检查」——
+    // 与 G19 漏掉 factionDetail 是同一类缺陷（能查、不验）。
+    for (const lv of levels) {
+      for (const did of Array.isArray(lv?.demons) ? lv.demons : []) {
+        check(did, allCharIds, `levels[${lv.id}].demons[]`, 'demons')
+      }
     }
     for (const p of plot) {
       for (const beat of Array.isArray(p?.beats) ? p.beats : []) {

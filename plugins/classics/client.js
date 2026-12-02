@@ -175,6 +175,11 @@ window.__ModuleLoader__.load({
         factionEvents: '参与事件',
         factionSelect: '选择势力',
         factionUnregistered: '人物引用了未登记的 faction',
+        demonTitle: '妖怪结局',
+        survivalRate: '存活率',
+        cannotCompute: '算不出来（分母为 0）',
+        levelCoverage: '关卡关联',
+        notInAnyLevel: '个妖怪有结局但未关联到关卡',
         degree: '度数',
         betweenness: '介数',
         centralityTitle: '关系中心性',
@@ -275,6 +280,11 @@ window.__ModuleLoader__.load({
         factionEvents: 'Events',
         factionSelect: 'Choose a faction',
         factionUnregistered: 'Characters reference a faction that is not registered',
+        demonTitle: 'Demon outcomes',
+        survivalRate: 'Survival rate',
+        cannotCompute: 'Not computable (zero denominator)',
+        levelCoverage: 'Level linkage',
+        notInAnyLevel: 'demons have an outcome but are linked to no level',
         degree: 'Degree',
         betweenness: 'Betweenness',
         centralityTitle: 'Relation centrality',
@@ -1256,6 +1266,42 @@ window.__ModuleLoader__.load({
                 ...lv.avatars.map((a) => h('span', { className: 'jcp-chip', key: a.id },
                   `${a.id} ${a.count}`)))
             : null))
+      }
+
+      // ⑦ 妖怪结局（ADR-0015）
+      //
+      // ⚠ 样本量与警示必须和数字一起显示。
+      //   24 个妖魔的 72.7% 单独拿出来会被读成「西游妖怪七成能活」，
+      //   那是把一个小样本的统计说成了作品的普遍规律。
+      const dm = data.demons
+      if (dm && dm.n) {
+        const order = ['slain', 'taken', 'converted', 'escaped', 'unknown']
+        const maxTally = Math.max(...order.map((k) => dm.tally[k] || 0), 1)
+        blocks.push(card(`${t('demonTitle')} · ${t('sampleLabel')} ${dm.n}`, 'demons',
+          h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+            `${t('scopeLabel')}：${dm.scope}`),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+            ...order.filter((k) => dm.tally[k]).map((k) => h('div', { key: k },
+              h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+                h('span', null, dm.labels[k]),
+                h('span', null, String(dm.tally[k]))),
+              bar((dm.tally[k] || 0) / maxTally, `db-${k}`)))),
+          h('div', { className: 'jcp-row', style: { marginTop: 10, fontSize: 13 } },
+            h('b', null, t('survivalRate')),
+            h('span', null, dm.survivalRate === null
+              ? t('cannotCompute')
+              : `${(dm.survivalRate * 100).toFixed(1)}%（${dm.survived}/${dm.denominator}）`)),
+          dm.survivalRate !== null ? bar(dm.survivalRate, 'sr') : null,
+          // 关卡关联度：分母完整但关联不全时，读者必须知道
+          dm.levels.coverage !== null
+            ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
+                `${t('levelCoverage')} ${dm.levels.withDemons}/${dm.levels.total}（${(dm.levels.coverage * 100).toFixed(0)}%）`)
+            : null,
+          dm.notInAnyLevel.length
+            ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 4 } },
+                `⚠ ${dm.notInAnyLevel.length} ${t('notInAnyLevel')}`)
+            : null,
+          h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 6 } }, `⚠ ${dm.caveat}`)))
       }
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },

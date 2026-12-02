@@ -443,6 +443,97 @@ export function contentDensity(bundle) {
 }
 
 // ══════════════════════════════════════════════════════════════
+// 妖怪存活率（ADR-0015）
+// ══════════════════════════════════════════════════════════════
+
+/**
+ * 妖怪结局分布与存活率。
+ *
+ * ⚠ 这不是「西游妖怪的普遍规律」，只是**本作品已收录的这批妖怪**的统计。
+ *   每一项都带 n，样本量小时不做结论性表述。
+ *
+ * 定义（必须写清，否则算出来是废数）：
+ *   分母 = 有结构化 outcome 的妖怪数，**排除 unknown**
+ *   存活 = taken + converted + escaped
+ *   存活率 = 存活 / 分母
+ *
+ * 为什么 unknown 排除在分母外：
+ *   「原著没写」不等于「活着」，也不等于「死了」。
+ *   把它算进任何一边都是替原著做判断。单独列出，不进率。
+ *
+ * 为什么 taken 与 converted 分开：
+ *   金角银角被太上老君收回（**原主**），红孩儿被观音收编（**新主**）。
+ *   前者是「主人来领人」，后者是「被另一家收走」。
+ *   在「有无背景」的解读里，这两类意义不同，合并会掩盖差异。
+ *
+ * @param {object[]} chars bundle().characters
+ * @param {object[]} levels bundle().levels
+ */
+export function demonSurvival(chars = [], levels = []) {
+  const demons = chars.filter((c) => c && c.faction === 'demon' && c.silent !== true)
+
+  const tally = { slain: 0, taken: 0, converted: 0, escaped: 0, unknown: 0 }
+  const byOutcome = { slain: [], taken: [], converted: [], escaped: [], unknown: [] }
+  let missingOutcome = 0
+
+  for (const d of demons) {
+    const o = d.outcome
+    if (!o || !(o in tally)) {
+      missingOutcome++
+      continue
+    }
+    tally[o]++
+    byOutcome[o].push({ id: d.id, name: d.name || d.id })
+  }
+
+  const denominator = tally.slain + tally.taken + tally.converted + tally.escaped
+  const survived = tally.taken + tally.converted + tally.escaped
+
+  // ── 关卡覆盖：有多少难挂了妖怪 ──
+  const levelsWithDemons = levels.filter((l) => Array.isArray(l.demons) && l.demons.length > 0)
+  const demonIdsInLevels = new Set()
+  for (const l of levelsWithDemons) {
+    for (const id of l.demons) demonIdsInLevels.add(id)
+  }
+  // 有结局但没出现在任何关卡里的妖怪 —— 数据缺口，暴露出来
+  const notInAnyLevel = demons
+    .filter((d) => !demonIdsInLevels.has(d.id))
+    .map((d) => ({ id: d.id, name: d.name || d.id }))
+
+  return {
+    scope: `本作品已收录的 ${demons.length} 个妖魔`,
+    n: demons.length,
+    tally,
+    byOutcome,
+    missingOutcome,
+    denominator,
+    survived,
+    // 分母为 0 时返回 null，不返回 0 —— 「0%」和「算不出来」是两回事
+    survivalRate: denominator > 0 ? survived / denominator : null,
+    // 按结局的可读中文名
+    labels: {
+      slain: '被打死',
+      taken: '被原主收走',
+      converted: '被收编',
+      escaped: '逃走',
+      unknown: '原著未明写',
+    },
+    levels: {
+      total: levels.length,
+      withDemons: levelsWithDemons.length,
+      coverage: levels.length > 0 ? levelsWithDemons.length / levels.length : null,
+    },
+    // ⚠ 这些妖怪有结局但没挂到任何关卡上：关联不全，不是「它们没出场」
+    notInAnyLevel,
+    // ⚠ 文案必须**不绑定具体作品**。
+    //   初版写死「不能表述成『西游妖怪的普遍规律』」，而三国也会调这个函数
+    //   （n=0），于是三国页面上出现「西游」二字 —— 通用代码里写死专名，
+    //   在第二个作品进来时就会露出来。
+    caveat: '分母不含 unknown。样本量小时，这是本批已收录记录的统计，不能当作作品的普遍规律。',
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
 // 汇总入口
 // ══════════════════════════════════════════════════════════════
 
@@ -484,6 +575,7 @@ export function computeAll(bundle, opts = {}) {
     canon: canonProfile(bundle),
     verify: verifyProfile(bundle),
     levels: levelProfile(levels, opts.target),
+    demons: demonSurvival(chars, levels),
     density: contentDensity(bundle),
   }
 }

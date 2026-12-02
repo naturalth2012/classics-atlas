@@ -891,6 +891,50 @@ export function apply(ctx) {
     await check('G22', 'mutant(levels 改名 levelz)', run, mutant2Ctx, true)
   }
 
+  // ── G23 结局类型契约 ─────────────────────────────────────────
+  //
+  // 2026-12-02 X2 新增。为什么需要它：
+  //   「妖怪存活率」长期被 ADR-0013 显式拒绝，理由写的是「数据不足」，
+  //   X2 查清真正原因是**缺少关联字段 + 结局无法机检**。
+  //   只加 levels[].demons 而不结构化结局，统计只能靠正则猜 fate 文本，
+  //   实测会把「白骨精（现白骨而死）」判成「其他」—— 猜错的数字比不给更糟。
+  //
+  // ⚠ fixture 通则（G22 那次踩过）：
+  //   mutant 的失败原因必须由 fixture 自己保证，不能依赖母版当前恰好缺什么。
+  {
+    const { run } = await import('./g23-outcome-contract.mjs')
+
+    // golden：一个 demon 有合法 outcome + 匹配的 fate
+    const golden = makeMinimal('g23-golden', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'baigujing', name: '白骨精', kind: '妖魔', faction: 'demon', canon: '底本', edition: '世德堂本', verified: true, summary: '尸魔', fate: '被孙悟空三打，现白骨而死。', outcome: 'slain', relations: [] },
+]`)))
+    await check('G23', 'golden(demon 有合法 outcome)', run, ctxFor(golden), false)
+
+    // mutant A：outcome 不在五值域
+    const badValue = makeMinimal('g23-mutant-value', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'baigujing', name: '白骨精', kind: '妖魔', faction: 'demon', canon: '底本', edition: '世德堂本', verified: true, summary: '尸魔', fate: '被打死。', outcome: 'destroyed', relations: [] },
+]`)))
+    await check('G23', 'mutant(outcome 不在值域)', run, ctxFor(badValue), true)
+
+    // mutant B：demon 缺 outcome
+    const noOutcome = makeMinimal('g23-mutant-missing', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'baigujing', name: '白骨精', kind: '妖魔', faction: 'demon', canon: '底本', edition: '世德堂本', verified: true, summary: '尸魔', fate: '被打死。', relations: [] },
+]`)))
+    await check('G23', 'mutant(demon 缺 outcome)', run, ctxFor(noOutcome), true)
+
+    // mutant C：outcome 与 fate 文本矛盾（escaped 但 fate 说被打死）
+    const mismatch = makeMinimal('g23-mutant-mismatch', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'baigujing', name: '白骨精', kind: '妖魔', faction: 'demon', canon: '底本', edition: '世德堂本', verified: true, summary: '尸魔', fate: '被孙悟空三打，现白骨而死。', outcome: 'escaped', relations: [] },
+]`)))
+    await check('G23', 'mutant(outcome 与 fate 矛盾)', run, ctxFor(mismatch), true)
+
+    // mutant D：非 unknown 但 fate 为空
+    const noFate = makeMinimal('g23-mutant-nofate', (d) => writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'baigujing', name: '白骨精', kind: '妖魔', faction: 'demon', canon: '底本', edition: '世德堂本', verified: true, summary: '尸魔', outcome: 'slain', relations: [] },
+]`)))
+    await check('G23', 'mutant(outcome 非 unknown 但 fate 空)', run, ctxFor(noFate), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——
