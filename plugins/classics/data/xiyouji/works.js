@@ -4,8 +4,7 @@
  * 名著的「作品」不是一条线，而是一束：底本 + 史书 + 续书 + 影视 + 游戏。
  * 这里列出《西游记》实际参与本次建设的几层。
  */
-export const WORKS = [
-  {
+export const WORKS = [  {
     id: 'shidetang', kind: '底本', title: '《西游记》（世德堂本）', titleEn: 'Journey to the West (Shidetang edition)',
     year: 1592, author: '吴承恩（传统署名）', canon: ['底本'], edition: '明万历二十年金陵世德堂刊本，百回本',
     byline: '明万历二十年（1592）金陵世德堂刊 · 百回 · 现存最早完整刻本',
@@ -34,3 +33,13 @@ export const WORKS = [
     media: 'game', tone: '暗黑、宿命感', readingHours: 30,
   },
 ]
+/**
+ * 关卡目标数（用于 compute 的完成度与缺口）。
+ *
+ * 为什么放在数据层而不是读 OS/facts.json：
+ *   插件必须能独立运行 —— OS/ 是检查器，删掉它插件照样跑（见 AGENTS.md 边界 1）。
+ *   所以「81 难」这个事实要跟着数据走，不能从检查器目录里取。
+ *
+ * G10 会在 OS 侧用 facts.denominators 复算这个值是否与声明一致。
+ */
+export const LEVEL_TARGET = 81

@@ -163,6 +163,30 @@ window.__ModuleLoader__.load({
         journeyNamed: '提及',
         viewAll: '全部',
         collapse: '收起',
+        analysis: '分析',
+        analysisHint: '对已整理数据做量化统计。数字只在这些已收录的记录内成立。',
+        degree: '度数',
+        betweenness: '介数',
+        centralityTitle: '关系中心性',
+        graphTitle: '图谱指标',
+        densityLabel: '密度',
+        avgPath: '平均路径',
+        diameter: '直径',
+        components: '连通分量',
+        factionTitle: '阵营连接',
+        innerEdges: '阵营内',
+        crossEdges: '跨阵营',
+        canonTitle: '史源构成',
+        canonCoverage: '史源覆盖',
+        editionCoverage: '版本覆盖',
+        verifyTitle: '核对状态',
+        verifiedLabel: '已核',
+        unverifiedLabel: '未核',
+        levelTitle: '关卡序列',
+        levelGap: '缺口',
+        levelCompletion: '完成度',
+        scopeLabel: '范围',
+        sampleLabel: '样本',
       },
       en: {
         title: '__WORK_TITLE_EN__',
@@ -229,6 +253,30 @@ window.__ModuleLoader__.load({
         journeyNamed: 'named',
         viewAll: 'All',
         collapse: 'Collapse',
+        analysis: 'Analysis',
+        analysisHint: 'Quantitative stats over the curated data. Numbers hold only within these records.',
+        degree: 'Degree',
+        betweenness: 'Betweenness',
+        centralityTitle: 'Relation centrality',
+        graphTitle: 'Graph metrics',
+        densityLabel: 'Density',
+        avgPath: 'Avg path',
+        diameter: 'Diameter',
+        components: 'Components',
+        factionTitle: 'Faction links',
+        innerEdges: 'within',
+        crossEdges: 'across',
+        canonTitle: 'Source composition',
+        canonCoverage: 'Source coverage',
+        editionCoverage: 'Edition coverage',
+        verifyTitle: 'Verification',
+        verifiedLabel: 'verified',
+        unverifiedLabel: 'unverified',
+        levelTitle: 'Level sequence',
+        levelGap: 'gap',
+        levelCompletion: 'completion',
+        scopeLabel: 'Scope',
+        sampleLabel: 'n',
       },
     }
 
@@ -370,6 +418,7 @@ window.__ModuleLoader__.load({
       if (chars.length) TABS.push(['graph', t('graph')])
       if (chars.length >= 2) TABS.push(['path', t('path')])
       if (chars.length) TABS.push(['journey', t('journey')])
+      if (chars.length) TABS.push(['analysis', t('analysis')])
       if (events.length) TABS.push(['timeline', t('timeline')])
       if (differences.length) TABS.push(['differences', t('differences')])
       if (themes.length) TABS.push(['themes', t('themes')])
@@ -494,6 +543,11 @@ window.__ModuleLoader__.load({
         // ── 行迹：接 /journey/<work>?name= ──
         if (tab === 'journey') {
           return h(JourneyView, { t, workId, chars, defaultName: openId || (chars[0] && chars[0].id) })
+        }
+
+        // ── 分析：接 /compute/<work> ──
+        if (tab === 'analysis') {
+          return h(AnalysisView, { t, workId })
         }
 
         // ── 关系：按阵营分组，把关系边铺开 ──
@@ -933,6 +987,141 @@ window.__ModuleLoader__.load({
                 e.year ? h('span', { className: 'jcp-muted' }, ` · ${e.year}`) : null,
                 h('span', { className: 'jcp-chip', style: { marginLeft: 6 } }, roleLabel(e.role)))))
           : null)
+    }
+
+    /**
+     * 分析：接 `/compute/<work>`。
+     *
+     * 这是本项目相对三体/中土的差异点落地处 —— 那边有引力模拟与中心性，
+     * 这边此前一项计算都没有。
+     *
+     * ⚠ 每块都显示 `scope` 与 `n`。不是装饰：
+     *   19 人子图算出的密度 0.158，不能表述成「三国全量」的结论。
+     *   范围不清的数字是误导，比不给数字更糟。
+     */
+    function AnalysisView(props) {
+      const { t, workId } = props
+      const [data, setData] = React.useState(null)
+      const [err, setErr] = React.useState(null)
+
+      React.useEffect(() => {
+        let alive = true
+        setData(null)
+        getJSON(`/compute/${encodeURIComponent(workId)}`)
+          .then((d) => { if (alive) setData(d) })
+          .catch((e) => { if (alive) setErr(e.message) })
+        return () => { alive = false }
+      }, [workId])
+
+      if (err) return h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`)
+      if (!data) return h('div', { className: 'jcp-empty' }, t('loading'))
+
+      const card = (title, key, children) => h('div', { className: 'jcp-card', key },
+        h('h3', null, title), children)
+
+      // 条形：用 CSS 宽度表示相对大小，不引图表库（浏览器包不能有构建步骤）
+      const bar = (ratio, key) => h('div', {
+        key,
+        style: {
+          height: 6, borderRadius: 3,
+          background: 'var(--dsw-alias-label-secondary)',
+          width: `${Math.max(2, Math.min(100, ratio * 100))}%`,
+          opacity: 0.55,
+        },
+      })
+
+      const c = data.centrality
+      const maxDeg = c.degree.length ? c.degree[0].degree : 1
+
+      const blocks = []
+
+      // ① 关系中心性
+      blocks.push(card(`${t('centralityTitle')} · ${t('sampleLabel')} ${c.n}`, 'centrality',
+        h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+          `${t('scopeLabel')}：${c.scope}`),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+          ...c.degree.map((d) => {
+            const b = c.betweennessAll[d.id]
+            return h('div', { key: d.id },
+              h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+                h('b', null, d.name),
+                h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
+                  `${t('degree')} ${d.degree} · ${t('betweenness')} ${b === undefined ? '—' : b.toFixed(1)}`)),
+              bar(d.degree / maxDeg, 'b' + d.id))
+          }))))
+
+      // ② 图谱指标
+      const g = data.graph.value
+      blocks.push(card(t('graphTitle'), 'graph',
+        h('dl', { style: { margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px', fontSize: 13 } },
+          h('dt', { className: 'jcp-muted' }, t('graphNodes')), h('dd', { style: { margin: 0 } }, String(g.n)),
+          h('dt', { className: 'jcp-muted' }, t('graphEdges')), h('dd', { style: { margin: 0 } }, String(g.edges)),
+          h('dt', { className: 'jcp-muted' }, t('densityLabel')), h('dd', { style: { margin: 0 } }, g.density.toFixed(3)),
+          h('dt', { className: 'jcp-muted' }, t('avgPath')), h('dd', { style: { margin: 0 } }, g.avgPath === null ? '—' : g.avgPath.toFixed(2)),
+          h('dt', { className: 'jcp-muted' }, t('diameter')), h('dd', { style: { margin: 0 } }, String(g.diameter ?? '—')),
+          h('dt', { className: 'jcp-muted' }, t('components')), h('dd', { style: { margin: 0 } }, String(g.components))),
+        data.graph.note
+          ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } }, data.graph.note)
+          : null))
+
+      // ③ 阵营连接
+      const f = data.factions
+      const totalEdges = f.inner + f.cross
+      blocks.push(card(t('factionTitle'), 'faction',
+        h('div', { className: 'jcp-row', style: { fontSize: 13, marginBottom: 6 } },
+          h('span', null, `${t('innerEdges')} ${f.inner}`),
+          h('span', { className: 'jcp-muted' }, '·'),
+          h('span', null, `${t('crossEdges')} ${f.cross}`),
+          h('span', { className: 'jcp-muted' }, `(${(f.innerRatio * 100).toFixed(0)}%)`)),
+        bar(totalEdges ? f.inner / totalEdges : 0, 'fi'),
+        f.pairs.length
+          ? h('div', { style: { marginTop: 10 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } }, '↔'),
+              ...f.pairs.slice(0, 8).map((p) => h('span', { className: 'jcp-chip', key: p.pair },
+                `${p.pair} ${p.count}`)))
+          : null))
+
+      // ④ 史源构成（本项目核心差异）
+      const cn = data.canon
+      blocks.push(card(t('canonTitle'), 'canon',
+        h('div', { className: 'jcp-row', style: { fontSize: 13, marginBottom: 8 } },
+          h('span', null, `${t('canonCoverage')} ${(cn.canonCoverage * 100).toFixed(0)}%`),
+          h('span', { className: 'jcp-muted' }, '·'),
+          h('span', null, `${t('editionCoverage')} ${(cn.editionCoverage * 100).toFixed(0)}%`)),
+        h('div', null, ...cn.tally.map((x) => h('span', { className: 'jcp-chip', key: x.canon },
+          `${x.canon} ${x.count}`)))))
+
+      // ⑤ 核对状态
+      const v = data.verify
+      blocks.push(card(t('verifyTitle'), 'verify',
+        h('div', { className: 'jcp-row', style: { fontSize: 13, marginBottom: 6 } },
+          h('span', null, `${t('verifiedLabel')} ${v.verified}/${v.total}`),
+          h('span', { className: 'jcp-muted' }, `(${(v.rate * 100).toFixed(0)}%)`),
+          h('span', null, `${t('unverifiedLabel')} ${v.unverified.length}`)),
+        bar(v.rate, 'vr')))
+
+      // ⑥ 关卡序列
+      const lv = data.levels
+      if (lv.count) {
+        blocks.push(card(t('levelTitle'), 'levels',
+          h('div', { className: 'jcp-row', style: { fontSize: 13, marginBottom: 6 } },
+            h('span', null, `${lv.count}${lv.target ? ' / ' + lv.target : ''}`),
+            lv.gap !== null ? h('span', null, `${t('levelGap')} ${lv.gap}`) : null,
+            lv.completion !== null
+              ? h('span', { className: 'jcp-muted' }, `${t('levelCompletion')} ${(lv.completion * 100).toFixed(0)}%`)
+              : null),
+          lv.completion !== null ? bar(lv.completion, 'lc') : null,
+          lv.avatars.length
+            ? h('div', { style: { marginTop: 10 } },
+                h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } }, 'avatars'),
+                ...lv.avatars.map((a) => h('span', { className: 'jcp-chip', key: a.id },
+                  `${a.id} ${a.count}`)))
+            : null))
+      }
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+        h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('analysisHint')),
+        ...blocks)
     }
 
     /** 顶层：书架 ↔ 阅读器。 */

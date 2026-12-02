@@ -40,6 +40,7 @@ export const RULE = 'G1'
 export const SKELETON = [
   'engine.js',
   'engines.js',
+  'compute.js',
   'index.js',
   'client.js',
   'spoiler.js',

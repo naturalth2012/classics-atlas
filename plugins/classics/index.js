@@ -418,6 +418,53 @@ export function apply(ctx, config = {}) {
         return { text: got.engine.ask(args.question).text }
       },
     }, 'ask')
+
+    register({
+      name: 'classics_compute',
+      description: '对已整理数据做量化分析：关系网络中心性（度/介数）、图谱指标（密度/直径/连通分量）、'
+        + '阵营内跨边占比、史源构成与 edition 覆盖率、未核清单、关卡序列与目标缺口、内容密度。'
+        + '结果是描述统计，每项都带范围声明与样本量。',
+      parameters: {
+        type: 'object',
+        properties: {
+          work: WORK_PROP,
+          target: { type: 'number', description: '目标关卡数（如西游记 81 难），用于计算完成度与缺口。省略则不计算。' },
+        },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.compute({ target: args.target })
+        const lines = []
+        lines.push(`【${got.engine.workId}】${r.centrality.scope}`)
+        lines.push('')
+        lines.push('关系中心性（度数 / 介数）：')
+        // 介数用全量表按 id 查：度中心性前几名不一定是介数前几名，
+        // 只在前 8 里 find 会漏（关羽度 4 但介数排名靠后，曾显示为「—」）
+        for (const d of r.centrality.degree.slice(0, 6)) {
+          const b = r.centrality.betweennessAll[d.id]
+          lines.push(`  ${d.name}  度 ${d.degree}  介数 ${b === undefined ? '—' : b.toFixed(1)}`)
+        }
+        const g = r.graph.value
+        lines.push('')
+        lines.push(`图谱：${g.n} 节点 / ${g.edges} 边，密度 ${g.density.toFixed(3)}，`
+          + `平均路径 ${g.avgPath === null ? '—' : g.avgPath.toFixed(2)}，直径 ${g.diameter ?? '—'}，`
+          + `连通分量 ${g.components}`)
+        lines.push(`阵营边：内 ${r.factions.inner} / 跨 ${r.factions.cross}（内占比 ${(r.factions.innerRatio * 100).toFixed(0)}%）`)
+        lines.push('')
+        lines.push(`史源：canon 覆盖 ${(r.canon.canonCoverage * 100).toFixed(0)}%，`
+          + `edition 覆盖 ${(r.canon.editionCoverage * 100).toFixed(0)}%`)
+        lines.push(`核对：${r.verify.verified}/${r.verify.total}（${(r.verify.rate * 100).toFixed(0)}%），未核 ${r.verify.unverified.length} 条`)
+        if (r.levels.count) {
+          lines.push('')
+          lines.push(`关卡：${r.levels.count}${r.levels.target ? '/' + r.levels.target : ''} 关`
+            + (r.levels.gap !== null ? `，缺口 ${r.levels.gap}` : '')
+            + (r.levels.completion !== null ? `，完成度 ${(r.levels.completion * 100).toFixed(0)}%` : ''))
+        }
+        return { text: lines.join('\n') }
+      },
+    }, 'compute')
   })
 
   // ── 同源路由（恒定 18 条 + 1 条书架，全部带 work 段）──────────
@@ -534,4 +581,9 @@ const OPS = {
   journey: (e, p) => e.characterJourney(pick(p, 'name', 'query', 'id')),
   tiers: (e) => ({ tiers: e.tierSummary() }),
   ask: (e, p) => ({ text: e.ask(pick(p, 'question', 'q')).text }),
+  // 计算：对已整理数据做描述统计与图论量（推导而非检索，结果可复算）
+  compute: (e, p) => {
+    const t = p.get('target')
+    return e.compute({ target: t ? Number(t) : undefined })
+  },
 }

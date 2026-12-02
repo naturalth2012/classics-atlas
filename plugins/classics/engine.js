@@ -20,6 +20,7 @@
  */
 import * as defaultData from './data/index.js'
 import { maskRecord, maskList, normalizeTier, TIER_LABELS, MAX_TIER } from './spoiler.js'
+import { computeAll } from './compute.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 
@@ -438,13 +439,36 @@ function characterDetail(query, { maxTier } = {}) {
     return CHARACTERS.filter((c) => norm(c.name).startsWith(p)).slice(0, 8).map((c) => c.name)
   }
 
+  /**
+   * 计算入口：对已整理数据做描述统计与图论量。
+   *
+   * 与查询入口分开，因为它是**推导**而非**检索**：
+   * 输入同一份数据必然得到同一份结果（可复算），因此能被门禁与 selfcheck 直接验证。
+   *
+   * ⚠ 每项结果都带 `scope`（范围）与 `n`（样本量）。
+   *   这不是装饰：19 人子图算出的中心性，不能表述成「三国全量」的结论。
+   *   范围不清的数字是误导，比不给数字更糟。
+   *
+   * @param {object} [opts] { target } target = 目标关卡数（西游记 81）
+   *
+   * target 的取值顺序：显式传入 > 数据层的 LEVEL_TARGET > null（不计算缺口）。
+   * 数据层优先是因为「81 难」是作品事实，该跟着数据走；
+   * 显式传入优先是为了让工具能临时换目标做假设分析。
+   */
+  function compute(opts = {}) {
+    const target = opts.target !== undefined
+      ? opts.target
+      : (typeof data.LEVEL_TARGET === 'number' ? data.LEVEL_TARGET : undefined)
+    return computeAll(bundle({}), { target })
+  }
+
   return {
     workId: data.workId,
     paradigm: data.paradigm,
     counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
     detailAny, searchAny, timeline, plot, levels, themes, differences,
-    characterJourney, tierSummary, ask, suggestions,
+    characterJourney, tierSummary, ask, suggestions, compute,
   }
 }
 

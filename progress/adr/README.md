@@ -19,6 +19,7 @@
 | [0010](0010-single-plugin-multi-book.md) | 单插件多书：引擎工厂化 + catalog 懒加载 + 工具/路由系列化 + 书架两级 UI（含 G19） | 已采纳 | 2026-12-02 |
 | [0011](0011-g12-i18n-block-exemption.md) | G12 豁免 i18n 资源块（前提：zh/en 键集合一致） | 已采纳 | 2026-12-02 |
 | [0012](0012-g21-client-field-contract.md) | 新增 G21：面板读取字段必须存在于路由响应（含按组件作用域判定、多形态登记） | 已采纳 | 2026-12-02 |
+| [0013](0013-compute-layer-and-refused-analyses.md) | 新增 compute.js 做四项可复算统计；明确拒绝三项数据不足的承诺计算 | 已采纳 | 2026-12-02 |
 
 ## 2. 何时必须写 ADR
 

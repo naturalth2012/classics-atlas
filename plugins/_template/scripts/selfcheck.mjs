@@ -131,24 +131,91 @@ assert(host.includes('requestRejection'), '路由接入访问检查')
 assert(host.includes("ctx.inject(['tools']"), '注册 Agent 工具')
 assert(host.includes("ctx.inject(['webServer'"), '注册 HTTP 路由')
 
-// 2026-12-02 系列化：路由形态是「1 条书架 exact + 18 条操作 prefix（/<op>/<work>）」。
-// 判据：① OPS 表恰好 18 个操作；② 注册循环遍历 OPS（路由数随之恒定）；
-//      ③ 两条 kind 都在；④ 路径里不得出现 :param（DSH 不支持）。
+// 2026-12-02 系列化：路由形态是「1 条书架 exact + N 条操作 prefix（/<op>/<work>）」。
+// 判据：① 注册循环遍历 OPS（路由数随操作数恒定）；② 两条 kind 都在；
+//      ③ 路径里不得出现 :param（DSH 不支持）；④ 操作数与工具数都设下界。
+//
+// ⚠ 不写死 18：P1 加 compute 后变成 19，写死会让每次加操作都要改测试。
+// ⚠ 也不判「操作数 == 工具数」或「每个工具同名操作」——两者本就不一一对应：
+//   - 19 个操作里 place/artifact/glossary/tiers 由 detail 类工具合并覆盖
+//   - relation/theme/meta 三个工具各组合多个操作
+//   真正要守的是「操作表被遍历注册」+「规模不倒退」，那才是同源的结构保证。
 const opsBlock = host.slice(host.indexOf('const OPS = {'), host.indexOf('\n}', host.indexOf('const OPS = {')))
 const opCount = (opsBlock.match(/^  '?[a-z-]+'?:/gm) ?? []).length
-assert(opCount === 18, `OPS 操作数应为 18（实测 ${opCount}）`)
+const toolCount = (host.match(/name: '__PREFIX___\w+'/g) ?? []).length
+assert(opCount >= 18, `OPS 操作数 ≥ 18（实测 ${opCount}）`)
+assert(toolCount >= 10, `工具数 ≥ 10（实测 ${toolCount}）`)
 assert(/for \(const \[op, compute\] of Object\.entries\(OPS\)\)/.test(host),
   '路由必须遍历 OPS 注册（否则路由数会与操作数脱节）')
 assert(/kind: 'prefix'/.test(host), '操作路由必须是 prefix 形态')
 assert(/kind: 'exact'/.test(host), '书架路由必须是 exact 形态')
 assert(!/BASE \+ '[^']*:/.test(host), '路由路径不得含 :param 占位（DSH 只认 exact/prefix）')
 assert(host.includes('workFromOpPath'), '必须由 handler 自行解析 work 段（DSH 不做参数解析）')
-const toolCount = (host.match(/name: '__PREFIX___\w+'/g) ?? []).length
-assert(toolCount >= 8, `工具数 ≥ 8（实测 ${toolCount}）`)
 
 const client = fs.readFileSync(path.join(ROOT, 'client.js'), 'utf8')
 assert(client.includes('ctx.slots.inject'), 'client 通过 slots 注册')
 assert(!client.includes('document.body'), 'client 不写 document.body')
+
+// ── 计算层（compute.js）：结果必须可复算，且必须带范围声明 ──────
+//
+// 为什么单测这一层：图算法最容易「看起来对但算错」
+// （Brandes 的 delta 累加方向、sigma 归一、无向图除 2）。
+// 所以用已知答案的图对拍，不靠肉眼看输出合不合理。
+const compute = await load('compute.js')
+{
+  // 路径图 P4：介数应为 [0, 2, 2, 0]
+  const mk = (ids, edges) => {
+    const map = new Map(ids.map((id) => [id, { id, name: id, relations: [] }]))
+    for (const [a, b] of edges) {
+      map.get(a).relations.push({ to: b, type: 't' })
+      map.get(b).relations.push({ to: a, type: 't' })
+    }
+    return [...map.values()]
+  }
+  const p4 = mk(['1', '2', '3', '4'], [['1', '2'], ['2', '3'], ['3', '4']])
+  const p4b = new Map(compute.betweennessCentrality(p4).map((r) => [r.id, r.betweenness]))
+  assert(p4b.get('2') === 2 && p4b.get('3') === 2 && p4b.get('1') === 0,
+    `P4 介数应为 [0,2,2,0]（实测 ${[...p4b.values()].join(',')}）`)
+
+  // 星形图 K1,3：中心介数 = 3（三对叶子之间唯一路径都过它）
+  const star = mk(['c', 'a', 'b', 'd'], [['c', 'a'], ['c', 'b'], ['c', 'd']])
+  const starB = new Map(compute.betweennessCentrality(star).map((r) => [r.id, r.betweenness]))
+  assert(starB.get('c') === 3, `星形中心介数应为 3（实测 ${starB.get('c')}）`)
+
+  // 完全图 K4：没有必经之路，介数全 0
+  const k4 = mk(['1', '2', '3', '4'], [['1', '2'], ['1', '3'], ['1', '4'], ['2', '3'], ['2', '4'], ['3', '4']])
+  assert(compute.betweennessCentrality(k4).every((r) => r.betweenness === 0), 'K4 介数应全为 0')
+
+  // 图谱指标
+  const m4 = compute.graphMetrics(p4)
+  assert(m4.n === 4 && m4.edges === 3 && m4.diameter === 3 && m4.components === 1,
+    `P4 指标应为 4节点/3边/直径3/1分量（实测 ${m4.n}/${m4.edges}/${m4.diameter}/${m4.components}）`)
+
+  // 回目解析：三种形态都要认
+  assert(JSON.stringify(compute.parseChapter('第 18–19 回')) === '{"from":18,"to":19}', '回目区间解析')
+  assert(compute.parseChapter('前史') === null, '非回目返回 null')
+
+  // 汇总：每项必须带 scope 与 n —— 范围不清的数字是误导
+  //
+  // ⚠ engine 是模块命名空间，不是实例：必须 createEngine(数据) 才有 compute。
+  //   直接 engine.compute 会 TypeError（本节曾因此崩过一次）。
+  const dataMod = await load('data/index.js')
+  const eng = engine.createEngine(dataMod)
+  const full = eng.compute({ target: 81 })
+  assert(typeof full.centrality.scope === 'string' && full.centrality.scope.length > 0,
+    'centrality 必须带 scope（范围声明）')
+  assert(typeof full.centrality.n === 'number', 'centrality 必须带 n（样本量）')
+  assert(full.graph.scope && full.graph.n, 'graph 必须带 scope 与 n')
+  // 可复算：同输入必须同输出
+  const again = eng.compute({ target: 81 })
+  assert(JSON.stringify(full.centrality.degree) === JSON.stringify(again.centrality.degree),
+    '计算结果必须可复算（同输入同输出）')
+  // 介数全量表必须覆盖所有在度表里的人，否则调用方按 id 查会出现「—」
+  for (const d of full.centrality.degree) {
+    assert(full.centrality.betweennessAll[d.id] !== undefined,
+      `介数全量表应覆盖 ${d.id}`)
+  }
+}
 
 console.log('\n' + '-'.repeat(52))
 console.log(`${checks} 项检查通过，${failures.length} 项失败。`)

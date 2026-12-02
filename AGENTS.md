@@ -18,7 +18,7 @@
 |---|---|---|
 | 核心问题 | **剧透**门控（别提前告诉读者结局） | **史源**分层（脂本还是程甲本？演义还是三国志？） |
 | 文本版权 | 只能标 `verbatim:false` 或极短摘句 | **公有领域**，可逐字直引、可做原文对照 |
-| 可运行的论证 | 引力模拟（物理） | 妖怪存活率 / 座次回归 / 判词-命运映射（纯计算） |
+| 可运行的论证 | 引力模拟（物理） | 关系中心性 / 图谱指标 / 史源构成 / 关卡缺口（纯计算，可复算） |
 | 人物规模 | 59 / 68 | 三国 1200+，必须硬切核心圈 |
 | 面板范式 | 一套 | **五套**（任务链/势力编年/关系社群/选集/地理志） |
 
@@ -54,12 +54,13 @@ DeepSeekBook/
 ├─ plugins/                      ★ 插件（每个作品一个独立可安装包）
 │  ├─ _template/                 母版（唯一真源，实例由它生成，不得反向修改）
 │  │  ├─ engine.js               纯查询 + 图算法（零 I/O、零网络、零 await）
-│  │  ├─ index.js                Host：19 路由（1 书架 + 18 操作，带访问检查）+ 10 Agent 工具
+│  │  ├─ compute.js              纯计算：中心性/图谱指标/史源构成/关卡缺口（可复算）
+│  │  ├─ index.js                Host：20 路由（1 书架 + 19 操作，带访问检查）+ 11 Agent 工具
 │  │  ├─ client.js               Client：React 面板，无 JSX、无构建步骤
 │  │  ├─ spoiler.js              分级遮蔽（白名单语义，默认关闭）
 │  │  ├─ storage.js              存档校验纯函数（浏览器与测试共用）
 │  │  ├─ data/                   数据层（按知识域拆分）
-│  │  ├─ scripts/{selfcheck,probe}.mjs
+│  │  ├─ scripts/{selfcheck,probe,verify-compute}.mjs
 │  │  ├─ locale/{zh,en}.json     cordis.patch.yml   package.json
 │  │  └─ TEMPLATE-VERSION        母版哈希（盖章产物）
 │  └─ classics/                  合集实例（西游记 + 三国演义，同插件多书）
@@ -140,7 +141,7 @@ node OS/gates/extract-contract.mjs
 
 1. **路由必须做访问检查**。`webServer.register` 把原始 `IncomingMessage` 直接交给 handler，**不检查 cookie / Host / Origin**（其 `readResource` 注释原文："This method checks no cookie, Host, or Origin"）。`dsh web` 的 401 准入在 SPA fallback 里，而**命名路由的匹配优先于 fallback** —— 不做检查就等于把全量数据开放给任何本地进程与任何 `curl`。母版用 `ctx.connection.requestRejection`。（实测：中土图鉴 23 条路由缺此检查，对无浏览器头部的请求返回 200 全量数据。）
 
-2. **面板与工具必须调同一批 engine 入口**。不是「差不多就行」——G8 会判。母版的做法是把分派集中到 `searchAny` / `detailAny` 聚合入口，让同源成为**结构事实**而非人工承诺。
+2. **面板与工具必须调同一批 engine 入口**。不是「差不多就行」——G8 会判。母版的做法是把分派集中到 `searchAny` / `detailAny` 聚合入口，让同源成为**结构事实**而非人工承诺。计算同理：面板的分析页与 `classics_compute` 工具都走 `engine.compute()`。
 
 3. **母版单向流**。改骨架只有两条合法路径：① 改 `plugins/_template` → 盖章 → 刷新实例；② 实例里发现的通用改进 → 写进母版 → 向下刷新。**禁止**在实例里改骨架。G1 会抓。
 
@@ -206,6 +207,7 @@ node OS/gates/extract-contract.mjs
 | CLAIMS 生成（对标 oxniu `gen-index-counts`） | `OS/gates/gen-claims.mjs` |
 | 契约抽取（改契约前先跑） | `OS/gates/extract-contract.mjs` |
 | 母版引擎（查询/图算法/聚合入口） | `plugins/_template/engine.js` |
+| 母版计算层（中心性/图谱指标/史源/关卡） | `plugins/_template/compute.js` |
 | 母版 Host（路由 + 工具 + 访问检查） | `plugins/_template/index.js` |
 | 母版面板（React，无构建） | `plugins/_template/client.js` |
 | 分级遮蔽（白名单语义） | `plugins/_template/spoiler.js` |
@@ -292,7 +294,9 @@ node OS/gates/extract-contract.mjs
 
 1. **数据未联网逐条核对**。`verified: true` 只表示已按史源三分账的第一/第二层核对过；回目号与判词未与底本电子本逐字 diff。当前未核率 28.8%（基线 35%，`mode: report`）。
 2. **G7 目前只统计不判定**。无历史值，首版判「不上升」会造成第一次提交必红。M3 起转 `enforce`。
-3. **81 难是登记过的欠账**（现 20/81），不是缺陷。G10 盯着它，不会静默消失。
+3. **81 难是登记过的欠账**（现 20/81），不是缺陷。G10 盯着它，不会静默消失。`compute.js` 会把它算成「缺口 61 / 完成度 25%」显式呈现。
 4. **视觉 / 暗色对比度 / 窄屏排版无法静态验证**。`probe.mjs` 只做结构检查。这三项必须在真实浏览器里看。
 5. **advisory 的两个既有图鉴不参与退出码**。它们抓到的数字（三体 G12×324、中土 G12×164 等）是「门禁在真实代码上有效」的校准证据，**不是待修项**。
 6. **`run.mjs` PASS ≠ 全项目零缺陷**。它只代表 `scope: enforce` 的本系列作品合规。
+7. **三项「可运行的论证」承诺尚未兑现，是数据问题不是实现问题**。妖怪存活率（4 个样本、2 个无结局）、座次回归（无座次表）、判词-命运映射（红楼未开工）——三项都做不了。当前实现的是四项数据支撑得住的计算（中心性/图谱/史源/关卡），见 [ADR-0013](progress/adr/0013-compute-layer-and-refused-analyses.md)。
+8. **计算结果的样本量必须随数字一起给出**。`compute()` 每项都带 `scope` 与 `n`；19 人子图的中心性不能表述成「三国全量」的结论。面板与工具都显示范围。
