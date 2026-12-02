@@ -127,6 +127,38 @@ window.__ModuleLoader__.load({
 .jcp-link:focus-visible{outline:2px solid var(--dsw-alias-label-secondary);outline-offset:2px;border-radius:3px}
 .jcp-chiplink{appearance:none;border:1px solid var(--dsw-alias-border-l1);cursor:pointer;font:inherit;transition:border-color .15s,color .15s}
 .jcp-chiplink:hover{border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+/* 关系图：力导向布局的容器与节点
+   旧版是圆形布局，70 个点全在圆周上、边穿圆心 → 毛球。
+   新版把结构交给物理，这里只负责容器与交互反馈。 */
+.jcp-graphwrap{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow:hidden;touch-action:none}
+.jcp-graphsvg{width:100%;height:auto;display:block;cursor:grab;user-select:none}
+.jcp-graphsvg:active{cursor:grabbing}
+.jcp-graphsvg g[role="button"]{transition:opacity .15s}
+.jcp-graphsvg circle{transition:r .15s,stroke-width .15s}
+.jcp-graphsvg text{font-family:inherit;letter-spacing:.02em;text-shadow:0 0 3px var(--dsw-alias-bg-layer-1)}
+.jcp-graphsvg g[role="button"]:focus-visible circle{stroke:var(--dsw-alias-brand-primary);stroke-width:3}
+/* ── 概览页（2026-12-03 重写）────────────────────────────────
+   上一版只有统计卡和 chip，读者知道有多少人但不知道该去哪。
+   现在先给入口，再给数字，最后给结构图。 */
+.jcp-intro{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-brand-primary);border-radius:10px;padding:14px 16px}
+.jcp-intro-title{font-size:15px;font-weight:650;margin-bottom:5px}
+.jcp-intro-body{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.jcp-h3{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);margin-bottom:9px}
+.jcp-quickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+.jcp-quick{appearance:none;text-align:left;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,transform .15s}
+.jcp-quick:hover{border-color:var(--dsw-alias-label-secondary);transform:translateY(-1px)}
+.jcp-quick:focus-visible{outline:2px solid var(--dsw-alias-label-secondary);outline-offset:2px}
+.jcp-quick b{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.jcp-quick small{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.4}
+.jcp-twocol{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.jcp-twocol{grid-template-columns:1fr}}
+/* 横向条形图：比一排 chip 更能看出谁大谁小 */
+.jcp-barrow{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:12px}
+.jcp-barlabel{flex:0 0 84px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jcp-bartrack{flex:1 1 auto;height:8px;background:var(--dsw-alias-bg-layer-2);border-radius:5px;overflow:hidden}
+.jcp-barfill{display:block;height:100%;border-radius:5px;transition:width .3s ease-out}
+.jcp-barnum{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);min-width:26px;text-align:right}
+.jcp-qotd{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px 16px}
 /* 尊重系统的减少动效偏好 */
 @media (prefers-reduced-motion:reduce){.jcp-drawer-mask,.jcp-drawer,.jcp-skel-line,.jcp-skel-head{animation:none}.jcp-clickable:hover{transform:none}}
 `
@@ -222,6 +254,22 @@ function writePref(key, value) {
         graphReset: '看全图',
         graphNodes: '节点',
         graphEdges: '边',
+        graphFocus: '聚焦人物',
+        graphAll: '全图',
+        graphHighlight: '按势力高亮',
+        graphZoomIn: '放大',
+        graphZoomOut: '缩小',
+        ovWelcome: '从这里开始',
+        ovIntro: '按「史源」分层：同一件事，演义怎么写、史书怎么记、后世怎么改，分开陈列。左侧标签按用途分组，随时可以换一条线索。',
+        ovStartHere: '常用入口',
+        ovAnalysisTeaser: '中心性 · 势力演化 · 史源分歧',
+        ovToday: '今日一句',
+        searchRelations: '搜索关系（人物 / 关系类型）',
+        searchEvents: '搜索事件（标题 / 年份 / 摘要 / 人物）',
+        searchDifferences: '搜索史源差异（议题 / 演义 / 史书）',
+        searchThemes: '搜索议题（标题 / 问题 / 立场）',
+        searchQuotes: '搜索名句（原文 / 说话人 / 出处）',
+        searchLore: '搜索地点 / 器物 / 术语',
         path: '路径',
         pathFrom: '起点',
         pathTo: '终点',
@@ -347,6 +395,22 @@ function writePref(key, value) {
         graphReset: 'Whole graph',
         graphNodes: 'nodes',
         graphEdges: 'edges',
+        graphFocus: 'Focus character',
+        graphAll: 'Whole graph',
+        graphHighlight: 'Highlight by faction',
+        graphZoomIn: 'Zoom in',
+        graphZoomOut: 'Zoom out',
+        ovWelcome: 'Start here',
+        ovIntro: 'Layered by source: how the novel tells it, how the histories record it, how later versions changed it — kept apart. Tabs are grouped by what you are trying to do.',
+        ovStartHere: 'Common entry points',
+        ovAnalysisTeaser: 'Centrality · faction growth · canon divergence',
+        ovToday: 'A line for today',
+        searchRelations: 'Search relations (character / relation type)',
+        searchEvents: 'Search events (title / year / summary / cast)',
+        searchDifferences: 'Search source differences (topic / novel / history)',
+        searchThemes: 'Search themes (title / question / positions)',
+        searchQuotes: 'Search quotations (text / speaker / source)',
+        searchLore: 'Search places / artifacts / glossary',
         path: 'Path',
         pathFrom: 'From',
         pathTo: 'To',
@@ -517,6 +581,11 @@ function writePref(key, value) {
       const [charQuery, setCharQuery] = React.useState('')
       const [charFaction, setCharFaction] = React.useState('')
       const [charKind, setCharKind] = React.useState('')
+      // 通用页内搜索：relations / timeline / differences / themes / quotes / lore 共用
+      const [pageQuery, setPageQuery] = React.useState('')
+      const clearPageQuery = () => setPageQuery('')
+      // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
+      React.useEffect(() => { setPageQuery('') }, [tab])
 
       React.useEffect(() => {
         let alive = true
@@ -595,6 +664,38 @@ function writePref(key, value) {
       const charName = new Map(chars.map((c) => [c.id, c.name]))
       const empty = (msg) => h('div', { className: 'jcp-empty' }, msg)
 
+      /**
+       * 通用页内搜索条。
+       *
+       * 2026-12-03：relations / timeline / differences / themes / quotes / lore
+       * 六个页面此前都是纯只读列表，零筛选。用户原话「其他页面也很素」。
+       * 这个辅助函数给它们统一加一条搜索 + 计数，避免每页重写一遍。
+       */
+      const searchBar = (placeholder, shown, total) => h('div', { className: 'jcp-filterbar' },
+        h('input', {
+          className: 'jcp-input',
+          placeholder,
+          value: pageQuery,
+          onChange: (e) => setPageQuery(e.target.value),
+          'aria-label': placeholder,
+        }),
+        pageQuery
+          ? h('button', { className: 'jcp-clear', onClick: clearPageQuery }, t('clearFilters'))
+          : null,
+        h('span', { className: 'jcp-count' }, `${shown} / ${total}`))
+
+      /** 大小写不敏感的多字段匹配。空查询恒真。 */
+      const matches = (...fields) => {
+        const q = pageQuery.trim().toLowerCase()
+        if (!q) return true
+        return fields.filter(Boolean).join(' ').toLowerCase().includes(q)
+      }
+
+      /** 筛选后为空时的出口：区分「无数据」与「筛选未命中」。 */
+      const noMatch = () => h('div', { className: 'jcp-empty' },
+        h('div', null, t('noMatch')),
+        h('button', { className: 'jcp-retry', onClick: clearPageQuery }, t('clearFilters')))
+
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
       const TABS = [['overview', t('overview')]]
       if (chars.length) TABS.push(['characters', t('characters')])
@@ -647,34 +748,124 @@ function writePref(key, value) {
 
       const body = (() => {
         // ── 概览：不是数字墙，而是「这本书是什么 + 史源构成」 ──
+        // ── 概览 ──
+        //
+        // 2026-12-03 重写。上一版只有「5 个统计卡 + 史源 chip + 势力列表」，
+        // 是纯信息罗列：读者看完知道有多少人，但**不知道该去哪**。
+        // 三体的概览有欢迎语 + 6 个快捷入口 + 7 个统计 + 纪元柱状图 + 史源条 + 每日名句。
+        // 这里按同样的思路重做：先给入口，再给数字，最后给结构图。
         if (tab === 'overview') {
           const c = data.counts || {}
+
+          // 史源构成（本项目独有的维度，值得用条形图而不是一排 chip）
           const mix = new Map()
           for (const rec of [...chars, ...events, ...places, ...artifacts, ...glossary, ...quotes, ...differences]) {
             for (const k of (rec.canon || [])) mix.set(k, (mix.get(k) || 0) + 1)
           }
+          const mixTotal = [...mix.values()].reduce((a, b) => a + b, 0) || 1
+
+          // 势力规模（用条形图，能一眼看出谁大谁小）
+          const factionSize = factions.map((f) => ({
+            id: f.id, name: f.name, color: f.color,
+            n: chars.filter((x) => x.faction === f.id).length,
+          })).filter((x) => x.n).sort((a, b) => b.n - a.n)
+          const factionMax = Math.max(1, ...factionSize.map((x) => x.n))
+
+          // 纪元事件分布
+          const eraSize = eras.map((e) => ({
+            id: e.id, name: e.name,
+            n: events.filter((x) => x.era === e.id).length,
+          })).filter((x) => x.n)
+          const eraMax = Math.max(1, ...eraSize.map((x) => x.n))
+
           const stat = (n, label, key) => h('div', { className: 'jcp-stat', key },
             h('b', null, String(n)), h('span', null, label))
-          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+
+          // 快捷入口：新读者打开面板时，需要的是「从哪开始」，不是人口普查
+          const quick = (id, emoji, label, detail) => h('button', {
+            key: id,
+            className: 'jcp-quick',
+            onClick: () => setTab(id),
+          },
+            h('b', null, `${emoji} ${label}`),
+            h('small', null, detail))
+
+          // 每日名句（按日期轮换，同一本书每天固定，不会每次刷新都变）
+          const quoteOfDay = quotes.length
+            ? quotes[Math.floor(Date.now() / 86400000) % quotes.length]
+            : null
+
+          // 条形图（横向，宽度按占比）
+          const bar = (label, n, max, color) => h('div', { className: 'jcp-barrow', key: label },
+            h('span', { className: 'jcp-barlabel' }, label),
+            h('span', { className: 'jcp-bartrack' },
+              h('span', {
+                className: 'jcp-barfill',
+                style: { width: `${Math.max(3, (n / max) * 100)}%`, background: color || 'var(--dsw-alias-label-secondary)' },
+              })),
+            h('span', { className: 'jcp-barnum' }, String(n)))
+
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+            // ① 引导语
+            h('div', { className: 'jcp-intro' },
+              h('div', { className: 'jcp-intro-title' }, t('ovWelcome')),
+              h('div', { className: 'jcp-intro-body' }, t('ovIntro'))),
+
+            // ② 快捷入口（放在统计之前 —— 先给去处，再给数字）
+            h('div', null,
+              h('div', { className: 'jcp-h3' }, `🧭 ${t('ovStartHere')}`),
+              h('div', { className: 'jcp-quickgrid' },
+                quick('characters', '👤', t('characters'), `${c.characters || 0} ${t('statCharacters')}`),
+                quick('graph', '🕸️', t('graph'), `${c.relations || 0} ${t('statRelations')}`),
+                quick('timeline', '📜', t('timeline'), `${c.events || 0} ${t('statEvents')}`),
+                quick('differences', '🎬', t('differences'), `${differences.length} ${t('differences')}`),
+                quick('quotes', '✨', t('quotes'), `${quotes.length} ${t('statQuotes')}`),
+                quick('analysis', '📊', t('analysis'), t('ovAnalysisTeaser')))),
+
+            // ③ 统计卡
             h('div', { className: 'jcp-stats' },
               stat(c.characters || 0, t('statCharacters'), 's1'),
               stat(c.relations || 0, t('statRelations'), 's2'),
               stat(c.events || 0, t('statEvents'), 's3'),
               stat(c.places || 0, t('statPlaces'), 's4'),
-              stat(c.quotes || 0, t('statQuotes'), 's5')),
-            mix.size
+              stat(artifacts.length, t('lore'), 's5'),
+              stat(glossary.length, t('category'), 's6'),
+              stat(quotes.length, t('statQuotes'), 's7'),
+              stat(levels.length, t('levels'), 's8')),
+
+            // ④ 结构图：史源构成 + 势力规模 + 纪元分布
+            h('div', { className: 'jcp-twocol' },
+              mix.size
+                ? h('div', null,
+                    h('div', { className: 'jcp-h3' }, `🎬 ${t('canonMix')}`),
+                    ...[...mix.entries()].sort((a, b) => b[1] - a[1])
+                      .map(([k, v]) => bar(k, v, mixTotal)))
+                : null,
+              factionSize.length
+                ? h('div', null,
+                    h('div', { className: 'jcp-h3' }, `⚔️ ${t('factions')}`),
+                    ...factionSize.map((f) => bar(f.name, f.n, factionMax, f.color)))
+                : null),
+
+            eraSize.length
               ? h('div', null,
-                  h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, t('canonMix')),
-                  h('div', null,
-                    ...[...mix.entries()].map(([k, v]) =>
-                      h('span', { className: 'jcp-chip', key: k }, `${k} ${v}`))))
+                  h('div', { className: 'jcp-h3' }, `📜 ${t('timeline')}`),
+                  ...eraSize.map((e) => bar(e.name, e.n, eraMax)))
               : null,
-            factions.length
-              ? h('div', null,
-                  h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, t('factions')),
-                  h('div', null, ...factions.map((f) => h('span', { key: f.id, style: { marginRight: 8 } },
-                    h(Faction, { label: f.name, color: f.color }),
-                    f.desc ? h('span', { className: 'jcp-muted', style: { fontSize: 12, marginLeft: 6 } }, f.desc) : null))))
+
+            // ⑤ 每日名句
+            quoteOfDay
+              ? h('div', { className: 'jcp-qotd' },
+                  h('div', { className: 'jcp-h3' }, `✨ ${t('ovToday')}`),
+                  h('p', { className: 'jcp-quote' }, `「${quoteOfDay.text || ''}」`),
+                  h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 6 } },
+                    quoteOfDay.speaker
+                      ? h('button', {
+                          className: 'jcp-link',
+                          onClick: () => setDrawer({ kind: 'character', id: quoteOfDay.speaker }),
+                        }, charName.get(quoteOfDay.speaker) || quoteOfDay.speaker)
+                      : '—',
+                    quoteOfDay.context ? ` · ${quoteOfDay.context}` : ''))
               : null)
         }
 
@@ -792,17 +983,23 @@ function writePref(key, value) {
 
         // ── 关系：按阵营分组，把关系边铺开 ──
         // 每个名字都可点击 → 打开该人物的抽屉，不离开当前 Tab。
-        // 三体的 LoreTab/TechTab 都是这么做的（点任何引用都能跳），
-        // 我们之前只能「看」，看到什么就是什么。
         if (tab === 'relations') {
           if (!chars.length) return empty(t('noData'))
+          // 只列有关系的：孤立人物在这一页没有信息量
+          const withRel = chars.filter((c) => (c.relations || []).length)
+          const hit = withRel.filter((c) => matches(
+            c.name, c.nameEn, c.factionLabel, c.summary,
+            ...(c.relations || []).map((r) => charName.get(r.to) || r.to),
+            ...(c.relations || []).map((r) => r.label || r.type)))
           const byFaction = new Map()
-          for (const c of chars) {
+          for (const c of hit) {
             const k = c.faction || '_'
             if (!byFaction.has(k)) byFaction.set(k, [])
             byFaction.get(k).push(c)
           }
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchRelations'), hit.length, withRel.length),
+            !hit.length ? noMatch() : null,
             ...[...byFaction.entries()].map(([fid, list]) => {
               const f = factions.find((x) => x.id === fid)
               return h('div', { className: 'jcp-card', key: fid },
@@ -814,28 +1011,31 @@ function writePref(key, value) {
                       role: 'button',
                       tabIndex: 0,
                       onClick: () => setDrawer({ kind: 'character', id: c.id }),
-                      onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDrawer({ kind: 'character', id: c.id }) } },
+                      onKeyDown: (ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                          ev.preventDefault()
+                          setDrawer({ kind: 'character', id: c.id })
+                        }
+                      },
                     }, c.name || c.id),
-                    (c.relations || []).length
-                      ? ' — ' + (c.relations || []).map((r) => `${charName.get(r.to) || r.to}(${r.label || r.type})`).join('、')
-                      : '')))
-              )
+                    ' — ' + (c.relations || []).map((r) => `${charName.get(r.to) || r.to}(${r.label || r.type})`).join('、')))))
             }))
         }
 
         // ── 时间线：按纪元分组 ──
         // 事件卡片里列出关联人物，点名字开抽屉。
-        // 之前时间线是死的：看到「208 赤壁」想去查周瑜，只能自己切到人物页再找。
         if (tab === 'timeline') {
           if (!events.length) return empty(t('noData'))
+          const hit = events.filter((e) => matches(
+            e.title, e.year, e.desc, e.era,
+            ...(e.characters || []).map((id) => charName.get(id) || id)))
           const byEra = new Map()
-          for (const e of events) {
+          for (const e of hit) {
             const k = e.era || '_'
             if (!byEra.has(k)) byEra.set(k, [])
             byEra.get(k).push(e)
           }
           const eraName = new Map(eras.map((x) => [x.id, x.name]))
-          // 拆成小函数，避免五层嵌套 —— 上一版就是在这里数错括号
           const castChips = (e) => {
             const list = e.characters || []
             if (!list.length) return null
@@ -852,6 +1052,8 @@ function writePref(key, value) {
             h('p', null, e.desc || ''),
             castChips(e))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchEvents'), hit.length, events.length),
+            !hit.length ? noMatch() : null,
             ...[...byEra.entries()].map(([eid, list]) => h('div', { key: eid },
               h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } },
                 eraName.get(eid) || eid),
@@ -859,10 +1061,14 @@ function writePref(key, value) {
         }
 
         // ── 史源差异：本项目的核心卖点，小说写法 ↔ 史书记载并排 ──
+        // 这一页是「史源分层」最直接的体现，之前却是纯只读列表、零筛选。
         if (tab === 'differences') {
           if (!differences.length) return empty(t('noData'))
+          const hit = differences.filter((d) => matches(d.topic, d.book, d.screen, d.impact, ...(d.canon || [])))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            ...differences.map((d) => h('div', { className: 'jcp-card', key: d.id },
+            searchBar(t('searchDifferences'), hit.length, differences.length),
+            !hit.length ? noMatch() : null,
+            ...hit.map((d) => h('div', { className: 'jcp-card', key: d.id },
               h('h3', null, d.topic || d.id),
               h('div', { className: 'jcp-row', style: { marginBottom: 4 } }, h(Canon, { list: d.canon })),
               h('div', { className: 'jcp-diff' },
@@ -873,17 +1079,30 @@ function writePref(key, value) {
                 : null)))
         }
 
-        // ── 议题：多方立场 ──
+        // ── 多方立场 ──
+        // 字段（实测）：{ title, question, summary, sides:[{name,view}], related:[charId], discussion }
         if (tab === 'themes') {
           if (!themes.length) return empty(t('noData'))
+          const hit = themes.filter((th) => matches(th.title, th.question, th.summary, th.discussion,
+            ...(th.sides || []).map((x) => `${x.name} ${x.view}`)))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            ...themes.map((th) => h('div', { className: 'jcp-card', key: th.id },
+            searchBar(t('searchThemes'), hit.length, themes.length),
+            !hit.length ? noMatch() : null,
+            ...hit.map((th) => h('div', { className: 'jcp-card', key: th.id },
               h('h3', null, th.title || th.id),
               th.question ? h('p', { style: { fontWeight: 600, color: 'var(--dsw-alias-label-primary)' } }, th.question) : null,
               th.summary ? h('p', null, th.summary) : null,
-              ...(th.sides || []).map((s, i) => h('div', { className: 'jcp-side', key: i },
-                h('b', null, s.name || ''),
-                h('p', null, s.view || ''))),
+              ...(th.sides || []).map((sd, i) => h('div', { className: 'jcp-side', key: i },
+                h('b', null, sd.name || ''),
+                h('p', null, sd.view || ''))),
+              (th.related || []).length
+                ? h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
+                    ...th.related.slice(0, 10).map((cid) => h('button', {
+                      key: cid,
+                      className: 'jcp-chip jcp-chiplink',
+                      onClick: () => setDrawer({ kind: 'character', id: cid }),
+                    }, charName.get(cid) || cid)))
+                : null,
               th.discussion ? h('p', { style: { marginTop: 8, fontSize: 12 } }, th.discussion) : null)))
         }
 
@@ -891,42 +1110,55 @@ function writePref(key, value) {
         // 说话人可点击 → 抽屉。名句最自然的下一步就是「这人是谁」。
         if (tab === 'quotes') {
           if (!quotes.length) return empty(t('noData'))
-          return h('div', { className: 'jcp-grid' },
-            ...quotes.map((q) => h('div', { className: 'jcp-card', key: q.id },
-              h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
-              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
-                t('speaker') + '：',
-                q.speaker
-                  ? h('button', {
-                      className: 'jcp-link',
-                      onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
-                    }, charName.get(q.speaker) || q.speaker)
-                  : '—',
-                q.context ? ` · ${q.context}` : ''),
-              h('div', { style: { marginTop: 6 } }, h(Canon, { list: q.canon })))))
+          const hit = quotes.filter((q) => matches(q.text, q.context,
+            charName.get(q.speaker), q.speaker))
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchQuotes'), hit.length, quotes.length),
+            !hit.length ? noMatch() : null,
+            h('div', { className: 'jcp-grid' },
+              ...hit.map((q) => h('div', { className: 'jcp-card', key: q.id },
+                h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
+                h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
+                  t('speaker') + '：',
+                  q.speaker
+                    ? h('button', {
+                        className: 'jcp-link',
+                        onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
+                      }, charName.get(q.speaker) || q.speaker)
+                    : '—',
+                  q.context ? ` · ${q.context}` : ''),
+                h('div', { style: { marginTop: 6 } }, h(Canon, { list: q.canon }))))))
         }
 
         // ── 名物：地点 / 器物 / 术语 ──
+        // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
         if (tab === 'lore') {
           const block = (title, list, render) => list.length
             ? h('div', null,
-                h('div', { className: 'jcp-muted', style: { fontSize: 12, margin: '4px 0 8px' } }, title),
+                h('div', { className: 'jcp-h3' }, title),
                 h('div', { className: 'jcp-grid' }, ...list.map(render)))
             : null
+          const fPlaces = places.filter((p) => matches(p.name, p.region, p.desc, p.summary))
+          const fArtifacts = artifacts.filter((a) => matches(a.name, a.type, a.desc, a.summary))
+          const fGlossary = glossary.filter((g) => matches(g.term, g.category, g.definition, g.detail))
+          const total = places.length + artifacts.length + glossary.length
+          const shown = fPlaces.length + fArtifacts.length + fGlossary.length
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
-            block(t('statPlaces'), places, (p) => h('div', { className: 'jcp-card', key: p.id },
+            searchBar(t('searchLore'), shown, total),
+            shown ? null : noMatch(),
+            block(t('statPlaces'), fPlaces, (p) => h('div', { className: 'jcp-card', key: p.id },
               h('h3', null, p.name || p.id),
               h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
                 p.region ? h('span', { className: 'jcp-chip' }, p.region) : null,
                 h(Canon, { list: p.canon })),
               h('p', null, p.desc || p.summary || ''))),
-            block(t('lore'), artifacts, (a) => h('div', { className: 'jcp-card', key: a.id },
+            block(t('lore'), fArtifacts, (a) => h('div', { className: 'jcp-card', key: a.id },
               h('h3', null, a.name || a.id),
               h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
                 a.type ? h('span', { className: 'jcp-chip' }, a.type) : null,
                 h(Canon, { list: a.canon })),
               h('p', null, a.desc || a.summary || ''))),
-            block(t('category'), glossary, (g) => h('div', { className: 'jcp-card', key: g.id },
+            block(t('category'), fGlossary, (g) => h('div', { className: 'jcp-card', key: g.id },
               h('h3', null, g.term || g.id),
               h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
                 g.category ? h('span', { className: 'jcp-chip' }, g.category) : null,
@@ -1061,138 +1293,325 @@ function writePref(key, value) {
               h('p', null, it.summary || it.desc || '')))))))
     }
     /**
-     * 关系图谱：接 `/graph/<work>`（无参=全图，?focus=<id>=邻居）。
+     * 关系图。
      *
-     * 返回结构（实测）：{ nodes: [{id,name,faction,kind}], edges: [{from,to,type,label}] }
+     * ── 2026-12-03 重写 ──────────────────────────────────────────
      *
-     * 用 SVG 画，不引第三方图库 —— 浏览器包不能有构建步骤。
-     * 布局用「阵营分簇 + 圆周」：同阵营的节点排在一个扇区，
-     * 比纯随机圆形布局更能看出阵营结构，也不需要力导向迭代。
+     * 上一版是**圆形布局**：按阵营分扇区，全部节点摆在同一个圆周上。
+     * 70 个节点挤在周长约 2000px 的圆上，边全部穿过圆心 ——
+     * 视觉上就是一团毛球，用户的原话是「关系图非常丑」。
+     *
+     * 更糟的是数据看起来「很少」：圆形布局不表达任何结构，
+     * 中心人物和边缘人物看起来一样，读者看不出谁和谁近。
+     * 实测三国 70 节点 216 边、西游 64 节点 153 边，
+     * 三体 59 节点 188 边、中土 68 节点 156 边 —— **数据量相当甚至更多**。
+     * 所以「数据少」是渲染造成的错觉，不是数据缺陷。
+     *
+     * 现在改为：
+     *   ① **力导向布局**（斥力 + 边弹簧 + 向心，260 步迭代）
+     *      —— 结构自己长出来：中心人物自然居中，圈子自然聚团
+     *   ② **节点半径按度数**，一眼看出谁是枢纽
+     *   ③ **边按类型着色**，同类关系同色
+     *   ④ 悬停放大 + 邻接高亮，其余淡出
+     *   ⑤ 拖拽平移 + 缩放（滚轮 / 按钮）
+     *   ⑥ 势力筛选高亮
+     *   ⑦ 单击聚焦该人（重新拉取邻居图），双击开抽屉
+     *   ⑧ 键盘可导航（方向键移动焦点，Enter 聚焦，空格开抽屉）
+     *
+     * 布局在 useMemo 里跑一次，拖拽不会和物理打架
+     * （这个做法取自 three-body-atlas 的 GraphTab）。
      */
     function GraphView(props) {
-      const { t, workId, factionColor } = props
+      const { t, workId, factionColor, factions, chars } = props
       const [graph, setGraph] = React.useState(null)
-      const [focus, setFocus] = React.useState(null)
+      const [focus, setFocus] = React.useState('')
+      const [faction, setFaction] = React.useState('')
+      const [hover, setHover] = React.useState(null)
+      const [view, setView] = React.useState({ x: 0, y: 0, k: 1 })
       const [err, setErr] = React.useState(null)
+      const drag = React.useRef(null)
+      const pan = React.useRef(null)
+      const [onOpen, setOnOpen] = React.useState(null)
 
       React.useEffect(() => {
         let alive = true
         setGraph(null)
-        const url = focus
-          ? `/graph/${encodeURIComponent(workId)}?focus=${encodeURIComponent(focus)}`
-          : `/graph/${encodeURIComponent(workId)}`
-        getJSON(url)
-          .then((d) => { if (alive) setGraph(d) })
+        setErr(null)
+        const params = []
+        if (focus) params.push('focus=' + encodeURIComponent(focus))
+        if (faction) params.push('faction=' + encodeURIComponent(faction))
+        getJSON(`/graph/${encodeURIComponent(workId)}${params.length ? '?' + params.join('&') : ''}`)
+          .then((d) => {
+            if (!alive) return
+            // 聚焦形态没有 edges（边在 neighbors 里），这里统一成 {nodes, edges}
+            if (Array.isArray(d.neighbors)) {
+              const centerId = d.id
+              const center = (chars || []).find((c) => c.id === centerId) || { id: centerId, name: centerId }
+              setGraph({
+                nodes: [center, ...d.neighbors.map((n) => n.character).filter(Boolean)],
+                edges: d.neighbors.filter((n) => n.character).map((n) => ({
+                  from: centerId, to: n.character.id, type: n.type, label: n.label,
+                })),
+              })
+            } else {
+              setGraph({ nodes: d.nodes || [], edges: d.edges || [] })
+            }
+            setView({ x: 0, y: 0, k: 1 })
+          })
           .catch((e) => { if (alive) setErr(e.message) })
         return () => { alive = false }
-      }, [workId, focus])
+      }, [workId, focus, faction])
+
+      // 力导向布局。依赖 graph 身份，拖动时不会重算。
+      const layout = React.useMemo(() => {
+        if (!graph || !graph.nodes.length) return { nodes: [], edges: [] }
+        const W = 1000
+        const H = 620
+        const n = graph.nodes.length
+
+        // 初始撒在圆上（带半径扰动，避免完全对称导致斥力方向退化）
+        const nodes = graph.nodes.map((node, i) => {
+          const a = (i / Math.max(1, n)) * Math.PI * 2
+          const r = Math.min(W, H) * (0.28 + (i % 3) * 0.05)
+          return { ...node, x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r, vx: 0, vy: 0 }
+        })
+        const byId = new Map(nodes.map((x) => [x.id, x]))
+
+        // 边端点字段兼容 from/to 与 source/target 两种写法
+        const edges = graph.edges
+          .map((e) => ({
+            ...e,
+            a: byId.get(e.from ?? e.source),
+            b: byId.get(e.to ?? e.target),
+          }))
+          .filter((e) => e.a && e.b)
+
+        for (let step = 0; step < 260; step++) {
+          // 斥力：所有节点两两相斥（n≤150 时 O(n²) 可接受）
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i]
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j]
+              let dx = a.x - b.x
+              let dy = a.y - b.y
+              let d2 = dx * dx + dy * dy
+              if (d2 < 1) { dx = 1; dy = 1; d2 = 2 }
+              const d = Math.sqrt(d2)
+              const rep = Math.min(22, 3800 / d2)
+              const fx = (dx / d) * rep
+              const fy = (dy / d) * rep
+              a.vx += fx; a.vy += fy
+              b.vx -= fx; b.vy -= fy
+            }
+          }
+          // 弹簧：有关系的节点互相吸引到理想距离
+          for (const e of edges) {
+            const dx = e.b.x - e.a.x
+            const dy = e.b.y - e.a.y
+            const d = Math.max(1, Math.sqrt(dx * dx + dy * dy))
+            const force = (d - 88) * 0.03
+            const fx = (dx / d) * force
+            const fy = (dy / d) * force
+            e.a.vx += fx; e.a.vy += fy
+            e.b.vx -= fx; e.b.vy -= fy
+          }
+          // 向心 + 阻尼 + 边界
+          for (const node of nodes) {
+            node.vx += (W / 2 - node.x) * 0.004
+            node.vy += (H / 2 - node.y) * 0.004
+            node.vx *= 0.85
+            node.vy *= 0.85
+            node.x = Math.max(56, Math.min(W - 56, node.x + node.vx))
+            node.y = Math.max(48, Math.min(H - 48, node.y + node.vy))
+          }
+        }
+
+        // 度数：决定节点半径
+        const deg = new Map()
+        for (const e of edges) {
+          deg.set(e.a.id, (deg.get(e.a.id) || 0) + 1)
+          deg.set(e.b.id, (deg.get(e.b.id) || 0) + 1)
+        }
+        for (const node of nodes) node.degree = deg.get(node.id) || 0
+
+        return { nodes, edges, W, H }
+      }, [graph])
 
       if (err) return h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`)
       if (!graph) return h('div', { className: 'jcp-empty' }, t('loading'))
+      if (!layout.nodes.length) return h('div', { className: 'jcp-empty' }, t('noData'))
 
-      // 两种返回形态必须分开处理（实测差异很大）：
-      //   全图   /graph        → { nodes: [{id,name,faction,kind}], edges: [{from,to,type,label}] }
-      //   聚焦   /graph?focus= → { id, neighbors: [{direction,type,label,character:{...}}] }
-      // 聚焦形态**没有 edges**，边信息在 neighbors 的 label/type 里，
-      // 中心节点是 graph.id。若按全图形态读，聚焦时会把整个图渲染成孤立点。
-      const focused = Array.isArray(graph.neighbors)
-      let nodes
-      let edges
-      if (focused) {
-        const centerId = graph.id
-        const center = (props.chars || []).find((c) => c.id === centerId)
-        nodes = [center || { id: centerId, name: centerId }]
-          .concat(graph.neighbors.map((n) => n.character).filter(Boolean))
-        edges = graph.neighbors
-          .filter((n) => n.character)
-          .map((n) => ({
-            from: centerId,
-            to: n.character.id,
-            type: n.type,
-            label: n.label,
-            // 方向影响箭头，这里只记录，不影响布局
-            direction: n.direction,
-          }))
-      } else {
-        nodes = graph.nodes || []
-        edges = graph.edges || []
+      const W = layout.W || 1000
+      const H = layout.H || 620
+
+      // 边类型 → 颜色。同类关系同色，读者能看出「这一片都是亲缘」
+      const EDGE_COLOR = {
+        family: 'var(--dsw-alias-label-secondary)',
+        servant: '#7c9cbf',
+        rival: '#c98b6b',
+        ally: '#7fb08a',
+        conflict: '#c06b6b',
+        mentor: '#9b8ec4',
+        friend: '#8fb8a8',
+        romance: '#c48ba8',
+        fate: '#c4b06b',
+        identity: '#8a8a8a',
+        creator: '#b09a7c',
+        faction: '#8a9ab0',
       }
 
-      if (!nodes.length) return h('div', { className: 'jcp-empty' }, t('noData'))
-
-      const W = 760
-      const H = 460
-      const cx = W / 2
-      const cy = H / 2
-      const R = Math.min(W, H) / 2 - 56
-
-      // 按阵营分扇区布局：每个阵营占一段圆弧，成员在弧内均匀分布
-      const byFaction = new Map()
-      for (const n of nodes) {
-        const k = n.faction || '_'
-        if (!byFaction.has(k)) byFaction.set(k, [])
-        byFaction.get(k).push(n)
+      // 悬停时高亮邻接
+      const near = new Set()
+      if (hover) {
+        near.add(hover)
+        for (const e of layout.edges) {
+          if (e.a.id === hover) near.add(e.b.id)
+          if (e.b.id === hover) near.add(e.a.id)
+        }
       }
-      const pos = new Map()
-      const groups = [...byFaction.entries()]
-      let cursor = -Math.PI / 2
-      for (const [, list] of groups) {
-        const span = (Math.PI * 2 * list.length) / nodes.length
-        list.forEach((n, i) => {
-          const a = cursor + (span * (i + 0.5)) / list.length
-          pos.set(n.id, [cx + Math.cos(a) * R, cy + Math.sin(a) * R])
-        })
-        cursor += span
-      }
+      const dim = (id) => Boolean(faction) && !layout.nodes.find((n) => n.id === id && n.faction === faction)
+      const faded = (id) => (hover ? !near.has(id) : false) || dim(id)
 
-      const lines = []
-      for (const e of edges) {
-        const a = pos.get(e.from)
-        const b = pos.get(e.to)
-        if (!a || !b) continue
-        lines.push(h('line', {
-          key: `e-${e.from}-${e.to}`,
-          x1: a[0], y1: a[1], x2: b[0], y2: b[1],
-          stroke: 'var(--dsw-alias-border-l1)',
-          strokeWidth: 1,
+      const edgeEls = layout.edges.map((e, i) => h('line', {
+        key: 'e' + i,
+        x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y,
+        stroke: EDGE_COLOR[e.type] || 'var(--dsw-alias-border-l1)',
+        strokeOpacity: faded(e.a.id) || faded(e.b.id) ? 0.05 : (hover ? 0.55 : 0.3),
+        strokeWidth: hover && (near.has(e.a.id) && near.has(e.b.id)) ? 2 : 1.2,
+      }))
+
+      const nodeEls = layout.nodes.map((node, idx) => {
+        const isFocus = focus === node.id
+        const r = isFocus ? 16 : hover === node.id ? 14 : 7 + Math.min(7, node.degree / 3)
+        const color = (factionColor && factionColor.get(node.faction)) || 'var(--dsw-alias-label-secondary)'
+        return h('g', {
+          key: node.id,
+          transform: `translate(${node.x},${node.y})`,
+          opacity: faded(node.id) ? 0.14 : 1,
+          style: { cursor: 'pointer' },
+          // 整张图一个 Tab 停靠点，键盘用户不用按 70 次 Tab
+          tabIndex: (focus ? isFocus : idx === 0) ? 0 : -1,
+          role: 'button',
+          'aria-label': `${node.name || node.id}${node.kind ? ' · ' + node.kind : ''}`,
+          onMouseEnter: () => setHover(node.id),
+          onMouseLeave: () => setHover(null),
+          onFocus: () => setHover(node.id),
+          onBlur: () => setHover(null),
+          onKeyDown: (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); setFocus(focus === node.id ? '' : node.id) }
+            else if (ev.key === ' ') { ev.preventDefault(); setOnOpen(node.id) }
+            else if (ev.key.startsWith('Arrow')) {
+              ev.preventDefault()
+              const step = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1
+              const next = layout.nodes[(idx + step + layout.nodes.length) % layout.nodes.length]
+              if (next) {
+                const el = ev.currentTarget.ownerSVGElement?.querySelector(`[data-nid="${next.id}"]`)
+                if (el && el.focus) el.focus()
+              }
+            }
+          },
+          'data-nid': node.id,
+          onClick: () => setFocus(focus === node.id ? '' : node.id),
+          onDoubleClick: () => setOnOpen(node.id),
+        },
+          h('circle', {
+            r,
+            fill: color,
+            stroke: isFocus ? 'var(--dsw-alias-label-primary)' : 'var(--dsw-alias-bg-base)',
+            strokeWidth: isFocus ? 3 : 1.6,
+          }),
+          // 标签只在节点够大或悬停/聚焦时显示，避免 70 个名字糊成一片
+          (r >= 10 || hover === node.id || isFocus)
+            ? h('text', {
+                x: 0, y: -r - 8, textAnchor: 'middle', fontSize: 11,
+                fill: 'var(--dsw-alias-label-secondary)',
+                style: { pointerEvents: 'none' },
+              }, node.name || node.id)
+            : null)
+      })
+
+      // 缩放
+      const zoom = (factor) => setView((v) => ({ ...v, k: Math.max(0.4, Math.min(2.6, v.k * factor)) }))
+      const onWheel = (ev) => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.12 : 0.9) }
+      const onPointerDown = (ev) => {
+        if (ev.target.tagName === 'circle' || ev.target.tagName === 'text') return
+        pan.current = { sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y }
+        ev.currentTarget.setPointerCapture?.(ev.pointerId)
+      }
+      const onPointerMove = (ev) => {
+        if (!pan.current) return
+        setView((v) => ({
+          ...v,
+          x: pan.current.ox + (ev.clientX - pan.current.sx),
+          y: pan.current.oy + (ev.clientY - pan.current.sy),
         }))
       }
+      const onPointerUp = () => { pan.current = null }
 
-      const dots = []
-      const labels = []
-      for (const n of nodes) {
-        const p = pos.get(n.id)
-        if (!p) continue
-        const color = factionColor.get(n.faction) || 'var(--dsw-alias-label-secondary)'
-        dots.push(h('circle', {
-          key: `n-${n.id}`,
-          cx: p[0], cy: p[1], r: 7,
-          fill: color,
-          stroke: focus === n.id ? 'var(--dsw-alias-label-primary)' : 'transparent',
-          strokeWidth: 2,
-          style: { cursor: 'pointer' },
-          onClick: () => setFocus(focus === n.id ? null : n.id),
-        }, h('title', null, `${n.name || n.id}${n.kind ? ' · ' + n.kind : ''}`)))
-        labels.push(h('text', {
-          key: `t-${n.id}`,
-          x: p[0], y: p[1] - 11,
-          textAnchor: 'middle',
-          fontSize: 11,
-          fill: 'var(--dsw-alias-label-secondary)',
-          style: { pointerEvents: 'none' },
-        }, n.name || n.id))
-      }
+      const resetView = () => { setFocus(''); setFaction(''); setView({ x: 0, y: 0, k: 1 }) }
+
+      const toolbar = h('div', { className: 'jcp-filterbar' },
+        h('select', {
+          className: 'jcp-select',
+          value: focus,
+          onChange: (e) => setFocus(e.target.value),
+          'aria-label': t('graphFocus'),
+        },
+          h('option', { value: '' }, t('graphAll')),
+          ...(chars || []).map((c) => h('option', { key: c.id, value: c.id }, c.name))),
+        h('select', {
+          className: 'jcp-select',
+          value: faction,
+          onChange: (e) => setFaction(e.target.value),
+          'aria-label': t('graphHighlight'),
+        },
+          h('option', { value: '' }, t('graphHighlight')),
+          ...(factions || []).map((f) => h('option', { key: f.id, value: f.id }, f.name))),
+        h('button', { className: 'jcp-clear', onClick: resetView }, t('graphReset')),
+        h('button', { className: 'jcp-clear', onClick: () => zoom(1.25), 'aria-label': t('graphZoomIn') }, '＋'),
+        h('button', { className: 'jcp-clear', onClick: () => zoom(0.8), 'aria-label': t('graphZoomOut') }, '－'),
+        h('span', { className: 'jcp-count' },
+          `${layout.nodes.length} ${t('graphNodes')} · ${layout.edges.length} ${t('graphEdges')}`))
+
+      // 双击/空格开抽屉
+      const openChar = onOpen ? (chars || []).find((x) => x.id === onOpen) : null
+      const drawerEl = openChar
+        ? h('div', { className: 'jcp-drawer-mask', onClick: () => setOnOpen(null) },
+            h('aside', {
+              className: 'jcp-drawer',
+              onClick: (e) => e.stopPropagation(),
+              role: 'dialog',
+              'aria-modal': 'true',
+              'aria-label': openChar.name || openChar.id,
+            },
+              h('div', { className: 'jcp-drawer-head' },
+                h('h2', null, openChar.name || openChar.id),
+                h('button', {
+                  className: 'jcp-drawer-close',
+                  onClick: () => setOnOpen(null),
+                  'aria-label': t('close'),
+                }, '✕')),
+              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar))))
+        : null
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-        h('div', { className: 'jcp-row' },
-          h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
-            `${nodes.length} ${t('graphNodes')} · ${edges.length} ${t('graphEdges')} · ${t('graphHint')}`),
-          focus ? h('button', { className: 'jcp-back', onClick: () => setFocus(null) }, t('graphReset')) : null),
-        h('svg', {
-          viewBox: `0 0 ${W} ${H}`,
-          style: { width: '100%', height: 'auto', background: 'var(--dsw-alias-bg-layer-1)', borderRadius: 10 },
-          role: 'img',
-        }, ...lines, ...dots, ...labels))
+        toolbar,
+        h('div', { className: 'jcp-graphwrap' },
+          h('svg', {
+            viewBox: `0 0 ${W} ${H}`,
+            className: 'jcp-graphsvg',
+            role: 'application',
+            'aria-label': t('graph'),
+            onWheel,
+            onPointerDown,
+            onPointerMove,
+            onPointerUp,
+            onPointerLeave: onPointerUp,
+          },
+            h('g', { transform: `translate(${view.x},${view.y}) scale(${view.k})` },
+              ...edgeEls, ...nodeEls))),
+        h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('graphHint')),
+        drawerEl)
     }
 
     /**

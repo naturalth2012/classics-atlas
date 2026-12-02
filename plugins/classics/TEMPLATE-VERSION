@@ -1,9 +1,9 @@
 {
   "_note": "由 OS/tools/refresh-work.mjs 生成，勿手改。骨架改动必须回到母版后重新刷新。",
   "workId": "sanguo",
-  "templateAggregate": "714371393f01e417",
+  "templateAggregate": "33fc036f07899776",
   "version": "1.0.0",
-  "refreshedAt": "2026-12-02T16:31:09.800Z",
+  "refreshedAt": "2026-12-02T16:38:13.309Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -20,13 +20,13 @@
     "scripts/probe.mjs",
     "scripts/verify-compute.mjs"
   ],
-  "aggregate": "1c16052453ccbcb3",
+  "aggregate": "feaf1a17f69f0244",
   "files": {
     "engine.js": "88fd69554aa39c0f",
     "engines.js": "a87370e66845c505",
     "compute.js": "ed81fd24f928346f",
     "index.js": "9fa484d71fb7583c",
-    "client.js": "469f1cf6f428f3fa",
+    "client.js": "2875bcffe360117d",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "348a18b8af81b3c9",
