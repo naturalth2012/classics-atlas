@@ -40,27 +40,16 @@
     "./icon": "./icon.svg"
   },
   "files": [
-    "index.js",
-    "client.js",
-    "engine.js",
-    "spoiler.js",
-    "storage.js",
-    "data/index.js",
-    "data/characters.js",
-    "data/works.js",
-    "data/timeline.js",
-    "data/lore.js",
-    "data/plot.js",
+    "*.js",
     "cordis.patch.yml",
+    "data/**/*.js",
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md",
-    "LICENSE",
-    "scripts/selfcheck.mjs",
-    "scripts/probe.mjs",
+    "README*.md",
     "TEMPLATE-VERSION",
-    "baseline"
+    "baseline",
+    "scripts/*.mjs"
   ],
   "dsh": {
     "bundle": {

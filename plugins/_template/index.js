@@ -632,12 +632,53 @@ export function apply(ctx, config = {}) {
         res.end()
         return
       }
-      json(res, 200, {
-        books: BOOKS.map(({ id, title, titleEn, dynasty, paradigm, blurb }) => ({
-          id, title, titleEn, dynasty, paradigm, blurb,
-        })),
-        defaultWork: DEFAULT_BOOK_ID,
-      })
+      // 书架需要的不只是书名：卡片上要显示规模与更新时间。
+      // 2026-12-03 加 stats / updatedAt。
+      //
+      // ⚠ 这里**故意不用 engineFor()**：那会为每本书建全量 Map 索引，
+      //   2 本书是 2 套索引，50 本书就是 50 套 —— 而书架只需要几个长度。
+      //   直接 loadBook() 读数组长度，开销可忽略。
+      //
+      // updatedAt 取自 catalog.js 里**人工维护**的常量，不是文件 mtime。
+      // 原因：mtime 在 git checkout / 重新 clone / 打包后会变成当前时间，
+      // 于是所有书都显示「刚更新」——比没有更新提示更糟。
+      // 宁可要一个需要手动维护但不说谎的日期。
+      const books = await Promise.all(BOOKS.map(async (b) => {
+        let stats = null
+        try {
+          const data = await loadBook(b.id)
+          if (data) {
+            stats = {
+              characters: (data.CHARACTERS || []).length,
+              relations: (data.CHARACTERS || []).reduce((n, c) => n + (c.relations?.length ?? 0), 0),
+              events: (data.EVENTS || []).length,
+              places: (data.PLACES || []).length,
+              artifacts: (data.ARTIFACTS || []).length,
+              glossary: (data.GLOSSARY || []).length,
+              quotes: (data.QUOTES || []).length,
+              levels: (data.LEVELS || []).length,
+              differences: (data.DIFFERENCES || []).length,
+              themes: (data.THEMES || []).length,
+              factions: (data.FACTIONS || []).length,
+            }
+          }
+        } catch {
+          // 单本书的数据坏了不能让整个书架打不开
+          stats = null
+        }
+        return {
+          id: b.id,
+          title: b.title,
+          titleEn: b.titleEn,
+          dynasty: b.dynasty,
+          paradigm: b.paradigm,
+          blurb: b.blurb,
+          stats,
+          updatedAt: b.updatedAt ?? null,
+          updateNote: b.updateNote ?? '',
+        }
+      }))
+      json(res, 200, { books, defaultWork: DEFAULT_BOOK_ID })
     }, reject), 'catalog')
 
     // 18 条操作路由：一条一个 op，路径静态，work 在路径第二段

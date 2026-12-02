@@ -35,6 +35,10 @@
  *   dynasty   成书朝代（书架分类）
  *   paradigm  五范式之一，决定面板显示哪些标签页
  *   blurb     一句话简介（书架卡片副标题）
+ *   updatedAt 数据上次实质性改动的日期（人工维护，YYYY-MM-DD）。
+ *             **不要用文件 mtime** —— 它在 checkout / clone / 打包后会变，
+ *             导致所有书都显示「刚更新」，比没有更新提示更糟。
+ *   updateNote 一句话说明这次更新改了什么（书架卡片上显示）
  *   load      () => 数据集模块，键名与 data/index.js 的导出一致
  */
 export const BOOKS = [
@@ -45,6 +49,11 @@ export const BOOKS = [
     dynasty: '—',
     paradigm: 'relation-community',
     blurb: '__DESCRIPTION__',
+    // 人工维护：这份数据上次实质性改动的日期（不是文件 mtime）。
+    // mtime 在 checkout / clone / 打包后会变成当前时间，于是所有书都显示
+    // 「刚更新」—— 比没有更新提示更糟。宁可要一个需要手动维护但不说谎的日期。
+    updatedAt: '__UPDATED_AT__',
+    updateNote: '',
     load: () => import('./data/__WORK_SLUG__/index.js'),
   },
 ]

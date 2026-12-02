@@ -58,6 +58,20 @@ window.__ModuleLoader__.load({
 .jcp-book-title{font-size:17px;font-weight:650;margin:0}
 .jcp-book-meta{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .jcp-book-blurb{margin:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+/* ── 书架页（2026-12-03 重做）────────────────────────────────
+   旧版只有一排书卡片。现在有分区、徽标、收藏、筛选。
+   分区按「有内容才显示」处理，书少时界面依然干净。 */
+.jcp-section{margin-bottom:22px}
+.jcp-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.jcp-book-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.jcp-fav{appearance:none;background:none;border:none;cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;border-radius:6px;color:var(--dsw-alias-label-secondary);transition:color .12s,background .12s}
+.jcp-fav:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.jcp-fav.on{color:#d4a017}
+.jcp-fav:focus-visible{outline:2px solid var(--dsw-alias-label-secondary);outline-offset:1px}
+.jcp-badge-new{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.jcp-book-stats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}
+.jcp-book-updated{font-size:11px;color:var(--dsw-alias-label-secondary);opacity:.85;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:2px}
+.jcp-clear.on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
 .jcp-back{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:13px;padding:4px 0;align-self:flex-start}
 .jcp-back:hover{color:var(--dsw-alias-label-primary)}
 .jcp-badge{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-size:11px;color:var(--dsw-alias-label-secondary)}
@@ -194,6 +208,33 @@ function writePref(key, value) {
   } catch { /* 内存副本已经写过了 */ }
 }
 
+/**
+ * JSON 形态的偏好读写（收藏列表、阅读进度这类结构化数据）。
+ *
+ * readPref 只能存字符串，收藏是数组，需要这一层。
+ * 解析失败一律回落到 fallback —— 存档是用户可改的，不能假设它总是合法。
+ */
+function readPrefJSON(key, fallback) {
+  const raw = readPref(key, null)
+  if (raw == null) return fallback
+  try {
+    const v = JSON.parse(raw)
+    return v == null ? fallback : v
+  } catch {
+    return fallback
+  }
+}
+
+function writePrefJSON(key, value) {
+  writePref(key, JSON.stringify(value))
+}
+
+/** 收藏：作品 id 数组。 */
+const PREF_FAV = 'jcp:fav'
+/** 阅读进度：{ [workId]: { lastTab, visited } } */
+const PREF_PROGRESS = 'jcp:progress'
+
+
     async function getJSON(path) {
       const res = await fetch(`${PATH}${path}`, { credentials: 'same-origin' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -205,9 +246,24 @@ function writePref(key, value) {
       zh: {
         title: '__WORK_TITLE__',
         nav: '__WORK_TITLE__',
-        shelfTitle: '书架',
+        panelTitle: '__WORK_TITLE__',
+        shelfTitle: '我的书架',
         shelfSub: '选一本书开始',
         backToShelf: '← 回到书架',
+        booksCount: '部',
+        favorited: '部已收藏',
+        favorite: '收藏',
+        unfavorite: '取消收藏',
+        myFavorites: '我的收藏',
+        continueReading: '继续阅读',
+        allBooks: '全部书目',
+        onlyFavorites: '只看收藏',
+        filterDynasty: '按朝代筛选',
+        allDynasties: '全部朝代',
+        badgeNew: '有更新',
+        badgeReading: '在读',
+        updatedAt: '更新于',
+        shelfFootnote: '收藏与阅读进度保存在本地浏览器，不会上传。',
         overview: '概览',
         characters: '人物',
         relations: '关系',
@@ -346,9 +402,24 @@ function writePref(key, value) {
       en: {
         title: '__WORK_TITLE_EN__',
         nav: '__WORK_TITLE_EN__',
-        shelfTitle: 'Bookshelf',
+        panelTitle: '__WORK_TITLE_EN__',
+        shelfTitle: 'My bookshelf',
         shelfSub: 'Pick a book to begin',
         backToShelf: '← Back to shelf',
+        booksCount: 'books',
+        favorited: 'favorited',
+        favorite: 'Add to favourites',
+        unfavorite: 'Remove from favourites',
+        myFavorites: 'My favourites',
+        continueReading: 'Continue reading',
+        allBooks: 'All books',
+        onlyFavorites: 'Favourites only',
+        filterDynasty: 'Filter by dynasty',
+        allDynasties: 'All dynasties',
+        badgeNew: 'Updated',
+        badgeReading: 'Reading',
+        updatedAt: 'Updated',
+        shelfFootnote: 'Favourites and reading progress stay in this browser and are never uploaded.',
         overview: 'Overview',
         characters: 'Characters',
         relations: 'Relations',
@@ -539,39 +610,206 @@ function writePref(key, value) {
       }, label)
     }
 
-    /** 书架页：列出全部书。 */
+    /**
+     * 书架页。
+     *
+     * ── 2026-12-03 重做 ──────────────────────────────────────────
+     *
+     * 旧版只有「标题 + 副标题 + 一排书卡片」，26 行，零交互。
+     * 用户的原话是「插件首页很简单，就是一个书架」。
+     *
+     * 从读者角度，首页要回答的不是「有哪些书」，而是：
+     *   ① 我该从哪本开始？      → 卡片给出规模与一句话定位
+     *   ② 我上次读到哪了？      → 「继续阅读」分区 + 进度徽标
+     *   ③ 哪本最近有更新？      → 🆕 徽标 + 「更新于 X」
+     *   ④ 我收藏的是哪几本？    → ★ 徽标 + 「我的收藏」分区
+     *   ⑤ 这两本有什么区别？    → 并列显示朝代/范式/规模，可筛选
+     *
+     * ── 为什么不做「推荐 / 收藏 / 全部」三个 Tab ──────────────────
+     *
+     * 只有 2 本书时三个 Tab 各放 1–2 条，是空壳。
+     * 改为**单页分区 + 渐进显隐**：
+     *   - 书少时只剩「全部书目」，界面干净
+     *   - 书多了自动长出「继续阅读」「我的收藏」「筛选」
+     *
+     * 这是「能容纳少书、不阻碍加书」的做法。
+     */
     function Shelf(props) {
       const { t, books, onPick } = props
+
+      // 收藏与进度从本地读，每次进书架重读（别的标签页可能改过）
+      const [fav, setFav] = React.useState(() => {
+        const v = readPrefJSON(PREF_FAV, [])
+        return Array.isArray(v) ? v : []
+      })
+      const [progress] = React.useState(() => readPrefJSON(PREF_PROGRESS, {}))
+      const [dynasty, setDynasty] = React.useState('')
+      const [onlyFav, setOnlyFav] = React.useState(false)
+
+      const toggleFav = (id, ev) => {
+        if (ev) { ev.stopPropagation(); ev.preventDefault() }
+        const next = fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id]
+        setFav(next)
+        writePrefJSON(PREF_FAV, next)
+      }
+
+      const list = books || []
+      const dynasties = [...new Set(list.map((b) => b.dynasty).filter(Boolean))]
+
+      // 「继续阅读」：有进度的书，按最近打开排序（readPref 已记最后打开的那本）
+      const lastWork = readPref(PREF_WORK, '')
+      const reading = list
+        .filter((b) => progress[b.id] && progress[b.id].visited)
+        .sort((a, b) => (a.id === lastWork ? -1 : b.id === lastWork ? 1 : 0))
+
+      const favBooks = list.filter((b) => fav.includes(b.id))
+
+      let shown = list
+      if (dynasty) shown = shown.filter((b) => b.dynasty === dynasty)
+      if (onlyFav) shown = shown.filter((b) => fav.includes(b.id))
+
+      // 7 天内算「新」。「更新于」是人工维护的日期，不是文件 mtime —— 见 catalog.js 注释。
+      const isFresh = (b) => {
+        if (!b.updatedAt) return false
+        const d = new Date(b.updatedAt)
+        if (Number.isNaN(d.getTime())) return false
+        return (Date.now() - d.getTime()) / 86400000 <= 7
+      }
+
+      /** 一张书卡。整个卡片可点开书，收藏按钮单独 stopPropagation。 */
+      const bookCard = (b) => {
+        const p = progress[b.id] || {}
+        const st = b.stats || null
+        return h('div', {
+          key: b.id,
+          className: 'jcp-book',
+          role: 'button',
+          tabIndex: 0,
+          onClick: () => onPick(b.id),
+          onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(b.id) } },
+        },
+          h('div', { className: 'jcp-book-top' },
+            h('h2', { className: 'jcp-book-title' }, b.title || b.id),
+            h('button', {
+              className: 'jcp-fav' + (fav.includes(b.id) ? ' on' : ''),
+              onClick: (ev) => toggleFav(b.id, ev),
+              onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') toggleFav(b.id, ev) },
+              'aria-label': fav.includes(b.id) ? t('unfavorite') : t('favorite'),
+              'aria-pressed': fav.includes(b.id) ? 'true' : 'false',
+              title: fav.includes(b.id) ? t('unfavorite') : t('favorite'),
+            }, fav.includes(b.id) ? '★' : '☆')),
+
+          h('div', { className: 'jcp-book-meta' },
+            [b.dynasty, b.titleEn].filter(Boolean).join(' · '),
+            b.paradigm ? h('span', { className: 'jcp-badge', style: { marginLeft: 8 } }, b.paradigm) : null,
+            isFresh(b) ? h('span', { className: 'jcp-badge jcp-badge-new', style: { marginLeft: 6 } }, '🆕 ' + t('badgeNew')) : null,
+            p.lastTab ? h('span', { className: 'jcp-badge', style: { marginLeft: 6 } }, '▸ ' + t('badgeReading')) : null),
+
+          h('p', { className: 'jcp-book-blurb' }, b.blurb || ''),
+
+          // 规模数字：让读者在打开前就知道这本书有多大
+          st
+            ? h('div', { className: 'jcp-book-stats' },
+                st.characters ? h('span', null, `${st.characters} ${t('statCharacters')}`) : null,
+                st.relations ? h('span', null, `${st.relations} ${t('statRelations')}`) : null,
+                st.events ? h('span', null, `${st.events} ${t('statEvents')}`) : null,
+                st.levels ? h('span', null, `${st.levels} ${t('levels')}`) : null,
+                st.differences ? h('span', null, `${st.differences} ${t('differences')}`) : null)
+            : null,
+
+          // 更新说明：告诉读者「这次改了什么」，不是一个孤零零的日期
+          b.updatedAt
+            ? h('div', { className: 'jcp-book-updated' },
+                `${t('updatedAt')} ${b.updatedAt}`,
+                b.updateNote ? ` · ${b.updateNote}` : '')
+            : null)
+      }
+
+      const section = (title, children, extra) => h('div', { className: 'jcp-section' },
+        h('div', { className: 'jcp-section-head' },
+          h('div', { className: 'jcp-h3', style: { marginBottom: 0 } }, title),
+          extra || null),
+        children)
+
       return h('div', { className: 'jcp-page' },
         h('style', null, CSS),
+
+        // 顶部：标题 + 一句话概览
         h('div', { className: 'jcp-head' },
           h('h1', null, t('shelfTitle')),
-          h('span', { className: 'jcp-sub' }, t('shelfSub'))),
-        books.length
-          ? h('div', { className: 'jcp-grid' },
-              ...books.map((b) => h('div', {
-                key: b.id,
-                className: 'jcp-book',
-                role: 'button',
-                tabIndex: 0,
-                onClick: () => onPick(b.id),
-                onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') onPick(b.id) },
-              },
-                h('h2', { className: 'jcp-book-title' }, b.title || b.id),
-                h('div', { className: 'jcp-book-meta' },
-                  [b.dynasty, b.titleEn].filter(Boolean).join(' · '),
-                  b.paradigm ? h('span', { className: 'jcp-badge', style: { marginLeft: 8 } }, b.paradigm) : null),
-                h('p', { className: 'jcp-book-blurb' }, b.blurb || ''))))
-          : h('div', { className: 'jcp-empty' }, t('empty')))
+          h('span', { className: 'jcp-sub' },
+            `${list.length} ${t('booksCount')}`
+            + (favBooks.length ? ` · ${favBooks.length} ${t('favorited')}` : ''))),
+
+        !list.length
+          ? h('div', { className: 'jcp-empty' }, t('empty'))
+
+          // ① 继续阅读 —— 有进度才显示
+          : reading.length
+            ? section('▸ ' + t('continueReading'),
+                h('div', { className: 'jcp-grid' }, ...reading.map(bookCard)))
+            : null,
+
+        // ② 我的收藏 —— 有收藏才显示
+        favBooks.length
+          ? section('★ ' + t('myFavorites'),
+              h('div', { className: 'jcp-grid' }, ...favBooks.map(bookCard)))
+          : null,
+
+        // ③ 全部书目 —— 恒显示
+        section('📚 ' + t('allBooks'),
+          h('div', null,
+            // 筛选条：≥3 本才值得显示（2 本时筛选是负担不是帮助）
+            list.length >= 3
+              ? h('div', { className: 'jcp-filterbar', style: { marginBottom: 12 } },
+                  dynasties.length > 1
+                    ? h('select', {
+                        className: 'jcp-select',
+                        value: dynasty,
+                        onChange: (ev) => setDynasty(ev.target.value),
+                        'aria-label': t('filterDynasty'),
+                      },
+                        h('option', { value: '' }, t('allDynasties')),
+                        ...dynasties.map((d) => h('option', { key: d, value: d }, d)))
+                    : null,
+                  h('button', {
+                    className: 'jcp-clear' + (onlyFav ? ' on' : ''),
+                    onClick: () => setOnlyFav(!onlyFav),
+                    'aria-pressed': onlyFav ? 'true' : 'false',
+                  }, onlyFav ? '★ ' + t('onlyFavorites') : '☆ ' + t('onlyFavorites')),
+                  h('span', { className: 'jcp-count' }, `${shown.length} / ${list.length}`))
+              : null,
+            shown.length
+              ? h('div', { className: 'jcp-grid' }, ...shown.map(bookCard))
+              : h('div', { className: 'jcp-empty' },
+                  h('div', null, t('noMatch')),
+                  h('button', {
+                    className: 'jcp-retry',
+                    onClick: () => { setDynasty(''); setOnlyFav(false) },
+                  }, t('clearFilters'))))),
+
+        // ④ 底部提示：告诉读者收藏与进度存在本地
+        h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 18 } }, t('shelfFootnote')))
     }
 
     /** 阅读器页：一本书的详情。 */
     function Reader(props) {
-      const { t, workId, onBack } = props
+      const { t, workId, onBack, book } = props
       // 上次停留的 Tab 会被记住（按作品区分），刷新后回到原处
       const tabPrefKey = `${PREF_TAB}:${workId}`
       const [tab, setTabState] = React.useState(() => readPref(tabPrefKey, 'overview'))
       const setTab = (id) => { setTabState(id); writePref(tabPrefKey, id) }
+
+      // 记阅读进度：书架上的「继续阅读」分区靠这个。
+      // 只记「读过哪本、最后停在哪个 Tab」，不记读完没读完 ——
+      // 一本书的 Tab 有十几个，无法可靠判定「读完」，编一个假的百分比不如不显示。
+      React.useEffect(() => {
+        if (!workId) return
+        const all = readPrefJSON(PREF_PROGRESS, {})
+        const prev = (all && all[workId]) || {}
+        const next = { ...(all || {}), [workId]: { ...prev, lastTab: tab, visited: true } }
+        writePrefJSON(PREF_PROGRESS, next)
+      }, [workId, tab])
       const [data, setData] = React.useState(null)
       const [error, setError] = React.useState(null)
       const [openId, setOpenId] = React.useState(null)
@@ -1188,7 +1426,10 @@ function writePref(key, value) {
         h('style', null, CSS),
         back,
         h('div', { className: 'jcp-head' },
-          h('h1', null, t('title')),
+          // 标题显示**当前这本书的书名**，不是插件名。
+          // 2026-12-03 修：原来写 t('title')，打开哪本书都显示插件名，
+          // 读者进到《三国演义》页面看到的却是「名著图鉴」，无法确认自己在哪本书里。
+          h('h1', null, (book && book.title) || t('title')),
           h('span', { className: 'jcp-sub' },
             `${counts.characters || 0} ${t('statCharacters')} · ${counts.events || 0} ${t('statEvents')} · ${counts.differences || 0} ${t('differences')}`)),
         h('div', { className: 'jcp-tabs', role: 'tablist' },
@@ -2141,7 +2382,12 @@ function writePref(key, value) {
               h('div', { className: 'jcp-skel-line w90' }),
               h('div', { className: 'jcp-skel-line w40' })))))
       }
-      if (picked) return h(Reader, { t, workId: picked, onBack: () => setPicked('') })
+      if (picked) return h(Reader, {
+        t,
+        workId: picked,
+        book: (books || []).find((b) => b.id === picked) || null,
+        onBack: () => setPicked(''),
+      })
       return h(Shelf, { t, books, onPick: setPicked })
     }
 
@@ -2157,7 +2403,7 @@ function writePref(key, value) {
             id: '__PLUGIN_ID__',
             order: 35,
             // label 是 thunk：每次投影时重读，因此语言切换无需重新注册
-            label: () => translate(readLang(ctx), 'shelfTitle'),
+            label: () => translate(readLang(ctx), 'panelTitle'),
           }, PanelIcon))
 
         ctx.slots.inject('main', () =>

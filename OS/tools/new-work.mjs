@@ -102,6 +102,7 @@ async function main() {
     __WORK_SLUG__: pluginId,
     __VERSION__: '0.1.0',
     __DESCRIPTION__: `${name}知识图谱：人物、事件、地点与术语的可探索图鉴，面板与对话工具共用同一套数据。`,
+    __UPDATED_AT__: new Date().toISOString().slice(0, 10),
     __DESCRIPTION_EN__: `An explorable atlas of ${nameEn}: characters, events, places and glossary, sharing one dataset between the panel and the agent tools.`,
   })
 

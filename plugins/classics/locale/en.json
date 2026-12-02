@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Chinese Classics",
-    "description": "A collection of Chinese classic novels as knowledge graphs: pick from the shelf, browse the atlas, ask in chat.",
+    "title": "Classics Atlas",
+    "description": "Chinese classic novels as explorable knowledge graphs: pick a book from the shelf, browse the atlas, or ask in chat.",
     "detail": "docs/DETAIL.md"
   }
 }

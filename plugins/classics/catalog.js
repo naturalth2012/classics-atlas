@@ -45,6 +45,10 @@ export const BOOKS = [
     dynasty: '明',
     paradigm: 'task-chain',
     blurb: '取经四人一马，九九八十一难。神魔小说的集大成者。',
+    // 人工维护：这份数据上次实质性改动的日期（不是文件 mtime）。
+    // 改完数据请同步更新，否则书架上的「更新于」会落后于实际。
+    updatedAt: '2026-12-03',
+    updateNote: '补齐 81 难关卡字段与妖魔结局，新增存活率计算',
     load: () => import('./data/xiyouji/index.js'),
   },
   {
@@ -54,6 +58,10 @@ export const BOOKS = [
     dynasty: '明',
     paradigm: 'faction-chronicle',
     blurb: '百年群雄，三分天下。演义与史书差异最集中的一部。',
+    // 人工维护：这份数据上次实质性改动的日期（不是文件 mtime）。
+    // 改完数据请同步更新，否则书架上的「更新于」会落后于实际。
+    updatedAt: '2026-12-03',
+    updateNote: '核心圈 70 人 + 216 条关系，史源差异 16 组',
     load: () => import('./data/sanguo/index.js'),
   },
 ]
