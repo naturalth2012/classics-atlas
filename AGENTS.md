@@ -1,0 +1,297 @@
+# AGENTS.md · DeepSeekBook 工程入口
+
+> 面向新加入的人或 AI 会话。**读完本文件应能在 10 分钟内定位代码、跑通门禁、知道规矩。**
+> 详细事实见 [progress/](./progress/)；本文只做入口与硬约束。
+> 结构参照 `D:\code\gdm-main` 的 `AGENTS.md`，按本项目规模裁剪。
+
+---
+
+## 1. 项目是什么
+
+**JCP（Classics Plugins）＝ 中国古代名著的系列插件**，跑在 DeepSeek Harness 上。
+
+每个作品是一个独立可安装的 DSH 插件（侧边栏面板 + Agent 工具），把一个名著整理成**可探索、可查询、可复核**的知识图谱。
+
+**与既有两个图鉴的区别**（`D:\DeepseekAPP` 里的三体/中土）：
+
+| 维度 | 三体 / 中土 | 名著系列 |
+|---|---|---|
+| 核心问题 | **剧透**门控（别提前告诉读者结局） | **史源**分层（脂本还是程甲本？演义还是三国志？） |
+| 文本版权 | 只能标 `verbatim:false` 或极短摘句 | **公有领域**，可逐字直引、可做原文对照 |
+| 可运行的论证 | 引力模拟（物理） | 妖怪存活率 / 座次回归 / 判词-命运映射（纯计算） |
+| 人物规模 | 59 / 68 | 三国 1200+，必须硬切核心圈 |
+| 面板范式 | 一套 | **五套**（任务链/势力编年/关系社群/选集/地理志） |
+
+**不做**：非名著的通用小说工具、开放式 LLM 生成叙事（那会脱离原著且无法验证）、实时数据接入。
+
+---
+
+## 2. 目录地图（三分：机制 / 产物 / 过程）
+
+```
+DeepSeekBook/
+├─ AGENTS.md                     本文件（统一 AI 核心指南，唯一入口）
+├─ README.md                     人读的简介
+│
+├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
+│  ├─ JCP-OS.md                  宪法 v1.5：18 门禁 + 3 纪律 + V1–V5
+│  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
+│  ├─ CONTRACT-paradigm.md       五范式契约
+│  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
+│  ├─ facts.json                 权威清单（作品登记、豁免、基线、分母欠账）
+│  ├─ gates/
+│  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
+│  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
+│  │  ├─ selftest.mjs            V1+V5 自证（58 项）
+│  │  ├─ gen-claims.mjs          G11 生成器
+│  │  ├─ extract-contract.mjs    契约抽取器
+│  │  └─ g1…g20-*.mjs            18 条门禁，各自独立
+│  └─ tools/
+│     ├─ stamp-template.mjs      母版盖章
+│     ├─ new-work.mjs            从母版生成实例
+│     └─ refresh-work.mjs        母版 → 实例刷新（保护数据）
+│
+├─ plugins/                      ★ 插件（每个作品一个独立可安装包）
+│  ├─ _template/                 母版（唯一真源，实例由它生成，不得反向修改）
+│  │  ├─ engine.js               纯查询 + 图算法（零 I/O、零网络、零 await）
+│  │  ├─ index.js                Host：19 路由（1 书架 + 18 操作，带访问检查）+ 10 Agent 工具
+│  │  ├─ client.js               Client：React 面板，无 JSX、无构建步骤
+│  │  ├─ spoiler.js              分级遮蔽（白名单语义，默认关闭）
+│  │  ├─ storage.js              存档校验纯函数（浏览器与测试共用）
+│  │  ├─ data/                   数据层（按知识域拆分）
+│  │  ├─ scripts/{selfcheck,probe}.mjs
+│  │  ├─ locale/{zh,en}.json     cordis.patch.yml   package.json
+│  │  └─ TEMPLATE-VERSION        母版哈希（盖章产物）
+│  └─ classics/                  合集实例（西游记 + 三国演义，同插件多书）
+│
+└─ progress/                     ★ 过程与决策（不作为事实源）
+   ├─ README.md                  分工表（想知道什么去哪）
+   ├─ STATUS.md                  **唯一状态源**
+   ├─ ROADMAP.md                 阶段路线 M0–M4 + 阶段陷阱
+   ├─ adr/                       架构决策记录
+   ├─ releases/                  可复核的版本事实
+   ├─ reports/                   一次性报告（审计、落地记录）
+   ├─ planning/                  方案（草案→定稿；被实现后标注被取代）
+   └─ logs/                      按月工作日志
+```
+
+**三条边界**（违反会导致事实源失效）：
+
+1. `OS/` 是**机制**，删掉它插件照样跑 —— 它只是检查器，不是运行时依赖。
+2. `plugins/_template` 是**唯一真源**；`plugins/<id>` 只能由它生成或刷新，**禁止反向定义**。
+3. `progress/planning/` 是**方案**，`OS/CONTRACT-*.md` 是**契约**。方案一经实现即被契约取代，文首须标注「已被 XXX 取代」。
+
+---
+
+## 3. 路径约定
+
+`OS/facts.json` 里每个作品的 `dir` 有三种形态，由 `lib/core.mjs` 的 `resolveWorkDir()` 统一解析：
+
+| 形态 | 例 | 用途 |
+|---|---|---|
+| `plugin:<id>` | `plugin:classics` → `plugins/classics` | **本系列作品（推荐）**，逻辑 id 与物理路径解耦 |
+| 相对路径 | `plugins/classics` | 允许但不推荐 |
+| 绝对路径 | `D:/DeepseekAPP/three-body-atlas` | 外部参照件（advisory） |
+
+`lib/core.mjs` 里的三个路径常量，改目录只改这一处：
+
+```js
+export const TEMPLATE_DIR = path.join(PLUGINS_DIR, '_template')
+export const PLUGINS_DIR  = path.join(ROOT, 'plugins')
+export const PROGRESS_DIR = path.join(ROOT, 'progress')
+```
+
+---
+
+## 4. 常用命令
+
+```bash
+# 门禁（退出码 0 = 无 ERROR）
+node OS/gates/run.mjs                      # 全部 18 条
+node OS/gates/run.mjs G4 G11               # 只跑指定
+node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
+node OS/gates/run.mjs --verbose            # 连 WARN 也全列
+
+# 门禁自证（V1 单条 + V5 全门禁同时通过）
+node OS/gates/selftest.mjs
+node OS/gates/selftest.mjs -v              # 逐条列出
+
+# 母版 → 实例
+node OS/tools/stamp-template.mjs           # 改完 _template 后必须盖章
+node OS/tools/new-work.mjs --id <slug> --name <中文名> --paradigm <范式> --prefix <前缀>
+node OS/tools/refresh-work.mjs --all       # 母版改动后刷新全部实例
+node OS/tools/refresh-work.mjs --id xiyouji --dry   # 只看会动哪些文件
+
+# 实例自检
+cd plugins/classics
+node scripts/selfcheck.mjs                 # 数据完整性 + 引擎行为 + 清单
+node scripts/probe.mjs                     # 无浏览器渲染探针（结构，不含视觉）
+
+# G11 的 CLAIMS 块（数字由机器生成，勿手改）
+node OS/gates/gen-claims.mjs [workId]
+
+# 契约初稿抽取（改契约前先看真实字段并集）
+node OS/gates/extract-contract.mjs
+```
+
+---
+
+## 5. 硬约束（违反必出问题）
+
+1. **路由必须做访问检查**。`webServer.register` 把原始 `IncomingMessage` 直接交给 handler，**不检查 cookie / Host / Origin**（其 `readResource` 注释原文："This method checks no cookie, Host, or Origin"）。`dsh web` 的 401 准入在 SPA fallback 里，而**命名路由的匹配优先于 fallback** —— 不做检查就等于把全量数据开放给任何本地进程与任何 `curl`。母版用 `ctx.connection.requestRejection`。（实测：中土图鉴 23 条路由缺此检查，对无浏览器头部的请求返回 200 全量数据。）
+
+2. **面板与工具必须调同一批 engine 入口**。不是「差不多就行」——G8 会判。母版的做法是把分派集中到 `searchAny` / `detailAny` 聚合入口，让同源成为**结构事实**而非人工承诺。
+
+3. **母版单向流**。改骨架只有两条合法路径：① 改 `plugins/_template` → 盖章 → 刷新实例；② 实例里发现的通用改进 → 写进母版 → 向下刷新。**禁止**在实例里改骨架。G1 会抓。
+
+4. **内容文件绝不被母版覆盖**。`OS/tools/refresh-work.mjs` 的 `CONTENT` 白名单硬编码了 `data/*/<域>.js`（多书时按书分目录）、`data/index.js`、`catalog.js`、`README*.md` / `icon.svg`。新增内容文件时必须同步加进去，**否则会被空骨架覆盖**——这是本机制唯一不可逆的操作。
+
+5. **契约字段不外溢**。数据里出现 `contract-fields.json` 未登记的键 ⇒ G2 ERROR。新增字段的流程是「改契约 → 改本文 → 全实例跟随」，不是「先用了再说」。
+
+6. **id 规则**：`^[a-z0-9][a-z0-9-]*$`。同作品**同类别**内唯一；同作品**跨类别**允许（三体 `singer` 既是阵营又是人物）；**跨作品**必须唯一，否则是复制数据忘了改 id。名著跨版本重名用前缀区分（`sanguo-zhangfei`）。
+
+7. **`canon` 用五类封闭取值域**：`底本` / `史书` / `续书` / `影视` / `游戏`。写「原著」「小说」「官方」一律 G6 ERROR。`works` 里的底本条目不写 `edition` 也是 ERROR。
+
+8. **文档数字由机器生成**。README 的 `<!-- CLAIMS -->` 块只能由 `gen-claims.mjs` 写，手改会被 G11 抓。散文里写「N 位角色」这类数字，超过实测即 ERROR。
+
+9. **UI 新增文案必须走 `t()`**。G12 是基线 + 增量：`plugins/<id>/baseline/cjk-literals.txt` 里的存量不动，**新增的一个都不许漏**。基线只减不增。
+
+10. **不要给核心圈塞人**。进图谱（有 ≥1 条关系、非 `silent`）的人物数 ≤ 150（G5）。三国的正确做法是核心 120 进图谱、其余 1080 进名录（`silent: true`）。
+
+11. **`npm` 包名用 scoped + `publishConfig.access: public`**，否则市场读不到。`engines.dsh` 用运行版本作下界并带 prerelease 后缀（当前 `^0.2.3-alpha.2`），**不要用 `>=`**——它会接受 0.3.0，而 0.3 换 API 时这个声明拦不住任何东西。
+
+12. **`plugin_manager` 会改 profile**。`install_bundle` / `remove_bundle` / `set_plugin` 影响该 profile 下**全部会话**，执行前必须用户确认。
+
+13. **实体解析必须走统一入口**。引擎里凡接受实体标识的函数（`id` / `name` / `query` / `from` / `to` / `focus`），一律调 `resolveId(kind, key)`，**不要自己写一份姓名匹配**。`kind` 用复数（`characters`），与 `INDEX` 的键一致——传单数会让 `INDEX[kind]` 为 undefined 而**静默返回原值**，代码看起来完全正确但从未生效。G19 会判。
+
+---
+
+## 6. 18 条门禁速查
+
+| # | 门禁 | 判什么 | 失败意味着 |
+|---|---|---|---|
+| **G1** | 母版漂移 | 母版哈希自洽 + 实例来源哈希 == 母版 + 实例骨架未被私改 | 有人绕过了单向流 |
+| **G2** | 契约字段 | 实体键 ⊆ `contract-fields.json` | 字段分裂（六作品六套字段名） |
+| **G3** | id 唯一 | 形态合规 + 同作品同类唯一 + 跨作品唯一 | 复制数据未改 id |
+| **G4** | 引用完整性 | 所有指向性字段可解析 | 删人物忘清关系边 |
+| **G5** | 核心圈上限 | 进图谱人物 ≤ 150 | 图谱变毛球 |
+| **G6** | 史源分类 | `canon` ∈ 五类；底本须给 `edition` | 说不出是哪个本子 |
+| **G7** | 未核率 | `verified:false` 占比不上升（`mode` 可配） | 靠堆量刷完成度 |
+| **G8** | 面板/工具同源 | 供面板读的函数必须有对应工具（豁免白名单除外） | 面板显示 A、对话回答 B |
+| **G9** | 分级单调性 | 提高档位不能让内容消失 | 遮蔽实现写成「恰好等于」 |
+| **G10** | 分母可达性 | 「N 难/N 将/N 回」须有到达路径或登记欠账 | 写 81 难只做 60 关还不说 |
+| **G11** | 文档数字 | CLAIMS 块 == 实测；散文数字不得超实测 | 抄了别的作品的数字 |
+| **G12** | UI i18n | 无**新增**硬编码中文；基线只减不增 | 新控件忘了走 `t()` |
+| **G13** | 范式合规 | `facts.paradigm` ∈ 五范式；该范式的必需导出非空 | 声明任务链却没有关卡序列 |
+| **G16** | client 模块形态 | `window.__ModuleLoader__.load` 外壳 + 无 ESM 顶层导出 + `require('react')` + 模块 id == 包名 | 面板全空白（浏览器 SyntaxError） |
+| **G17** | Host 工具形态 | 工具入参 schema 用 `parameters:`（含 `type: 'object'`），不用 `input:` | 工具全部注册失败，每轮对话报同一错误 |
+| **G18** | C 层不变式 | 每幕 `canon:true` 选项 ∈ {0,1}；为 0 须 `noCanon:true`；`tone` 合法 | 「对照原著」的卖点失效 |
+| **G19** | 实体解析一致性 | 接受实体标识的引擎入口，传 id / 中文名 / 别名都必须能解析 | 对话能查、工具查不到（本族已犯 6 次） |
+| **G20** | client↔host 路由联测 | client.js 请求的每个路径都必须能命中 host 注册的 exact/prefix 路由；两侧 BASE 必须一致 | 面板能开但点进去全 404（插件完全不可用） |
+
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 18 条必须能同时通过同一份完整 fixture**。
+
+> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 58 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
+
+---
+
+## 7. 代码入口速查
+
+| 关注点 | 位置 |
+|---|---|
+| 门禁调度与 V3/V4 | `OS/gates/run.mjs` |
+| 门禁公共层（载入/计数/路径/SPOILER_KIND） | `OS/gates/lib/core.mjs` |
+| 门禁自证（改门禁后必跑） | `OS/gates/selftest.mjs` |
+| CLAIMS 生成（对标 oxniu `gen-index-counts`） | `OS/gates/gen-claims.mjs` |
+| 契约抽取（改契约前先跑） | `OS/gates/extract-contract.mjs` |
+| 母版引擎（查询/图算法/聚合入口） | `plugins/_template/engine.js` |
+| 母版 Host（路由 + 工具 + 访问检查） | `plugins/_template/index.js` |
+| 母版面板（React，无构建） | `plugins/_template/client.js` |
+| 分级遮蔽（白名单语义） | `plugins/_template/spoiler.js` |
+| 存档校验（浏览器与测试共用一份） | `plugins/_template/storage.js` |
+| 数据契约（字段 + 五类史源） | `OS/CONTRACT-data.md` |
+| 五范式接口 | `OS/CONTRACT-paradigm.md` |
+| 权威清单 | `OS/facts.json` |
+| 当前状态 | `progress/STATUS.md` |
+| 阶段路线与陷阱 | `progress/ROADMAP.md` |
+| 决策记录 | `progress/adr/README.md` |
+
+---
+
+## 8. 文档导航
+
+| 想知道 | 去读 |
+|---|---|
+| 现在做到哪、卡在哪 | [progress/STATUS.md](progress/STATUS.md)（**唯一状态源**） |
+| 某个词什么意思 | [OS/GLOSSARY.md](OS/GLOSSARY.md)（术语表） |
+| 插件有哪些能力、状态如何 | [OS/FEATURES.md](OS/FEATURES.md)（功能清单） |
+| 有什么风险、欠了什么债 | [OS/REGISTERS.md](OS/REGISTERS.md)（风险与技术债登记册） |
+| 阶段怎么分、出口条件 | [progress/ROADMAP.md](progress/ROADMAP.md) |
+| 为什么用 Node 不用 PowerShell | [adr/0002](progress/adr/0002-gates-in-node-not-powershell.md) |
+| 为什么 G12 是增量而非绝对 | [adr/0003](progress/adr/0003-g12-incremental-baseline.md) |
+| 为什么两个旧图鉴不参与退出码 | [adr/0004](progress/adr/0004-advisory-scope-for-existing-plugins.md) |
+| 为什么目录三分 | [adr/0007](progress/adr/0007-directory-os-plugins-progress.md) |
+| OS 全文（17 门禁 + 纪律） | [OS/JCP-OS.md](OS/JCP-OS.md) |
+| 数据字段与史源口径 | [OS/CONTRACT-data.md](OS/CONTRACT-data.md) |
+| 五范式怎么选 | [OS/CONTRACT-paradigm.md](OS/CONTRACT-paradigm.md) |
+| 某次发布的门禁数字/回滚 | [progress/releases/](progress/releases/README.md) |
+| 立项分析与早期规划 | [progress/planning/](progress/planning/) |
+| 某天具体做了什么 | [progress/logs/](progress/logs/) |
+
+---
+
+## 9. 变更分级与门禁
+
+| 级别 | 典型变更 | 必需动作 |
+|---|---|---|
+| **L0 内容/文案** | 补人物、改摘要、加名句 | 改 `data/*.js` → `node OS/gates/run.mjs` → 必要时 `gen-claims` |
+| **L1 缺陷修复** | 引擎 bug、显示错误 | 修 + 实例 `selfcheck` + 门禁；若改了某个门禁的**判定口径**，升 L2 |
+| **L2 功能/口径变更** | 新增门禁、改 G? 的判法、加范式、改契约字段 | ADR + 改契约 + 全实例跟随 + selftest 补 mutant |
+| **L3 结构变更** | 目录重构、母版架构、跨作品机制 | ADR + 计划 + 全量复验 + 发布记录 |
+
+判断不准时按更高一级处理。
+
+### 实施门禁
+
+1. 改门禁的**判定口径**必须先有 ADR（「新增一条门禁」不需要，但「已有门禁改了怎么判」需要）；
+2. 改契约字段必须先改 `contract-fields.json` 与 `CONTRACT-data.md`，再改数据；
+3. 加/改门禁必须同时加 golden + mutant 到 `selftest.mjs`；
+4. 提交前 `node OS/gates/run.mjs` 与 `node OS/gates/selftest.mjs` 必须双绿。
+
+### 完成定义（DoD）
+
+- [ ] `node OS/gates/run.mjs` 退出码 0
+- [ ] `node OS/gates/selftest.mjs` 全绿（改了门禁时必跑）
+- [ ] 受影响实例的 `scripts/selfcheck.mjs` 全绿
+- [ ] 改了母版 → 已盖章 + 已 `refresh-work` + CLAIMS 数字未变（证明内容未动）
+- [ ] 改了契约 → 全部 `enforce` 实例跟随，且 ADR 已记
+- [ ] `progress/STATUS.md` 已更新（**唯一状态源**）
+- [ ] 有发布事实 → `progress/releases/` 已记（含验证命令与回滚）
+- [ ] 有影响结构的决策 → `progress/adr/` 已记
+
+---
+
+## 10. 多会话交接
+
+一个会话结束前，至少留下：
+
+- 当前目标与已完成内容（→ `STATUS.md`）；
+- 未完成项与下一步（→ `STATUS.md` 的「待启动」）；
+- 关键文件路径与决策链接（→ `adr/`）；
+- 验证命令与最近一次结果（→ `releases/`）；
+- 已知风险/阻塞（→ `STATUS.md` 的「已知边界」）。
+
+**优先写入文件，不要只留在会话上下文里。**
+
+---
+
+## 11. 本项目特有的诚实边界
+
+写在这里，防止后来者误以为自己看到的是全部。
+
+1. **数据未联网逐条核对**。`verified: true` 只表示已按史源三分账的第一/第二层核对过；回目号与判词未与底本电子本逐字 diff。当前未核率 28.8%（基线 35%，`mode: report`）。
+2. **G7 目前只统计不判定**。无历史值，首版判「不上升」会造成第一次提交必红。M3 起转 `enforce`。
+3. **81 难是登记过的欠账**（现 20/81），不是缺陷。G10 盯着它，不会静默消失。
+4. **视觉 / 暗色对比度 / 窄屏排版无法静态验证**。`probe.mjs` 只做结构检查。这三项必须在真实浏览器里看。
+5. **advisory 的两个既有图鉴不参与退出码**。它们抓到的数字（三体 G12×324、中土 G12×164 等）是「门禁在真实代码上有效」的校准证据，**不是待修项**。
+6. **`run.mjs` PASS ≠ 全项目零缺陷**。它只代表 `scope: enforce` 的本系列作品合规。

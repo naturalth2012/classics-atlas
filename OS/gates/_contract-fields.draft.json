@@ -1,0 +1,176 @@
+{
+  "characters": [
+    "alias",
+    "canon",
+    "details",
+    "faction",
+    "factionLabel",
+    "fate",
+    "firstWork",
+    "id",
+    "kind",
+    "name",
+    "nameEn",
+    "relations",
+    "summary",
+    "tags",
+    "works"
+  ],
+  "events": [
+    "age",
+    "characters",
+    "desc",
+    "era",
+    "id",
+    "importance",
+    "order",
+    "title",
+    "titleEn",
+    "works",
+    "year"
+  ],
+  "places": [
+    "canon",
+    "characters",
+    "desc",
+    "faction",
+    "id",
+    "name",
+    "nameEn",
+    "region",
+    "summary",
+    "type",
+    "works"
+  ],
+  "tech": [
+    "category",
+    "danger",
+    "desc",
+    "era",
+    "firstWork",
+    "id",
+    "name",
+    "nameEn",
+    "related",
+    "summary",
+    "tier"
+  ],
+  "glossary": [
+    "category",
+    "definition",
+    "detail",
+    "id",
+    "related",
+    "term",
+    "termEn"
+  ],
+  "quotes": [
+    "canon",
+    "context",
+    "id",
+    "speaker",
+    "text",
+    "textEn",
+    "verbatim",
+    "work"
+  ],
+  "works": [
+    "author",
+    "byline",
+    "canon",
+    "id",
+    "kind",
+    "media",
+    "readingHours",
+    "summary",
+    "title",
+    "titleEn",
+    "tone",
+    "year"
+  ],
+  "eras": [
+    "desc",
+    "id",
+    "name",
+    "nameEn",
+    "range"
+  ],
+  "plot": [
+    "beats",
+    "name",
+    "work"
+  ],
+  "themes": [
+    "discussion",
+    "id",
+    "question",
+    "related",
+    "sides",
+    "summary",
+    "title",
+    "titleEn",
+    "work"
+  ],
+  "differences": [
+    "book",
+    "id",
+    "impact",
+    "media",
+    "screen",
+    "topic",
+    "topicEn"
+  ],
+  "levels": [
+    "avatars",
+    "desc",
+    "id",
+    "insight",
+    "order",
+    "progress",
+    "scene",
+    "title",
+    "titleEn"
+  ],
+  "paths": [
+    "blurb",
+    "icon",
+    "id",
+    "name",
+    "nameEn",
+    "steps"
+  ],
+  "factions": [
+    "color",
+    "desc",
+    "id",
+    "name",
+    "nameEn"
+  ],
+  "artifacts": [
+    "canon",
+    "desc",
+    "id",
+    "name",
+    "nameEn",
+    "owners",
+    "summary",
+    "type",
+    "works"
+  ],
+  "avatars": [
+    "character",
+    "desc",
+    "difficulty",
+    "icon",
+    "id",
+    "name",
+    "opening",
+    "scenes",
+    "stops",
+    "tagline",
+    "theme",
+    "tier",
+    "voice",
+    "works"
+  ]
+}

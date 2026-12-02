@@ -1,0 +1,38 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# 包管理缓存
+.pnpm-store/
+.npm/
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.log
+*.tmp
+*.bak
+*.bak-*
+*.g20bak
+*.orig
+
+# 一次性调试脚本与快照（保留 _README.md 说明与有复用价值的诊断工具）
+progress/reports/_snap-*.json
+progress/reports/_dbg-*.mjs
+
+# 凭证与本地配置（绝不入库）
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# 插件打包产物
+*.tgz

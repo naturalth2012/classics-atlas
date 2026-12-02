@@ -1,0 +1,481 @@
+/**
+ * 引擎：纯查询 + 图算法，无 I/O、无网络、无 await。
+ *
+ * Host 路由与 Agent 工具共用这一份实现，因此「面板显示 A、对话回答 B」在结构上不可能
+ * （G8 判定同源）。
+ *
+ * 分层（见 README）：data → engine → index（Host）/ client（Client，经 HTTP 取数）
+ *
+ * ── 工厂化（2026-12-02，集合化改造第 1 步）──────────────────────────────
+ *
+ * 历史形态：本文件把 14 个数据数组**静态 import** 进来，模块级建一次 INDEX。
+ * 后果是一个 engine 模块只能服务一本书，装 N 本就要 N 个模块、N 份索引常驻。
+ *
+ * 现在：`createEngine(data)` 接受一份数据集，返回绑定该数据集的全部查询函数。
+ * 模块底部仍保留同名的「默认实例」导出（绑定 ./data/index.js），
+ * 因此**既有调用方一行都不用改**，改造前后行为逐字节等价。
+ *
+ * 为什么不直接把默认导出删掉：index.js 与 selfcheck.mjs 都按名字调用；
+ * 保留兼容层让「工厂化」与「多作品接线」成为两个独立可验证的步骤。
+ */
+import * as defaultData from './data/index.js'
+import { maskRecord, maskList, normalizeTier, TIER_LABELS, MAX_TIER } from './spoiler.js'
+
+const norm = (s) => String(s ?? '').trim().toLowerCase()
+
+/**
+ * 问句归一：去掉句末标点与全角空格，供 ask() 的意图正则使用。
+ *
+ * 为什么单独一个函数：`norm` 被检索复用，不能去标点（「金铙」这类词本身可能含符号）。
+ * 但 ask 的正则都是 `^(.+?)(?:是谁|的档案)$` 这种锚定到句末的形式，
+ * 用户输入「孙悟空是谁？」带问号时永远匹配不上——2026-12-02 实测确认。
+ */
+const normQuestion = (s) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\u3000]+/g, '')
+    .replace(/[?？!！。.~～、,，;；:：]+$/g, '')
+
+/**
+ * 建一个绑定指定数据集的引擎。
+ *
+ * @param {object} data 数据集。键名与 ./data/index.js 的导出一致；
+ *   缺失的键按空数组处理——这正是「三国没有 LEVELS、红楼没有 LEVELS」需要的形态。
+ * @returns 22 个查询函数 + workId/paradigm 元信息。
+ */
+export function createEngine(data = {}) {
+  const FACTIONS = data.FACTIONS ?? []
+  const RELATION_TYPES = data.RELATION_TYPES ?? []
+  const CHARACTERS = data.CHARACTERS ?? []
+  const WORKS = data.WORKS ?? []
+  const ERAS = data.ERAS ?? []
+  const EVENTS = data.EVENTS ?? []
+  const PLACES = data.PLACES ?? []
+  const ARTIFACTS = data.ARTIFACTS ?? []
+  const GLOSSARY = data.GLOSSARY ?? []
+  const QUOTES = data.QUOTES ?? []
+  const PLOT = data.PLOT ?? []
+  const LEVELS = data.LEVELS ?? []
+  const DIFFERENCES = data.DIFFERENCES ?? []
+  const THEMES = data.THEMES ?? []
+
+  const INDEX = {
+    characters: new Map(CHARACTERS.map((c) => [c.id, c])),
+    places: new Map(PLACES.map((p) => [p.id, p])),
+    artifacts: new Map(ARTIFACTS.map((a) => [a.id, a])),
+    glossary: new Map(GLOSSARY.map((g) => [g.id, g])),
+    events: new Map(EVENTS.map((e) => [e.id, e])),
+    works: new Map(WORKS.map((w) => [w.id, w])),
+    levels: new Map(LEVELS.map((l) => [l.id, l])),
+  }
+
+  /**
+   * 统一实体解析：接受 id、中文名、英文名或别名，返回 id；解析不到原样返回。
+   *
+   * 为什么要集中：`neighbors` 曾只查 `INDEX.characters.get(id)`，而 `relationPath`
+   * 自己写了一份姓名解析。结果同一个数据「对话能查、图工具查不到」——
+   * 这是本项目**第 6 次**出现同一族缺陷（入口不一致）。
+   * 修法不是再补一处，而是让所有入口共用这一个函数。
+   *
+   * ⚠ `kind` 用**复数**（与 INDEX 的键一致）：'characters' / 'places' / …
+   *   早期版本传单数 'character'，`INDEX[kind]` 为 undefined 就静默返回原值，
+   *   于是「解析器写了但没生效」——比不写更危险，因为它看起来是对的。
+   *
+   * @param {'characters'|'places'|'artifacts'|'glossary'|'events'|'works'|'levels'} kind
+   */
+  function resolveId(kind, key) {
+    if (typeof key !== 'string' || !key) return key
+    const index = INDEX[kind]
+    if (!index) return key
+    if (index.has(key)) return key
+    const q = norm(key)
+    for (const rec of index.values()) {
+      const names = [rec.id, rec.name, rec.nameEn, rec.title, rec.titleEn, rec.term, rec.termEn, ...(rec.alias ?? [])]
+      if (names.some((v) => typeof v === 'string' && v && norm(v) === q)) return rec.id
+    }
+    return key
+  }
+
+  /** 人物解析的简写（最常用）。 */
+  const resolveCharacter = (key) => resolveId('characters', key)
+
+  function counts() {
+    return {
+      characters: CHARACTERS.length,
+      relations: CHARACTERS.reduce((n, c) => n + (c.relations?.length ?? 0), 0),
+      events: EVENTS.length,
+      places: PLACES.length,
+      artifacts: ARTIFACTS.length,
+      glossary: GLOSSARY.length,
+      quotes: QUOTES.length,
+      works: WORKS.length,
+      eras: ERAS.length,
+      levels: LEVELS.length,
+      themes: THEMES.length,
+      differences: DIFFERENCES.length,
+      factions: FACTIONS.length,
+    }
+  }
+
+  /** 全量载荷。按档位遮蔽。 */
+  function bundle({ maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    return {
+      counts: counts(),
+      tier,
+      tierLabels: TIER_LABELS,
+      factions: FACTIONS,
+      relationTypes: RELATION_TYPES,
+      characters: maskList('character', CHARACTERS, tier),
+      works: maskList('work', WORKS, tier),
+      eras: ERAS,
+      events: maskList('event', EVENTS, tier),
+      places: maskList('place', PLACES, tier),
+      artifacts: maskList('artifact', ARTIFACTS, tier),
+      glossary: maskList('glossary', GLOSSARY, tier),
+      quotes: maskList('quote', QUOTES, tier),
+      levels: LEVELS,
+      differences: DIFFERENCES,
+      themes: THEMES,
+    }
+  }
+
+  /** 全库检索：名称、别名、摘要。 */
+  function searchAll(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const q = norm(query)
+    if (!q) return { query: '', groups: [] }
+    const hit = (record, fields) =>
+      fields.some((f) => {
+        const v = record?.[f]
+        if (Array.isArray(v)) return v.some((x) => norm(x).includes(q))
+        return norm(v).includes(q)
+      })
+
+    const groups = []
+    if (CHARACTERS.length) {
+      const list = CHARACTERS.filter((c) => hit(c, ['id', 'name', 'nameEn', 'alias', 'summary']))
+      if (list.length) groups.push({ kind: 'character', list: maskList('character', list, tier) })
+    }
+    if (PLACES.length) {
+      const list = PLACES.filter((p) => hit(p, ['id', 'name', 'nameEn', 'summary']))
+      if (list.length) groups.push({ kind: 'place', list: maskList('place', list, tier) })
+    }
+    if (ARTIFACTS.length) {
+      const list = ARTIFACTS.filter((a) => hit(a, ['id', 'name', 'nameEn', 'summary']))
+      if (list.length) groups.push({ kind: 'artifact', list: maskList('artifact', list, tier) })
+    }
+    if (GLOSSARY.length) {
+      const list = GLOSSARY.filter((g) => hit(g, ['id', 'term', 'termEn', 'definition']))
+      if (list.length) groups.push({ kind: 'glossary', list: maskList('glossary', list, tier) })
+    }
+    if (EVENTS.length) {
+      const list = EVENTS.filter((e) => hit(e, ['id', 'title', 'desc']))
+      if (list.length) groups.push({ kind: 'event', list: maskList('event', list, tier) })
+    }
+    return { query, groups }
+  }
+
+  function searchCharacters(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const q = norm(query)
+    const list = q
+      ? CHARACTERS.filter((c) =>
+          [c.id, c.name, c.nameEn, ...(c.alias ?? [])].some((v) => norm(v).includes(q)))
+      : CHARACTERS
+    return { characters: maskList('character', list, tier) }
+  }
+
+  /** 关系图：节点 + 边。 */
+  function buildGraph({ maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const visible = CHARACTERS.filter((c) => c.silent !== true)
+    const ids = new Set(visible.map((c) => c.id))
+    const edges = []
+    for (const c of visible) {
+      for (const r of c.relations ?? []) {
+        if (!ids.has(r.to)) continue
+        edges.push({ from: c.id, to: r.to, type: r.type, label: r.label })
+      }
+    }
+    return {
+      nodes: visible.map((c) => ({
+        id: c.id, name: c.name, faction: c.faction, kind: c.kind,
+        ...(c.locked ? { locked: true } : {}),
+      })),
+      edges,
+      maxTier: tier,
+    }
+  }
+
+  /** 某人的邻居（1 跳）。 */
+  function neighbors(id, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    // 统一走 resolveId：接受 id / 中文名 / 英文名 / 别名（此前只认 id）
+    const key = resolveCharacter(id)
+    const me = INDEX.characters.get(key)
+    if (!me) return { error: 'not found', id }
+    const out = []
+    for (const r of me.relations ?? []) {
+      const other = INDEX.characters.get(r.to)
+      if (other) out.push({ direction: 'out', type: r.type, label: r.label, character: maskRecord('character', other, tier) })
+    }
+    for (const c of CHARACTERS) {
+      for (const r of c.relations ?? []) {
+        if (r.to === key) out.push({ direction: 'in', from: c.id, type: r.type, label: r.label, character: maskRecord('character', c, tier) })
+      }
+    }
+    return { id: key, neighbors: out }
+  }
+
+  /** 两人最短关系路径（BFS，逐跳带关系标签）。 */
+  function relationPath(from, to) {
+    // 接受 id 或姓名：读者和工具调用方给的多半是「孙悟空」而不是「sun-wukong」。
+    // 2026-12-02 实测：只传姓名时返回 not found，而 ask() 里自己做了姓名解析，
+    // 于是「对话能答、工具不能答」——同一套数据两个入口行为不一致（正是 G8 要防的形态）。
+    const startKey = resolveCharacter(from)
+    const goalKey = resolveCharacter(to)
+    const start = INDEX.characters.get(startKey)
+    const goal = INDEX.characters.get(goalKey)
+    if (!start || !goal) return { error: 'not found', from, to }
+
+    const adj = new Map()
+    for (const c of CHARACTERS) {
+      for (const r of c.relations ?? []) {
+        if (!adj.has(c.id)) adj.set(c.id, [])
+        adj.get(c.id).push({ to: r.to, type: r.type, label: r.label })
+        if (!adj.has(r.to)) adj.set(r.to, [])
+        adj.get(r.to).push({ to: c.id, type: r.type, label: r.label })
+      }
+    }
+    const prev = new Map([[startKey, null]])
+    const queue = [startKey]
+    while (queue.length) {
+      const cur = queue.shift()
+      if (cur === goalKey) break
+      for (const edge of adj.get(cur) ?? []) {
+        if (prev.has(edge.to)) continue
+        prev.set(edge.to, { from: cur, ...edge })
+        queue.push(edge.to)
+      }
+    }
+    if (!prev.has(goalKey)) return { from, to, path: [], hops: -1 }
+    const path = []
+    let cur = goalKey
+    while (cur !== startKey) {
+      const step = prev.get(cur)
+      path.unshift({
+        from: step.from, to: cur, type: step.type, label: step.label,
+        // 每一跳都带回姓名：调用方（工具/面板）不该为了显示而再查一次索引
+        fromName: INDEX.characters.get(step.from)?.name ?? step.from,
+        toName: INDEX.characters.get(cur)?.name ?? cur,
+      })
+      cur = step.from
+    }
+    return { from, to, path, hops: path.length }
+  }
+
+function characterDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const q = norm(query)
+    // 先走统一解析（id / name / nameEn / alias），再退回子串匹配。
+    // 2026-12-02 G19 抓到：此前只匹配 id/name/nameEn，别名「玄德」查不到。
+    const c = INDEX.characters.get(resolveCharacter(query)) ??
+      CHARACTERS.find((x) => norm(x.name).includes(q) && q.length > 0)
+    if (!c) return { error: 'not found', query }
+    const masked = maskRecord('character', c, tier)
+    const relations = (c.relations ?? [])
+      .map((r) => {
+        const other = INDEX.characters.get(r.to)
+        return other ? { ...r, name: other.name, character: maskRecord('character', other, tier) } : null
+      })
+      .filter(Boolean)
+    return { character: masked, relations, maxTier: tier }
+  }
+
+  function placeDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    // 统一解析（id / 名称 / 英文名 / 别名）—— 2026-12-02 G19 扩展后抓到此处未走统一入口
+    const p = INDEX.places.get(resolveId('places', query))
+    if (!p) return { error: 'not found', query }
+    return { place: maskRecord('place', p, tier), maxTier: tier }
+  }
+
+  function artifactDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    // 统一解析 —— 同上
+    const a = INDEX.artifacts.get(resolveId('artifacts', query))
+    if (!a) return { error: 'not found', query }
+    return { artifact: maskRecord('artifact', a, tier), maxTier: tier }
+  }
+
+  function glossaryDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    // 统一解析 —— 同上。术语的「名字」字段是 term / termEn，已在 resolveId 的候选列表里
+    const g = INDEX.glossary.get(resolveId('glossary', query))
+    if (!g) return { error: 'not found', query }
+    return { glossary: maskRecord('glossary', g, tier), maxTier: tier }
+  }
+
+  /**
+   * 按类别分派的统一详情入口。
+   *
+   * 为什么要这一层：面板按类别走不同路由，而对话工具只有一个 `detail`。
+   * 若两边各自直接调 characterDetail / placeDetail / …，G8 会看到「路由调用了、
+   * 工具没调用」的假分歧。把分派集中在 engine 里，让两条通道调同一个入口，
+   * 同源就成了结构事实而非人工承诺。
+   */
+  const DETAIL_FNS = {
+    character: characterDetail,
+    place: (q, o) => placeDetail(q, o),
+    artifact: (q, o) => artifactDetail(q, o),
+    glossary: (q, o) => glossaryDetail(q, o),
+  }
+
+  function detailAny(query, { kind = 'character', maxTier } = {}) {
+    const fn = DETAIL_FNS[kind]
+    if (!fn) return { error: 'unknown kind', kind, query }
+    return { kind, ...fn(query, { maxTier }) }
+  }
+
+  /** 检索的统一入口：不传 kind 时按全库分组返回，传了就只查该类别。 */
+  function searchAny(query, { kind, maxTier } = {}) {
+    if (kind === 'character') return { kind, ...searchCharacters(query, { maxTier }) }
+    if (!kind) return { kind: null, ...searchAll(query, { maxTier }) }
+    const r = searchAll(query, { maxTier })
+    return { kind, groups: r.groups.filter((g) => g.kind === kind) }
+  }
+
+  function timeline({ era, character, maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    let list = EVENTS
+    if (era) list = list.filter((e) => e.era === era || e.age === era)
+    if (character) list = list.filter((e) => (e.characters ?? []).includes(character))
+    list = [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    return { eras: ERAS, events: maskList('event', list, tier) }
+  }
+
+  function plot({ maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    return PLOT.map((p) => ({
+      ...p,
+      beats: (p.beats ?? []).map((b) => maskRecord('event', b, tier)),
+    }))
+  }
+
+  function levels() {
+    return [...LEVELS].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  }
+
+  function themes() {
+    return THEMES
+  }
+
+  function differences() {
+    return DIFFERENCES
+  }
+
+  /** 一个角色按顺序经历的事件，标注主导 / 被点名 / 在场。 */
+  function characterJourney(query) {
+    // 统一走 resolveId：此前只认 id 与 name，不认 alias / nameEn（如「孙行者」查不到）
+    const c = INDEX.characters.get(resolveCharacter(query))
+    if (!c) return { error: 'not found', query }
+    const events = EVENTS.filter((e) => (e.characters ?? []).includes(c.id)).map((e) => {
+      const named = norm(e.title).includes(norm(c.name))
+      return { id: e.id, title: e.title, era: e.era, year: e.year, role: named ? 'focus' : 'present' }
+    })
+    return { character: { id: c.id, name: c.name }, events }
+  }
+
+  /** 分级概览。 */
+  function tierSummary() {
+    return TIER_LABELS.map((t) => ({ ...t, maxTier: MAX_TIER }))
+  }
+
+  /**
+   * 规则式问答（不是模型调用）。只答已编码的问法，超出走兜底。
+   * 诚实边界：这是正则分派器，不是自然语言理解。
+   */
+  function ask(question) {
+    // 用 normQuestion 而非 norm：问句常带句末标点，而下面的正则都锚定句末。
+    const q = normQuestion(question)
+    if (!q) return { text: '问点什么吧。' }
+
+    const rel = q.match(/(.+?)(?:和|与|跟)(.+?)(?:是什么关系|关系|什么关系)/)
+    if (rel) {
+      const a = CHARACTERS.find((c) => norm(c.name) === norm(rel[1]) || norm(c.id) === norm(rel[1]))
+      const b = CHARACTERS.find((c) => norm(c.name) === norm(rel[2]) || norm(c.id) === norm(rel[2]))
+      if (a && b) {
+        const r = relationPath(a.id, b.id)
+        if (r.hops < 0) return { text: `${a.name} 与 ${b.name} 之间没有可达的关系路径。` }
+        // 用姓名而非 id 呈现：读者认的是名字
+        const name = (id) => INDEX.characters.get(id)?.name ?? id
+        const chain = r.path.map((p) => `${name(p.from)} → ${name(p.to)}（${p.label ?? p.type}）`).join('，')
+        return { text: `${a.name} 与 ${b.name} 相距 ${r.hops} 跳：${chain}` }
+      }
+    }
+
+    const detail = q.match(/^(.+?)(?:是谁|是什么人|的档案)$/)
+    if (detail) {
+      const d = characterDetail(detail[1].trim())
+      if (!d.error) return { text: `${d.character.name}：${d.character.summary ?? d.character.details ?? '（暂无简介）'}` }
+    }
+
+    const s = searchAll(question)
+    if (s.groups.length) {
+      const first = s.groups[0]
+      const item = first.list[0]
+      const label = item.name ?? item.term ?? item.title ?? item.id
+      return { text: `找到「${label}」等 ${s.groups.reduce((n, g) => n + g.list.length, 0)} 条结果。` }
+    }
+    return { text: '这套数据里没有这条。可以试试人物、地点、术语或关卡名。' }
+  }
+
+  function suggestions(prefix) {
+    const p = norm(prefix)
+    if (!p) return []
+    return CHARACTERS.filter((c) => norm(c.name).startsWith(p)).slice(0, 8).map((c) => c.name)
+  }
+
+  return {
+    workId: data.workId,
+    paradigm: data.paradigm,
+    counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
+    relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
+    detailAny, searchAny, timeline, plot, levels, themes, differences,
+    characterJourney, tierSummary, ask, suggestions,
+  }
+}
+
+/**
+ * 默认实例：绑定 ./data/index.js。
+ *
+ * 兼容层，不是遗留垃圾——它让 index.js / selfcheck.mjs 继续按名字调用，
+ * 从而把「工厂化」和「多作品接线」拆成两个可独立验证的步骤。
+ * 多作品接线完成后，本层可由 `createEngine(await loadWork(id))` 取代。
+ */
+const defaultEngine = createEngine(defaultData)
+
+export const counts = (...a) => defaultEngine.counts(...a)
+export const bundle = (...a) => defaultEngine.bundle(...a)
+export const searchAll = (...a) => defaultEngine.searchAll(...a)
+export const searchCharacters = (...a) => defaultEngine.searchCharacters(...a)
+export const buildGraph = (...a) => defaultEngine.buildGraph(...a)
+export const neighbors = (...a) => defaultEngine.neighbors(...a)
+export const relationPath = (...a) => defaultEngine.relationPath(...a)
+export const characterDetail = (...a) => defaultEngine.characterDetail(...a)
+export const placeDetail = (...a) => defaultEngine.placeDetail(...a)
+export const artifactDetail = (...a) => defaultEngine.artifactDetail(...a)
+export const glossaryDetail = (...a) => defaultEngine.glossaryDetail(...a)
+export const detailAny = (...a) => defaultEngine.detailAny(...a)
+export const searchAny = (...a) => defaultEngine.searchAny(...a)
+export const timeline = (...a) => defaultEngine.timeline(...a)
+export const plot = (...a) => defaultEngine.plot(...a)
+export const levels = (...a) => defaultEngine.levels(...a)
+export const themes = (...a) => defaultEngine.themes(...a)
+export const differences = (...a) => defaultEngine.differences(...a)
+export const characterJourney = (...a) => defaultEngine.characterJourney(...a)
+export const tierSummary = (...a) => defaultEngine.tierSummary(...a)
+export const ask = (...a) => defaultEngine.ask(...a)
+export const suggestions = (...a) => defaultEngine.suggestions(...a)

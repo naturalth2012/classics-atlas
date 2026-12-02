@@ -1,0 +1,77 @@
+{
+  "name": "__PACKAGE_NAME__",
+  "version": "__VERSION__",
+  "description": "__DESCRIPTION__",
+  "type": "module",
+  "license": "MIT",
+  "author": "naturalth2012",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "chinese-classics",
+    "__WORK_SLUG__",
+    "knowledge-graph",
+    "atlas"
+  ],
+  "homepage": "https://github.com/naturalth2012/__WORK_SLUG__#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naturalth2012/__WORK_SLUG__.git"
+  },
+  "bugs": {
+    "url": "https://github.com/naturalth2012/__WORK_SLUG__/issues"
+  },
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "scripts": {
+    "test": "node scripts/selfcheck.mjs",
+    "probe": "node scripts/probe.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./engine": "./engine.js",
+    "./spoiler": "./spoiler.js",
+    "./storage": "./storage.js",
+    "./data": "./data/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "engine.js",
+    "spoiler.js",
+    "storage.js",
+    "data/index.js",
+    "data/characters.js",
+    "data/works.js",
+    "data/timeline.js",
+    "data/lore.js",
+    "data/plot.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "scripts/selfcheck.mjs",
+    "scripts/probe.mjs",
+    "TEMPLATE-VERSION",
+    "baseline"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

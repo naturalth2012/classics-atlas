@@ -1,0 +1,157 @@
+{
+  "_note": "机器可读权威副本，供 OS/gates/ 判定。数字不许手写来源不明——凡计数类由 run.mjs 复算比对（V4）。",
+  "version": "1.0.0",
+  "date": "2026-11-29",
+  "limits": {
+    "coreCircleMax": 150,
+    "docCodeRatioMax": 0.5,
+    "progressDocRatioMax": 1
+  },
+  "paradigms": {
+    "task-chain": "任务链：关卡序列为核心（西游记 81 难 / 封神 36 路）",
+    "faction-chronicle": "势力编年：势力 × 时间双轴（三国 / 水浒）",
+    "relation-community": "关系社群：力导向图谱 + 社群检测（红楼 / 金瓶梅）",
+    "anthology": "选集：独立短篇集（聊斋 / 三言二拍）",
+    "gazetteer": "地理志：卷次索引 + 方位（山海经 / 水经注）"
+  },
+  "works": [
+    {
+      "id": "three-body-atlas",
+      "name": "三体宇宙图鉴",
+      "scope": "advisory",
+      "dir": "D:/DeepseekAPP/three-body-atlas",
+      "dataModules": [
+        "data/index.js"
+      ],
+      "paradigm": "faction-chronicle",
+      "spoiler": {
+        "enabled": true,
+        "maxTier": 3
+      },
+      "cjkBaseline": 348,
+      "proseNumbers": "warn",
+      "_why": "外部参照件：校准门禁在真实代码上不崩，且能抓到已知缺陷（如文档数字漂移）。不随系列同版本演进，故不参与退出码。",
+      "spoilerPath": "data/spoiler.js"
+    },
+    {
+      "id": "middle-earth-atlas",
+      "name": "中土图鉴",
+      "scope": "advisory",
+      "dir": "D:/DeepseekAPP/middle-earth-atlas",
+      "dataModules": [
+        "data.js",
+        "lore.js",
+        "journey.js"
+      ],
+      "paradigm": "relation-community",
+      "spoiler": {
+        "enabled": true,
+        "maxTier": 3
+      },
+      "cjkBaseline": 169,
+      "proseNumbers": "warn",
+      "_why": "同上。附带记录：其 23 条路由无 ctx.connection.requestRejection，属独立安全修复项，不进系列门禁（决策 D4）。"
+    },
+    {
+      "id": "xiyouji",
+      "name": "西游记",
+      "scope": "enforce",
+      "dir": "plugin:classics",
+      "dataModules": [
+        "data/index.js"
+      ],
+      "paradigm": "task-chain",
+      "spoiler": {
+        "enabled": false,
+        "maxTier": 3
+      },
+      "cjkBaseline": 0,
+      "proseNumbers": "error",
+      "_why": "首发实例（决策 D1）。81 难同时压测 task-chain 范式与 G10 分母可达性。 2026-12-02 集合化：client 新增书架层文案，基线 12→15。"
+    },
+    {
+      "id": "sanguo",
+      "name": "三国演义",
+      "scope": "enforce",
+      "dir": "plugin:classics",
+      "dataModules": [
+        "data/sanguo/index.js"
+      ],
+      "paradigm": "faction-chronicle",
+      "spoiler": {
+        "enabled": false,
+        "maxTier": 3
+      },
+      "cjkBaseline": 0,
+      "proseNumbers": "error",
+      "_why": "2026-12-02 集合化验证：与西游记同插件、不同数据目录。用于证明「加书只写数据 + catalog 加一行」。",
+      "claimsFile": "README-sanguo.md"
+    }
+  ],
+  "exemptions": {
+    "_note": "豁免即一条记录，不是沉默。每条必须给理由。",
+    "parity": {
+      "_why": "基建函数：首屏载荷 / 规模统计 / 输入补全，本质不该有独立 Agent 工具。",
+      "all": [
+        "bundle",
+        "counts",
+        "suggestions"
+      ],
+      "three-body-atlas": [
+        "buildGraph",
+        "neighbors",
+        "plot",
+        "pathGuide",
+        "differences"
+      ],
+      "middle-earth-atlas": [
+        "plot",
+        "journeys"
+      ]
+    },
+    "idShared": [
+      {
+        "ids": [],
+        "_why": "跨作品共用 id 的白名单。名著里跨作品重名（如不同改编的同一人）应改用前缀区分，而非申请豁免。"
+      }
+    ]
+  },
+  "unverifiedBaseline": {
+    "_note": "G7 基线：verified!==true 的记录占比。mode=enforce 时上升即 ERROR。",
+    "mode": "report",
+    "byWork": {
+      "three-body-atlas": 0.02,
+      "middle-earth-atlas": 0.02,
+      "xiyouji": 0.35,
+      "sanguo": 0.35
+    }
+  },
+  "denominators": {
+    "_note": "G10：凡对外声明「N 难/N 将/N 回/N 篇」，必须在此登记。reachable=false 须写欠账。",
+    "xiyouji": [
+      {
+        "label": "81 难",
+        "export": "LEVELS",
+        "expected": 81,
+        "reachable": false,
+        "debt": "M2 阶段先做 20 难骨架，余 61 难随内容批补；每批更新此值。"
+      }
+    ]
+  },
+  "claimsKeys": {
+    "_note": "G11 CLAIMS 块允许的键 ↔ 数据导出名。",
+    "characters": "CHARACTERS",
+    "relations": "@relations",
+    "events": "EVENTS",
+    "places": "PLACES",
+    "artifacts": "ARTIFACTS",
+    "glossary": "GLOSSARY",
+    "quotes": "QUOTES",
+    "works": "WORKS",
+    "eras": "ERAS",
+    "levels": "LEVELS",
+    "themes": "THEMES",
+    "differences": "DIFFERENCES",
+    "avatars": "AVATARS"
+  }
+}

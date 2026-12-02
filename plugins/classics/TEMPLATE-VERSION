@@ -1,0 +1,36 @@
+{
+  "_note": "由 OS/tools/refresh-work.mjs 生成，勿手改。骨架改动必须回到母版后重新刷新。",
+  "workId": "xiyouji",
+  "templateAggregate": "98eb54c97dd094c3",
+  "version": "1.0.0",
+  "refreshedAt": "2026-12-02T14:30:44.541Z",
+  "skeleton": [
+    "engine.js",
+    "engines.js",
+    "index.js",
+    "client.js",
+    "spoiler.js",
+    "storage.js",
+    "cordis.patch.yml",
+    "package.json",
+    "locale/zh.json",
+    "locale/en.json",
+    "scripts/selfcheck.mjs",
+    "scripts/probe.mjs"
+  ],
+  "aggregate": "402956005af62c4a",
+  "files": {
+    "engine.js": "4e3901d2d3abd8c3",
+    "engines.js": "a87370e66845c505",
+    "index.js": "ea1f09cd2f629c75",
+    "client.js": "7d39e18e406fb976",
+    "spoiler.js": "05732091095890ab",
+    "storage.js": "b622bbc8ed9d4b9b",
+    "cordis.patch.yml": "348a18b8af81b3c9",
+    "package.json": "caad4dbbe2b70fea",
+    "locale/zh.json": "86d484e0242da6a2",
+    "locale/en.json": "1f10444bdb56f09b",
+    "scripts/selfcheck.mjs": "74e412fafd6c9cbf",
+    "scripts/probe.mjs": "f58058e478cdf955"
+  }
+}

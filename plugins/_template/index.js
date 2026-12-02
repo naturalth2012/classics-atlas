@@ -1,0 +1,537 @@
+/**
+ * Host 半部：同源 HTTP 路由 + Agent 工具，两者共用同一个引擎实例。
+ *
+ * 两条硬性设计（均为既有插件的实测教训，不是风格偏好）：
+ *
+ * 1. **路由必须做访问检查**。`webServer.register` 把原始 IncomingMessage 直接交给 handler，
+ *    不检查 cookie / Host / Origin（其 readResource 注释原文："This method checks no cookie,
+ *    Host, or Origin"）。dsh web 的 401 准入在 SPA fallback 里，而**命名路由的匹配优先于
+ *    fallback** —— 不做检查就等于把全量数据开放给任何本地进程与任何 curl。
+ *    本机实测：middle-earth-atlas 的 23 条路由无此检查（对无浏览器头部的请求返回 200），
+ *    three-body-atlas 加上后同一请求返回 401。母版采用后者。
+ *
+ * 2. **工具与路由调同一批 engine 入口**（G8 判定）。为了让「同源」是结构事实而非人工承诺，
+ *    两条通道都走 `searchAny` / `detailAny` / `plot` / `differences` / `tierSummary` 这些
+ *    聚合入口，而不是各自直接调某一个细粒度函数。
+ *
+ * ── 集合化（2026-12-02 第 3 步）──────────────────────────────────
+ *
+ * 工具数、路由数**恒定**，不随书数增长：
+ *   - 工具 10 个，全部接受可选 `work` 参数；
+ *   - 路由 18 条，全部带 `:work` 段；
+ *   - 省略 work 时用默认书（catalog 第一本）。
+ *
+ * 这是「一个插件装多本书」能成立的前提：DSH 的工具是全局注册、每轮全量进 prompt，
+ * 若每本书 10 个工具，50 本书就是每轮 167K token 的固定开销。
+ *
+ * @module @jcp/template
+ */
+
+import { engineFor, BOOKS, DEFAULT_BOOK_ID, resolveWorkId, loadBook } from './engines.js'
+
+const BASE = '/plugins/__PLUGIN_ID__'
+
+/**
+ * 路由形态说明（重要）。
+ *
+ * DSH 的 `WebRouteKind` 只有 `'exact' | 'prefix'`，**不支持 `:param` 路径参数**，
+ * 且重复的 (kind, path) 注册会抛异常。所以不能写成 18 条 `/:work/xxx`。
+ *
+ * 采用**每个操作一条静态 prefix 路由**：
+ *
+ *   /plugins/<id>/<op>/<work>?query
+ *                 └ 静态 ┘ └ 自由段 ┘
+ *
+ * `op` 段是静态的（18 个操作 = 18 条不同路径，合法）；
+ * `work` 段由 handler 自己从 pathname 切（DSH 不解析参数）。
+ *
+ * 好处：路由总数恒定为 19（18 操作 + 1 书架），**不随书数增长**；
+ * 新增操作只需在 OPS 表里加一行，注册逻辑自动跟随。
+ */
+/** 书架清单（不带数据体）。 */
+export const CATALOG_PATH = BASE + '/catalog'
+
+/**
+ * 操作路由前缀：`<BASE>/<op>`（**不带尾部斜杠**）。
+ *
+ * ⚠ 尾部斜杠会让 prefix 路由完全失效。
+ *   DSH 的 `dsh-host-webserver` 判据是
+ *     `pathname === prefix || pathname.startsWith(prefix + '/')`
+ *   （src/index.ts 第 113 行注释：`'prefix' matches p and p/<anything>`）
+ *   若 prefix 写成 `/bundle/`，实际要求的是 `pathname.startsWith('/bundle//')`
+ *   —— 双斜杠，任何真实 URL 都不匹配，于是**路由注册成功但永远命中不到**。
+ *
+ *   2026-12-02 事故：书架能显示（exact 路由正常），点进书报
+ *   「数据加载失败：HTTP 404」，根因就是这个尾部斜杠。
+ *   已由 G20 与 selfcheck 双重锁住。
+ */
+export const opPath = (op) => BASE + '/' + op
+
+/** 兼容旧常量名（面板与自检按名字引用）。值指向各自的操作前缀。 */
+export const BUNDLE_PATH = opPath('bundle')
+export const SEARCH_PATH = opPath('search')
+export const ALL_PATH = opPath('search-all')
+export const DETAIL_PATH = opPath('detail')
+export const PLACE_PATH = opPath('place')
+export const ARTIFACT_PATH = opPath('artifact')
+export const GLOSSARY_PATH = opPath('glossary')
+export const GRAPH_PATH = opPath('graph')
+export const NEIGHBORS_PATH = opPath('neighbors')
+export const PATH_PATH = opPath('path')
+export const TIMELINE_PATH = opPath('timeline')
+export const PLOT_PATH = opPath('plot')
+export const LEVELS_PATH = opPath('levels')
+export const THEMES_PATH = opPath('themes')
+export const DIFFERENCES_PATH = opPath('differences')
+export const JOURNEY_PATH = opPath('journey')
+export const TIERS_PATH = opPath('tiers')
+export const ASK_PATH = opPath('ask')
+
+const textOutput = {
+  schema: { type: 'object', properties: { text: { type: 'string' } }, additionalProperties: true },
+  render(args, value) {
+    return [{ type: 'text', text: (value && value.text) || '没有结果。' }]
+  },
+}
+
+/** 所有工具共用的 work 参数描述。 */
+const WORK_PROP = {
+  type: 'string',
+  description: `书名 id，省略则用默认书（${DEFAULT_BOOK_ID ?? '—'}）。可选值：${BOOKS.map((b) => b.id).join(' / ') || '—'}`,
+}
+
+function json(res, status, body) {
+  let payload
+  try {
+    payload = JSON.stringify(body)
+  } catch (error) {
+    payload = JSON.stringify({ error: 'response is not serializable: ' + String(error) })
+    status = 500
+  }
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-length': Buffer.byteLength(payload),
+  })
+  res.end(payload)
+}
+
+function readQuery(req, fallbackPath) {
+  try {
+    return new URL(req.url === undefined ? fallbackPath : req.url, 'http://localhost').searchParams
+  } catch {
+    return new URLSearchParams()
+  }
+}
+
+/**
+ * 解析「操作路由」里的 work 段：`/plugins/<id>/<op>` 或 `/plugins/<id>/<op>/<work>`。
+ *
+ * 路由形态是「静态 op 段 + 自由 work 段」，DSH 不做参数解析，
+ * 所以 work 由 handler 自己从 pathname 切。
+ *
+ * @param {string} opPrefix 形如 `/plugins/<id>/ask`（**不带尾部斜杠**，与注册路径一致）
+ * @returns {string | undefined} workId；无 work 段返回 undefined（用默认书）
+ */
+function workFromOpPath(req, opPrefix, fallbackPath) {
+  let pathname
+  try {
+    pathname = new URL(req.url === undefined ? fallbackPath : req.url, 'http://localhost').pathname
+  } catch {
+    pathname = fallbackPath
+  }
+  // 允许 `<op>` 本身（无 work，走默认书）与 `<op>/<work>`
+  if (pathname !== opPrefix && !pathname.startsWith(opPrefix + '/')) return undefined
+  const rest = pathname.slice(opPrefix.length).replace(/^\//, '')
+  const seg = rest.split('/')[0]
+  return seg ? decodeURIComponent(seg) : undefined
+}
+
+/**
+ * 访问检查：优先用 DSH 自己的 requestRejection（信任判断 + 身份认证）；
+ * connection 服务缺失时退回放行（不拒绝所有请求，否则面板会空）。
+ */
+function makeGuard(connection) {
+  return function reject(req) {
+    if (!connection || typeof connection.requestRejection !== 'function') return undefined
+    try {
+      return connection.requestRejection(req)
+    } catch {
+      return undefined // 检查本身出错不影响路由
+    }
+  }
+}
+
+/**
+ * 通用响应包装：访问检查 + 方法检查 + 错误兜底。
+ *
+ * @param {string} label 日志用的路由名
+ * @param {(req, res, params) => Promise<void>} body 业务逻辑
+ * @param {(req) => any} reject 访问检查函数（**显式传入**，不用模块级变量——
+ *   模块级可变状态在「同一进程装多个实例」时会互相污染，且污染是静默的）
+ */
+function wrapHandler(label, body, reject) {
+  return async (req, res) => {
+    // 访问检查在读取 body 之前（POST 尤其重要，否则未认证方仍能让 Host 缓冲载荷）
+    const rejection = reject(req)
+    if (rejection) {
+      json(res, rejection.status ?? 403, { error: rejection.message ?? 'forbidden' })
+      return
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      json(res, 405, { error: 'method not allowed' })
+      return
+    }
+    try {
+      await body(req, res, readQuery(req, BASE))
+    } catch (error) {
+      console.error(`[__PLUGIN_ID__] route ${label} failed:`, error)
+      json(res, 500, { error: 'internal error' })
+    }
+  }
+}
+
+export function apply(ctx, config = {}) {
+  // ── Agent 工具（恒定 10 个，全部接受可选 work）─────────────────
+  ctx.inject(['tools'], (toolCtx) => {
+    const register = (def, label) => toolCtx.effect(() => toolCtx.tools.register(def), label)
+
+    /** 取引擎；失败时返回统一错误文案。 */
+    const needEngine = async (work) => {
+      const engine = await engineFor(work)
+      if (engine) return { engine }
+      return { text: work ? `没有这本书：${work}。可用：${BOOKS.map((b) => b.id).join('、')}` : '书架是空的。' }
+    }
+
+    register({
+      name: '__PREFIX___search',
+      description: '全库检索（人物 / 地点 / 宝物 / 术语 / 事件），可按类别与书名收窄。',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: '关键词' },
+          kind: { type: 'string', enum: ['character', 'place', 'artifact', 'glossary', 'event'] },
+          work: WORK_PROP,
+          maxTier: { type: 'number', description: '遮蔽档位 1-3，省略为全部' },
+        },
+        required: ['query'],
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.searchAny(args.query, { kind: args.kind, maxTier: args.maxTier })
+        if (r.characters) {
+          if (!r.characters.length) return { text: `没有找到「${args.query}」。` }
+          return { text: r.characters.map((c) => `- ${c.name ?? c.id}`).join('\n') }
+        }
+        if (!r.groups?.length) return { text: `没有找到「${args.query}」。` }
+        const lines = r.groups.map((g) => {
+          const items = g.list.slice(0, 6).map((x) => x.name ?? x.term ?? x.title ?? x.id).join('、')
+          return `- ${g.kind}：${items}${g.list.length > 6 ? ` …共 ${g.list.length}` : ''}`
+        })
+        return { text: lines.join('\n') }
+      },
+    }, 'search')
+
+    register({
+      name: '__PREFIX___detail',
+      description: '任一实体的完整档案（人物 / 地点 / 宝物 / 术语）。',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string' },
+          kind: { type: 'string', enum: ['character', 'place', 'artifact', 'glossary'] },
+          work: WORK_PROP,
+          maxTier: { type: 'number' },
+        },
+        required: ['query'],
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.detailAny(args.query, { kind: args.kind ?? 'character', maxTier: args.maxTier })
+        if (r.error) return { text: `没有找到「${args.query}」。` }
+        const rec = r.character ?? r.place ?? r.artifact ?? r.glossary
+        const label = rec.name ?? rec.term ?? rec.id
+        const body = rec.details ?? rec.desc ?? rec.definition ?? rec.summary ?? ''
+        const rel = (r.relations ?? []).map((x) => `${x.name ?? x.to}（${x.label ?? x.type}）`).join('、')
+        return { text: `# ${label}\n\n${body}${rel ? `\n\n关系：${rel}` : ''}` }
+      },
+    }, 'detail')
+
+    register({
+      name: '__PREFIX___relation',
+      description: '两位人物之间的最短关系路径，逐跳标注关系。',
+      parameters: {
+        type: 'object',
+        properties: { from: { type: 'string' }, to: { type: 'string' }, work: WORK_PROP },
+        required: ['from', 'to'],
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.relationPath(args.from, args.to)
+        if (r.error) return { text: `没有找到：${r.error}` }
+        if (r.hops < 0) return { text: `${args.from} 与 ${args.to} 之间没有可达路径。` }
+        // 用姓名呈现（id 对读者无意义）；relationPath 已在每一跳带回角色名
+        const chain = r.path.map((p) => {
+          const a = p.fromName ?? p.from
+          const b = p.toName ?? p.to
+          return `${a} → ${b}（${p.label ?? p.type}）`
+        }).join('\n')
+        return { text: `相距 ${r.hops} 跳：\n${chain}` }
+      },
+    }, 'relation')
+
+    register({
+      name: '__PREFIX___timeline',
+      description: '按纪元 / 人物筛选事件时间线。',
+      parameters: {
+        type: 'object',
+        properties: { era: { type: 'string' }, character: { type: 'string' }, work: WORK_PROP, maxTier: { type: 'number' } },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.timeline({ era: args.era, character: args.character, maxTier: args.maxTier })
+        if (!r.events.length) return { text: '没有符合条件的事件。' }
+        return { text: r.events.map((e) => `- ${e.year ?? ''} ${e.title ?? e.id}`).join('\n') }
+      },
+    }, 'timeline')
+
+    register({
+      name: '__PREFIX___graph',
+      description: '关系图谱：全图统计、某人的邻居，或两人最短路径。',
+      parameters: {
+        type: 'object',
+        properties: { focus: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, work: WORK_PROP, maxTier: { type: 'number' } },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        if (args.from && args.to) {
+          const r = got.engine.relationPath(args.from, args.to)
+          return { text: r.hops < 0 ? '无路径。' : `相距 ${r.hops} 跳。` }
+        }
+        if (args.focus) {
+          const r = got.engine.neighbors(args.focus, { maxTier: args.maxTier })
+          if (r.error) return { text: '没有找到这个人。' }
+          return { text: r.neighbors.map((n) => `- ${n.character?.name ?? n.from}（${n.label ?? n.type}）`).join('\n') || '没有邻居。' }
+        }
+        const g = got.engine.buildGraph({ maxTier: args.maxTier })
+        return { text: `节点 ${g.nodes.length}、关系边 ${g.edges.length}。` }
+      },
+    }, 'graph')
+
+    register({
+      name: '__PREFIX___levels',
+      description: '按顺序列出关卡序列（任务链范式）。',
+      parameters: { type: 'object', properties: { work: WORK_PROP } },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const list = got.engine.levels()
+        if (!list.length) return { text: '本作品没有关卡序列。' }
+        return { text: list.map((l) => `${l.order ?? '?'}. ${l.title ?? l.id}`).join('\n') }
+      },
+    }, 'levels')
+
+    register({
+      name: '__PREFIX___journey',
+      description: '一个角色按顺序经历的事件（主导 / 在场）。',
+      parameters: { type: 'object', properties: { name: { type: 'string' }, work: WORK_PROP }, required: ['name'] },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.characterJourney(args.name)
+        if (r.error) return { text: `没有找到「${args.name}」。` }
+        if (!r.events.length) return { text: `${r.character.name} 没有登记事件。` }
+        return { text: r.events.map((e) => `- [${e.role}] ${e.title ?? e.id}`).join('\n') }
+      },
+    }, 'journey')
+
+    register({
+      name: '__PREFIX___theme',
+      description: '读某个议题的多方立场与开放讨论。',
+      parameters: { type: 'object', properties: { topic: { type: 'string' }, work: WORK_PROP } },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const list = got.engine.themes()
+        if (!list.length) return { text: '本作品没有登记议题。' }
+        const hit = args.topic
+          ? list.find((t) => (t.title ?? '').includes(args.topic) || (t.id ?? '') === args.topic)
+          : list[0]
+        if (!hit) return { text: `没有找到议题「${args.topic}」。` }
+        const sides = (hit.sides ?? []).map((s) => `**${s.name}**：${s.view}`).join('\n\n')
+        return { text: `# ${hit.title}\n\n${hit.question ?? ''}\n\n${sides}\n\n${hit.discussion ?? ''}` }
+      },
+    }, 'theme')
+
+    // 剧情脉络 / 史源差异 / 分级说明 —— 面板有三个标签页，对话也要能问到
+    register({
+      name: '__PREFIX___meta',
+      description: '剧情脉络、史源差异（底本 / 史书 / 续书 / 影视 / 游戏）、分级说明。',
+      parameters: {
+        type: 'object',
+        properties: {
+          section: { type: 'string', enum: ['plot', 'differences', 'tiers'] },
+          work: WORK_PROP,
+        },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const section = args.section ?? 'plot'
+        if (section === 'differences') {
+          const list = got.engine.differences()
+          if (!list.length) return { text: '本作品没有登记史源差异。' }
+          return { text: list.map((d) => `- ${d.topic}：${d.book ?? ''} ↔ ${d.screen ?? ''}`).join('\n') }
+        }
+        if (section === 'tiers') {
+          const tiers = got.engine.tierSummary()
+          return { text: tiers.map((x) => `- ${x.tier}: ${x.zh}`).join('\n') }
+        }
+        const list = got.engine.plot()
+        if (!list.length) return { text: '本作品没有登记剧情脉络。' }
+        return { text: list.map((p) => `## ${p.name}\n${(p.beats ?? []).map((b) => `- ${b.title}`).join('\n')}`).join('\n\n') }
+      },
+    }, 'meta')
+
+    register({
+      name: '__PREFIX___ask',
+      description: '自由提问，答案来自同一套数据。',
+      parameters: { type: 'object', properties: { question: { type: 'string' }, work: WORK_PROP }, required: ['question'] },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        return { text: got.engine.ask(args.question).text }
+      },
+    }, 'ask')
+  })
+
+  // ── 同源路由（恒定 18 条 + 1 条书架，全部带 work 段）──────────
+  //
+  // 形态：/<op>/<work>  例：/ask/xiyouji、/graph/sanguo
+  //
+  // 为什么不是 `/:work/<op>`：DSH 的 `WebRouteKind` 只有 'exact' | 'prefix'，
+  // **不支持 `:param` 路径参数**，且重复的 (kind, path) 会抛异常。
+  // 但「18 条静态 op 前缀 + work 由 handler 自己切」是合法的——
+  // 18 条路径互不相同，路由总数恒定为 19（18 操作 + 1 书架），不随书数增长。
+  ctx.inject(['webServer', 'connection'], (webCtx) => {
+    const reject = makeGuard(webCtx.connection)
+
+    const exact = (path, handler, label) => {
+      webCtx.effect(
+        () => webCtx.webServer.register({ kind: 'exact', path, handler }),
+        label,
+      )
+    }
+    const prefix = (path, handler, label) => {
+      webCtx.effect(
+        () => webCtx.webServer.register({ kind: 'prefix', path, handler }),
+        label,
+      )
+    }
+
+    // 书架本身不属于任何一本书
+    exact(CATALOG_PATH, wrapHandler('catalog', async (req, res) => {
+      if (req.method === 'HEAD') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+        res.end()
+        return
+      }
+      json(res, 200, {
+        books: BOOKS.map(({ id, title, titleEn, dynasty, paradigm, blurb }) => ({
+          id, title, titleEn, dynasty, paradigm, blurb,
+        })),
+        defaultWork: DEFAULT_BOOK_ID,
+      })
+    }, reject), 'catalog')
+
+    // 18 条操作路由：一条一个 op，路径静态，work 在路径第二段
+    for (const [op, compute] of Object.entries(OPS)) {
+      const path = opPath(op)
+      prefix(path, wrapHandler(op, async (req, res, params) => {
+        const workId = workFromOpPath(req, path, BASE)
+        const engine = await engineFor(workId)
+        if (!engine) {
+          json(res, 404, { error: 'unknown work', work: workId ?? null })
+          return
+        }
+        const result = await compute(engine, params)
+        if (req.method === 'HEAD') {
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+          res.end()
+          return
+        }
+        json(res, 200, result)
+      }, reject), 'op-' + op)
+    }
+  })
+}
+
+/**
+ * 工作区操作表：op 名 → 计算函数。
+ *
+ * 与 Agent 工具一一对应（G8 判定同源）：工具调 engine 的哪些入口，这里就调哪些。
+ * 加一个操作只需在这里加一行，**路由注册自动跟随**（18 条静态 op 前缀）。
+ *
+ * ⚠ 参数名必须与工具 `parameters.properties` 一致。
+ *   2026-12-02 实测抓到：工具用 `query`/`question`/`name`/`topic`/`focus`，
+ *   而这里曾读 `q`/`id` —— 面板传 `?query=曹操` 全部落空，返回 `query: ""`。
+ *   这是缺陷族「入口不一致」的第 7 次。修法不是改一处，而是**只认工具的参数名**，
+ *   并用 `pick()` 做一次宽容读取（兼容旧链接的 `q`/`id`）。
+ *
+ * @param {URLSearchParams} p
+ * @param {...string} names 依次尝试的参数名
+ */
+function pick(p, ...names) {
+  for (const n of names) {
+    const v = p.get(n)
+    if (v !== null && v !== '') return v
+  }
+  return ''
+}
+
+const OPS = {
+  bundle: (e, p) => e.bundle({ maxTier: p.get('maxTier') }),
+  search: (e, p) => e.searchAny(pick(p, 'query', 'q'), { kind: 'character', maxTier: p.get('maxTier') }),
+  'search-all': (e, p) => e.searchAny(pick(p, 'query', 'q'), { maxTier: p.get('maxTier') }),
+  detail: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'character', maxTier: p.get('maxTier') }),
+  place: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'place', maxTier: p.get('maxTier') }),
+  artifact: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'artifact', maxTier: p.get('maxTier') }),
+  glossary: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'glossary', maxTier: p.get('maxTier') }),
+  graph: (e, p) => {
+    const focus = pick(p, 'focus')
+    const from = pick(p, 'from')
+    const to = pick(p, 'to')
+    if (from && to) return e.relationPath(from, to)
+    if (focus) return e.neighbors(focus, { maxTier: p.get('maxTier') })
+    return e.buildGraph({ maxTier: p.get('maxTier') })
+  },
+  neighbors: (e, p) => e.neighbors(pick(p, 'focus', 'query', 'id'), { maxTier: p.get('maxTier') }),
+  path: (e, p) => e.relationPath(pick(p, 'from'), pick(p, 'to')),
+  timeline: (e, p) => e.timeline({
+    era: pick(p, 'era') || undefined,
+    character: pick(p, 'character') || undefined,
+    maxTier: p.get('maxTier'),
+  }),
+  plot: (e) => ({ plots: e.plot({}) }),
+  levels: (e) => ({ levels: e.levels() }),
+  themes: (e) => ({ themes: e.themes() }),
+  differences: (e) => ({ differences: e.differences() }),
+  journey: (e, p) => e.characterJourney(pick(p, 'name', 'query', 'id')),
+  tiers: (e) => ({ tiers: e.tierSummary() }),
+  ask: (e, p) => ({ text: e.ask(pick(p, 'question', 'q')).text }),
+}

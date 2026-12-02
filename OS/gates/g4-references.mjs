@@ -1,0 +1,100 @@
+/**
+ * G4 · 引用完整性。
+ *
+ * 判：所有指向性字段都能解析到真实 id ——
+ *   characters[].relations[].to / events[].characters[] / places[].characters[] /
+ *   artifacts[].owners[] / tech[].related[] / glossary[].related[] / quotes[].speaker /
+ *   plot[].beats[].characters[] / plot[].beats[].eventId
+ * 什么错误会让它失败：删人物忘清关系边（现两图鉴实测悬空 0，是 golden 基线）。
+ *
+ * 例外：silent:true 的人物不参与 relations 校验（它被明确声明为「名录级、无关系」）。
+ */
+import { issue, loadWorkData, kindOf } from './lib/core.mjs'
+
+export const RULE = 'G4'
+
+export async function run(ctx) {
+  const errors = []
+
+  for (const work of ctx.works) {
+    const data = await loadWorkData(work)
+    if (!data.ok) continue
+    const characters = kindOf(data.exports, 'characters')
+    const events = kindOf(data.exports, 'events')
+    const places = kindOf(data.exports, 'places')
+    const artifacts = kindOf(data.exports, 'artifacts')
+    const tech = kindOf(data.exports, 'tech')
+    const glossary = kindOf(data.exports, 'glossary')
+    const quotes = kindOf(data.exports, 'quotes')
+    const plot = kindOf(data.exports, 'plot')
+
+    const charIds = new Set(characters.filter((c) => c && c.silent !== true).map((c) => c.id))
+    const eventIds = new Set(events.map((e) => e.id))
+    const placeIds = new Set(places.map((p) => p.id))
+    const artifactIds = new Set(artifacts.map((a) => a.id))
+    const anyIds = new Set([
+      ...charIds, ...eventIds, ...placeIds, ...artifactIds,
+      ...tech.map((t) => t.id), ...glossary.map((g) => g.id), ...quotes.map((q) => q.id),
+    ])
+    // 事件里可以引用 silent 人物（它们仍在名录里）
+    const allCharIds = new Set(characters.map((c) => c.id))
+
+    const check = (target, set, where, field) => {
+      if (target === undefined || target === null || target === '') return
+      if (set.has(target)) return
+      errors.push(issue(RULE, work.id, where, `${field} 指向不存在的 id`, { expected: '(可解析)', actual: String(target) }))
+    }
+
+    for (const c of characters) {
+      if (c?.silent === true) continue
+      for (const r of Array.isArray(c?.relations) ? c.relations : []) {
+        check(r?.to, charIds, `characters[${c.id}].relations[].to`, 'relations.to')
+      }
+      for (const p of Array.isArray(c?.places) ? c.places : []) check(p, placeIds, `characters[${c.id}].places[]`, 'places')
+      for (const a of Array.isArray(c?.artifacts) ? c.artifacts : []) check(a, artifactIds, `characters[${c.id}].artifacts[]`, 'artifacts')
+    }
+    for (const e of events) {
+      for (const cid of Array.isArray(e?.characters) ? e.characters : []) {
+        check(cid, allCharIds, `events[${e.id}].characters[]`, 'characters')
+      }
+    }
+    for (const p of places) {
+      for (const cid of Array.isArray(p?.characters) ? p.characters : []) {
+        check(cid, allCharIds, `places[${p.id}].characters[]`, 'characters')
+      }
+    }
+    for (const a of artifacts) {
+      for (const cid of Array.isArray(a?.owners) ? a.owners : []) {
+        check(cid, allCharIds, `artifacts[${a.id}].owners[]`, 'owners')
+      }
+    }
+    for (const t of tech) {
+      for (const r of Array.isArray(t?.related) ? t.related : []) {
+        check(r, anyIds, `tech[${t.id}].related[]`, 'related')
+      }
+    }
+    for (const g of glossary) {
+      for (const r of Array.isArray(g?.related) ? g.related : []) {
+        check(r, anyIds, `glossary[${g.id}].related[]`, 'related')
+      }
+    }
+    for (const q of quotes) {
+      const sp = q?.speaker
+      if (sp === 'narrator' || sp === undefined || sp === null || sp === '') continue
+      check(sp, allCharIds, `quotes[${q.id}].speaker`, 'speaker')
+    }
+    for (const p of plot) {
+      for (const beat of Array.isArray(p?.beats) ? p.beats : []) {
+        for (const cid of Array.isArray(beat?.characters) ? beat.characters : []) {
+          check(cid, allCharIds, `plot[${p.work}].beats[${beat.id}].characters[]`, 'characters')
+        }
+        if (beat?.eventId !== undefined && beat.eventId !== null) {
+          check(beat.eventId, eventIds, `plot[${p.work}].beats[${beat.id}].eventId`, 'eventId')
+        }
+      }
+    }
+  }
+  return errors
+}
+
+export const meta = { id: RULE, title: '引用完整性', level: 'series' }

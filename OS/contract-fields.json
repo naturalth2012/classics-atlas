@@ -1,0 +1,323 @@
+{
+  "_note": "数据契约的机器可读副本。allow 之外出现键即 G2 ERROR。本文件由 OS/gates/extract-contract.mjs 抽取初稿后人工裁剪定稿；改动须同步 CONTRACT-data.md。",
+  "_editionNote": "edition 只出现在「有版本语义」的 10 个类别里（characters/events/places/artifacts/glossary/quotes/works/differences/themes/levels）。eras/factions/plot/paths/avatars 刻意不含它——其史源继承自容器，不单独标版本。G6 的 EDITION_FREE 与本表严格对应；若给这五类加 edition，会同时触发 G2×G6 矛盾（2026-11-29 自审 P0-1，复现见 progress/reports/_prove-contradiction.mjs）。",
+  "version": "1.2.0",
+  "canonClasses": [
+    "底本",
+    "史书",
+    "续书",
+    "影视",
+    "游戏"
+  ],
+  "characters": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "alias",
+      "faction",
+      "factionLabel",
+      "kind",
+      "tags",
+      "works",
+      "firstWork",
+      "canon",
+      "edition",
+      "summary",
+      "details",
+      "fate",
+      "relations",
+      "places",
+      "artifacts",
+      "quotes",
+      "appearances",
+      "verified",
+      "tier",
+      "silent"
+    ],
+    "nested": {
+      "relations": [
+        "to",
+        "type",
+        "label"
+      ]
+    }
+  },
+  "events": {
+    "allow": [
+      "id",
+      "era",
+      "age",
+      "year",
+      "order",
+      "title",
+      "titleEn",
+      "desc",
+      "characters",
+      "works",
+      "importance",
+      "canon",
+      "edition",
+      "verified",
+      "tier"
+    ]
+  },
+  "places": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "region",
+      "type",
+      "faction",
+      "canon",
+      "edition",
+      "summary",
+      "desc",
+      "characters",
+      "works",
+      "verified",
+      "tier"
+    ]
+  },
+  "artifacts": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "type",
+      "canon",
+      "edition",
+      "summary",
+      "desc",
+      "owners",
+      "works",
+      "verified",
+      "tier"
+    ]
+  },
+  "tech": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "tier",
+      "category",
+      "era",
+      "firstWork",
+      "danger",
+      "canon",
+      "edition",
+      "summary",
+      "desc",
+      "related",
+      "verified"
+    ]
+  },
+  "glossary": {
+    "allow": [
+      "id",
+      "term",
+      "termEn",
+      "category",
+      "definition",
+      "detail",
+      "related",
+      "canon",
+      "edition",
+      "verified",
+      "tier"
+    ]
+  },
+  "quotes": {
+    "allow": [
+      "id",
+      "text",
+      "textEn",
+      "speaker",
+      "context",
+      "work",
+      "canon",
+      "edition",
+      "verbatim",
+      "verified",
+      "tier"
+    ]
+  },
+  "works": {
+    "allow": [
+      "id",
+      "title",
+      "titleEn",
+      "kind",
+      "media",
+      "year",
+      "author",
+      "byline",
+      "summary",
+      "canon",
+      "edition",
+      "tone",
+      "readingHours",
+      "volumes"
+    ]
+  },
+  "eras": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "range",
+      "desc",
+      "order",
+      "canon"
+    ]
+  },
+  "plot": {
+    "allow": [
+      "id",
+      "work",
+      "name",
+      "nameEn",
+      "beats",
+      "canon",
+      "verified"
+    ],
+    "nested": {
+      "beats": [
+        "id",
+        "title",
+        "titleEn",
+        "desc",
+        "era",
+        "characters",
+        "eventId",
+        "canon",
+        "edition",
+        "verified",
+        "tier"
+      ]
+    }
+  },
+  "themes": {
+    "allow": [
+      "id",
+      "title",
+      "titleEn",
+      "question",
+      "summary",
+      "work",
+      "sides",
+      "related",
+      "discussion",
+      "canon",
+      "edition",
+      "verified"
+    ],
+    "nested": {
+      "sides": [
+        "name",
+        "view"
+      ]
+    }
+  },
+  "differences": {
+    "allow": [
+      "id",
+      "topic",
+      "topicEn",
+      "media",
+      "book",
+      "screen",
+      "impact",
+      "canon",
+      "edition",
+      "verified"
+    ]
+  },
+  "paths": {
+    "allow": [
+      "id",
+      "icon",
+      "name",
+      "nameEn",
+      "blurb",
+      "steps"
+    ],
+    "nested": {
+      "steps": [
+        "work",
+        "why",
+        "label"
+      ]
+    }
+  },
+  "levels": {
+    "allow": [
+      "id",
+      "order",
+      "title",
+      "titleEn",
+      "avatars",
+      "scene",
+      "progress",
+      "desc",
+      "insight",
+      "canon",
+      "edition",
+      "verified"
+    ]
+  },
+  "avatars": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "character",
+      "theme",
+      "tier",
+      "tagline",
+      "voice",
+      "opening",
+      "difficulty",
+      "icon",
+      "scenes",
+      "works",
+      "canon"
+    ],
+    "nested": {
+      "scenes": [
+        "id",
+        "title",
+        "place",
+        "stakes",
+        "tier",
+        "narration",
+        "atmosphere",
+        "prompt",
+        "event",
+        "choices",
+        "result",
+        "canon",
+        "noCanon"
+      ],
+      "choices": [
+        "label",
+        "tone",
+        "canon",
+        "result",
+        "note"
+      ]
+    }
+  },
+  "factions": {
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "color",
+      "desc",
+      "canon"
+    ]
+  }
+}
