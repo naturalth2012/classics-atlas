@@ -1,9 +1,9 @@
 {
   "_note": "由 OS/tools/refresh-work.mjs 生成，勿手改。骨架改动必须回到母版后重新刷新。",
   "workId": "sanguo",
-  "templateAggregate": "ba0be27f91662804",
+  "templateAggregate": "7c369d77322b9813",
   "version": "1.0.0",
-  "refreshedAt": "2026-12-02T15:09:12.529Z",
+  "refreshedAt": "2026-12-02T15:34:38.384Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -17,15 +17,16 @@
     "locale/zh.json",
     "locale/en.json",
     "scripts/selfcheck.mjs",
-    "scripts/probe.mjs"
+    "scripts/probe.mjs",
+    "scripts/verify-compute.mjs"
   ],
-  "aggregate": "b506ccd4ec863c43",
+  "aggregate": "c1725fe423388c27",
   "files": {
-    "engine.js": "23b31f0e1fb4cd98",
+    "engine.js": "88fd69554aa39c0f",
     "engines.js": "a87370e66845c505",
     "compute.js": "a6d4d72cc29d9a5a",
-    "index.js": "c1ac573b0d2feee5",
-    "client.js": "1e93448f3b29ce8d",
+    "index.js": "f1598a6cf12a419b",
+    "client.js": "84d535336230c830",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "348a18b8af81b3c9",
@@ -33,6 +34,7 @@
     "locale/zh.json": "86d484e0242da6a2",
     "locale/en.json": "1f10444bdb56f09b",
     "scripts/selfcheck.mjs": "66531b9bc881d523",
-    "scripts/probe.mjs": "f58058e478cdf955"
+    "scripts/probe.mjs": "f58058e478cdf955",
+    "scripts/verify-compute.mjs": "ba04eb9cd23b0057"
   }
 }

@@ -844,6 +844,53 @@ export function apply(ctx) {
     await check('G21', 'mutant(读了响应里没有的字段)', run, ctxFor(badField), true)
   }
 
+  // ── G22 范式要求的工具必须注册 ────────────────────────────────
+  //
+  // 2026-12-02 三国细化时发现：三国声明 paradigm = 'faction-chronicle'，
+  // CONTRACT-paradigm.md 明确写「必须有 *_faction 工具」，
+  // 但工具表里没有 faction —— **门禁全绿**。
+  //
+  // 这是「一句话规则没有判据就是装饰」的第二次复发
+  // （第一次是 G13 之前，「未登记范式 = 不许开工」没有判据）。
+  //
+  // fixture 设计：
+  //   golden —— 母版 index.js 自带全部工具，且 fixture 声明 faction-chronicle，
+  //             恰好齐备（母版确实有 faction 工具？没有！所以 golden 要注入）。
+  //
+  // ⚠ 母版**没有** faction 工具（它只有 search/detail/relation/timeline/
+  //   graph/levels/journey/theme/meta/ask/compute）。所以 golden fixture 必须
+  //   注入一个，否则 golden 会红——那反而说明门禁是对的，但 fixture 是错的。
+  //   正确做法：golden 用 task-chain（母版齐备），mutant 用 faction-chronicle（缺 faction）。
+  {
+    const { run } = await import('./g22-paradigm-tools.mjs')
+
+    // golden：task-chain 要求 levels + timeline，母版两个都有
+    const golden = makeMinimal('g22-golden')
+    const goldenCtx = ctxFor(golden)
+    goldenCtx.works = [{ ...goldenCtx.works[0], paradigm: 'task-chain' }]
+    await check('G22', 'golden(task-chain 要求 levels+timeline，母版齐备)', run, goldenCtx, false)
+
+    // mutant：声明 faction-chronicle，但把 faction 工具改名使其「不存在」
+    //
+    // ⚠ 不能靠「母版没有 faction 工具」来造 mutant —— 2026-12-02 补上 faction
+    //   工具后这个 fixture 就失效了（golden 与 mutant 同时通过，mutant 抓不到）。
+    //   fixture 必须**主动制造缺陷**，不能依赖母版当前恰好缺什么。
+    //   这是 fixture 设计的一条通则：mutant 的失败原因必须由 fixture 自己保证。
+    const mutant = makeMinimal('g22-mutant', (d) => editFile(d, 'index.js',
+      (s) => s.replace("name: '__PREFIX___faction'", "name: '__PREFIX___factionz'")))
+    const mutantCtx = ctxFor(mutant)
+    mutantCtx.works = [{ ...mutantCtx.works[0], paradigm: 'faction-chronicle' }]
+    await check('G22', 'mutant(faction 改名 factionz)', run, mutantCtx, true)
+
+    // mutant2：把 levels 工具名改掉，task-chain 的 golden 必须转红
+    // 这条证明门禁读的是**真实工具名**，不是「有工具就算过」
+    const mutant2 = makeMinimal('g22-mutant2', (d) => editFile(d, 'index.js',
+      (s) => s.replace("name: '__PREFIX___levels'", "name: '__PREFIX___levelz'")))
+    const mutant2Ctx = ctxFor(mutant2)
+    mutant2Ctx.works = [{ ...mutant2Ctx.works[0], paradigm: 'task-chain' }]
+    await check('G22', 'mutant(levels 改名 levelz)', run, mutant2Ctx, true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——

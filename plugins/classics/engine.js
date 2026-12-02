@@ -69,6 +69,11 @@ export function createEngine(data = {}) {
     events: new Map(EVENTS.map((e) => [e.id, e])),
     works: new Map(WORKS.map((w) => [w.id, w])),
     levels: new Map(LEVELS.map((l) => [l.id, l])),
+    // 2026-12-02 补：势力与纪元此前**载入了但没有建索引**，
+    // 于是 factionDetail 无从 resolveId —— 势力数据是死数据。
+    // G22 加的正是「范式要求的工具必须存在」，这条索引是它的前置。
+    factions: new Map(FACTIONS.map((f) => [f.id, f])),
+    eras: new Map(ERAS.map((e) => [e.id, e])),
   }
 
   /**
@@ -440,8 +445,127 @@ function characterDetail(query, { maxTier } = {}) {
   }
 
   /**
-   * 计算入口：对已整理数据做描述统计与图论量。
+   * 势力全景：某势力的成员、跨势力关系、活跃纪元、关键事件。
    *
+   * 为什么需要它：`CONTRACT-paradigm.md` 对 `faction-chronicle` 范式
+   * 明确要求「必须有 *_faction 工具（某势力全景）」，但此前引擎里
+   * `FACTIONS` 载入了却**没有任何函数使用它** —— 势力数据是死数据。
+   *
+   * @param {string} query 势力 id / 中文名 / 别名（走 resolveId，G19 判）
+   */
+  function factionDetail(query) {
+    const id = resolveId('factions', query)
+    const f = INDEX.factions.get(id)
+    if (!f) return { error: 'not found', query }
+
+    const members = CHARACTERS.filter((c) => c.faction === f.id)
+    const memberIds = new Set(members.map((c) => c.id))
+
+    // 跨势力边：只算「成员 → 非成员」的关系，按对面势力分组
+    const outward = new Map()
+    const inbound = new Map()
+    for (const c of members) {
+      for (const r of c.relations || []) {
+        if (memberIds.has(r.to)) continue // 同势力内部边不算跨势力
+        const other = INDEX.characters.get(r.to)
+        const oFac = other?.faction ?? '_'
+        const key = `${f.id}→${oFac}`
+        const rec = outward.get(key) ?? { from: f.id, to: oFac, edges: [] }
+        rec.edges.push({ from: c.id, fromName: c.name, to: r.to, toName: other?.name ?? r.to, type: r.type, label: r.label })
+        outward.set(key, rec)
+      }
+    }
+    // 反向：别人指向本势力成员
+    for (const c of CHARACTERS) {
+      if (memberIds.has(c.id)) continue
+      for (const r of c.relations || []) {
+        if (!memberIds.has(r.to)) continue
+        const key = `${c.faction ?? '_'}→${f.id}`
+        const rec = inbound.get(key) ?? { from: c.faction ?? '_', to: f.id, edges: [] }
+        const target = INDEX.characters.get(r.to)
+        rec.edges.push({ from: c.id, fromName: c.name, to: r.to, toName: target?.name ?? r.to, type: r.type, label: r.label })
+        inbound.set(key, rec)
+      }
+    }
+
+    // 该势力成员参与的事件
+    const events = EVENTS.filter((e) =>
+      (e.characters || []).some((x) => memberIds.has(x)) || (e.faction === f.id))
+
+    // 活跃纪元：成员参与事件的年份跨度 → 落在哪些 ERAS 区间
+    //
+    // ⚠ 数据里 year 是**字符串**（'184' / '208-209'），直接 Math.min 会得到 NaN。
+    //   必须显式 Number() 并过滤非数字，否则 span 恒为 null、eras 恒为空。
+    const years = events
+      .map((e) => (typeof e.year === 'number' ? e.year : Number(String(e.year ?? '').match(/\d{3,4}/)?.[0])))
+      .filter((y) => Number.isFinite(y))
+    const span = years.length ? { from: Math.min(...years), to: Math.max(...years) } : null
+
+    // 纪元匹配：ERAS.range 形如 '184' / '189-200' / '263-280'
+    const eraRange = (er) => {
+      const m = String(er.range ?? '').match(/(\d{3,4})(?:\s*[-–~]\s*(\d{3,4}))?/)
+      if (!m) return null
+      const start = Number(m[1])
+      return { start, end: m[2] ? Number(m[2]) : start }
+    }
+    const eras = span
+      ? ERAS.filter((er) => {
+          const r = eraRange(er)
+          return r && span.to >= r.start && span.from <= r.end
+        }).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      : []
+
+    return {
+      faction: {
+        id: f.id, name: f.name, nameEn: f.nameEn, color: f.color,
+        desc: f.desc, canon: f.canon,
+      },
+      memberCount: members.length,
+      members: members.map((c) => ({
+        id: c.id, name: c.name, kind: c.kind, summary: c.summary, fate: c.fate,
+      })),
+      outward: [...outward.values()],
+      inbound: [...inbound.values()],
+      events: events.map((e) => ({
+        id: e.id, name: e.title ?? e.name, year: e.year, era: e.era,
+        importance: e.importance,
+      })),
+      span,
+      eras: eras.map((e) => ({ id: e.id, name: e.name, range: e.range })),
+    }
+  }
+
+  /**
+   * 势力总览：全部势力 + 成员数 + 阵营色 + 空势力标记。
+   *
+   * ⚠ 空势力必须显式标出来（`isEmpty: true`）。
+   *   三国演义数据里 `han`（汉室）登记了但 0 成员 ——
+   *   如果面板静默跳过，读者会以为「汉室不重要」，
+   *   实际是「我们没填」。G13 只判 factions 数组非空，查不到这个。
+   */
+  function factionOverview() {
+    const counts = new Map()
+    for (const c of CHARACTERS) {
+      if (c.faction) counts.set(c.faction, (counts.get(c.faction) || 0) + 1)
+    }
+    const rows = FACTIONS.map((f) => ({
+      id: f.id, name: f.name, nameEn: f.nameEn, color: f.color, desc: f.desc,
+      memberCount: counts.get(f.id) ?? 0,
+      isEmpty: (counts.get(f.id) ?? 0) === 0,
+    }))
+    // 有 faction 值但 FACTIONS 里没登记 —— 这是数据缺陷，暴露出来而不是吞掉
+    const unregistered = [...counts.keys()].filter((k) => !INDEX.factions.has(k))
+    return {
+      factions: rows,
+      total: rows.length,
+      empty: rows.filter((r) => r.isEmpty).map((r) => r.id),
+      unregistered,
+      membersWithoutFaction: CHARACTERS.filter((c) => !c.faction).map((c) => c.id),
+    }
+  }
+
+  /**
+   * 计算入口：对已整理数据做描述统计与图论量。
    * 与查询入口分开，因为它是**推导**而非**检索**：
    * 输入同一份数据必然得到同一份结果（可复算），因此能被门禁与 selfcheck 直接验证。
    *
@@ -469,6 +593,7 @@ function characterDetail(query, { maxTier } = {}) {
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
     detailAny, searchAny, timeline, plot, levels, themes, differences,
     characterJourney, tierSummary, ask, suggestions, compute,
+    factionDetail, factionOverview,
   }
 }
 

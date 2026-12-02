@@ -143,6 +143,9 @@ export async function run(ctx) {
       { exportKey: 'PLACES', fn: 'placeDetail', kind: 'places', nameField: 'name' },
       { exportKey: 'ARTIFACTS', fn: 'artifactDetail', kind: 'artifacts', nameField: 'name' },
       { exportKey: 'GLOSSARY', fn: 'glossaryDetail', kind: 'glossary', nameField: 'term' },
+      // 2026-12-02 三国细化补：factionDetail 是新入口，若不登记就是
+      // 「对话能查、门禁不验」——正是本门禁要防的形态。
+      { exportKey: 'FACTIONS', fn: 'factionDetail', kind: 'factions', nameField: 'name' },
     ]
     for (const kase of KIND_CASES) {
       const list = data.exports[kase.exportKey] ?? []

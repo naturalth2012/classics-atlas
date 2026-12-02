@@ -165,6 +165,16 @@ window.__ModuleLoader__.load({
         collapse: '收起',
         analysis: '分析',
         analysisHint: '对已整理数据做量化统计。数字只在这些已收录的记录内成立。',
+        faction: '势力',
+        factionHint: '点势力看成员、跨势力关系与参与事件。',
+        factionMembers: '成员',
+        factionEmpty: '此势力已登记但无成员——这是数据缺口，不是「该势力不重要」。',
+        factionOutward: '外向关系',
+        factionSpan: '活跃年份',
+        factionEras: '涉及纪元',
+        factionEvents: '参与事件',
+        factionSelect: '选择势力',
+        factionUnregistered: '人物引用了未登记的 faction',
         degree: '度数',
         betweenness: '介数',
         centralityTitle: '关系中心性',
@@ -255,6 +265,16 @@ window.__ModuleLoader__.load({
         collapse: 'Collapse',
         analysis: 'Analysis',
         analysisHint: 'Quantitative stats over the curated data. Numbers hold only within these records.',
+        faction: 'Factions',
+        factionHint: 'Pick a faction to see members, cross-faction ties and events.',
+        factionMembers: 'Members',
+        factionEmpty: 'This faction is registered but has no members — a data gap, not a statement that it mattered little.',
+        factionOutward: 'Outward ties',
+        factionSpan: 'Active years',
+        factionEras: 'Eras',
+        factionEvents: 'Events',
+        factionSelect: 'Choose a faction',
+        factionUnregistered: 'Characters reference a faction that is not registered',
         degree: 'Degree',
         betweenness: 'Betweenness',
         centralityTitle: 'Relation centrality',
@@ -418,6 +438,8 @@ window.__ModuleLoader__.load({
       if (chars.length) TABS.push(['graph', t('graph')])
       if (chars.length >= 2) TABS.push(['path', t('path')])
       if (chars.length) TABS.push(['journey', t('journey')])
+      // 势力页只在数据里真有 FACTIONS 时显示（任务链范式可能没有）
+      if (data && data.factions && data.factions.length) TABS.push(['faction', t('faction')])
       if (chars.length) TABS.push(['analysis', t('analysis')])
       if (events.length) TABS.push(['timeline', t('timeline')])
       if (differences.length) TABS.push(['differences', t('differences')])
@@ -543,6 +565,11 @@ window.__ModuleLoader__.load({
         // ── 行迹：接 /journey/<work>?name= ──
         if (tab === 'journey') {
           return h(JourneyView, { t, workId, chars, defaultName: openId || (chars[0] && chars[0].id) })
+        }
+
+        // ── 势力：接 /factions/<work> 与 /faction/<work>?id= ──
+        if (tab === 'faction') {
+          return h(FactionView, { t, workId })
         }
 
         // ── 分析：接 /compute/<work> ──
@@ -987,6 +1014,118 @@ window.__ModuleLoader__.load({
                 e.year ? h('span', { className: 'jcp-muted' }, ` · ${e.year}`) : null,
                 h('span', { className: 'jcp-chip', style: { marginLeft: 6 } }, roleLabel(e.role)))))
           : null)
+    }
+
+    /**
+     * 势力：接 `/factions/<work>`（总览）与 `/faction/<work>?id=`（全景）。
+     *
+     * 这是 `faction-chronicle` 范式的核心视图（CONTRACT-paradigm.md 要求
+     * 「势力卡（阵营色、成员、疆域变迁）+ 编年轴 + 势力共现」）。
+     *
+     * ⚠ 空势力必须显示出来并说明是数据缺口。
+     *   三国数据里「汉室」曾长期 0 成员，若面板静默跳过，
+     *   读者会以为「汉室不重要」，实际是「我们没填」。
+     */
+    function FactionView(props) {
+      const { t, workId } = props
+      const [overview, setOverview] = React.useState(null)
+      const [detail, setDetail] = React.useState(null)
+      const [active, setActive] = React.useState(null)
+      const [err, setErr] = React.useState(null)
+
+      React.useEffect(() => {
+        let alive = true
+        setOverview(null)
+        getJSON(`/factions/${encodeURIComponent(workId)}`)
+          .then((d) => { if (alive) setOverview(d) })
+          .catch((e) => { if (alive) setErr(e.message) })
+        return () => { alive = false }
+      }, [workId])
+
+      const pick = (id) => {
+        if (id === active) return
+        setActive(id)
+        setDetail(null)
+        getJSON(`/faction/${encodeURIComponent(workId)}?id=${encodeURIComponent(id)}`)
+          .then(setDetail)
+          .catch((e) => setErr(e.message))
+      }
+
+      if (err) return h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`)
+      if (!overview) return h('div', { className: 'jcp-empty' }, t('loading'))
+
+      // 势力卡：阵营色条 + 名称 + 成员数
+      const cards = overview.factions.map((f) => h('button', {
+        key: f.id,
+        type: 'button',
+        className: 'jcp-chip',
+        onClick: () => pick(f.id),
+        style: {
+          borderLeft: `3px solid ${f.color || 'var(--dsw-alias-label-secondary)'}`,
+          opacity: f.isEmpty ? 0.5 : 1,
+          outline: active === f.id ? '1px solid var(--dsw-alias-label-primary)' : 'none',
+        },
+      }, `${f.name} ${f.memberCount}`))
+
+      const blocks = [
+        h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('factionHint')),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0' } }, ...cards),
+      ]
+
+      // 空势力警告：显式说明是缺口
+      if (overview.empty && overview.empty.length) {
+        blocks.push(h('div', {
+          className: 'jcp-card',
+          style: { borderLeft: '3px solid #b08a3f', fontSize: 12 },
+        }, `${t('factionEmpty')}（${overview.empty.join('、')}）`))
+      }
+      // 未登记 faction / 无 faction 的人物：数据缺陷暴露，不吞掉
+      if (overview.unregistered && overview.unregistered.length) {
+        blocks.push(h('div', { className: 'jcp-muted', style: { fontSize: 12 } },
+          `⚠ ${t('factionUnregistered')}：${overview.unregistered.join('、')}`))
+      }
+
+      if (detail && !detail.error) {
+        const f = detail.faction
+        const outEdges = []
+        for (const g of [...(detail.outward || []), ...(detail.inbound || [])]) {
+          for (const e of g.edges || []) outEdges.push(e)
+        }
+        blocks.push(h('div', {
+          className: 'jcp-card',
+          key: 'detail',
+          style: { borderLeft: `4px solid ${f.color || 'transparent'}` },
+        },
+        h('h3', { style: { marginTop: 0 } }, f.name),
+        h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } }, f.desc || ''),
+        h('div', { style: { fontSize: 13, marginBottom: 6 } },
+          `${t('factionMembers')} ${detail.memberCount}`),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 10 } },
+          ...(detail.members || []).map((m) => h('span', { className: 'jcp-chip', key: m.id }, m.name))),
+        detail.span
+          ? h('div', { style: { fontSize: 12, marginBottom: 4 } },
+              `${t('factionSpan')}：${detail.span.from}–${detail.span.to}`)
+          : null,
+        (detail.eras || []).length
+          ? h('div', { style: { fontSize: 12, marginBottom: 8 } },
+              `${t('factionEras')}：${detail.eras.map((e) => e.name).join('、')}`)
+          : null,
+        outEdges.length
+          ? h('div', null,
+              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } }, t('factionOutward')),
+              ...outEdges.map((e, i) => h('div', { key: `${e.from}-${e.to}-${i}`, style: { fontSize: 12, marginBottom: 2 } },
+                `${e.fromName} → ${e.toName}：${e.label || e.type || ''}`)))
+          : null,
+        (detail.events || []).length
+          ? h('div', { style: { marginTop: 10 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } },
+                `${t('factionEvents')} ${detail.events.length}`),
+              ...detail.events.slice(0, 12).map((e) => h('div', { key: e.id, style: { fontSize: 12 } },
+                `${e.year || '?'} ${e.name}`)))
+          : null))
+      }
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, ...blocks)
     }
 
     /**

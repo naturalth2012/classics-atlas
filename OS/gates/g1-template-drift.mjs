@@ -51,6 +51,11 @@ export const SKELETON = [
   'locale/en.json',
   'scripts/selfcheck.mjs',
   'scripts/probe.mjs',
+  // 2026-12-02 补：compute.js 的独立验证脚本此前只在母版存在，
+  // 因为没进 SKELETON 而**从未被 refresh 复制到实例**。
+  // 结果是母版有 24 项断言、实例一项都没跑过 —— 骨架清单漏一项，
+  // 该文件在实例里就等于不存在。
+  'scripts/verify-compute.mjs',
 ]
 
 function sha(file) {

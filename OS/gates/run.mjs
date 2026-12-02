@@ -38,6 +38,7 @@ const GATES = [
   ['G19', './g19-entity-resolution.mjs'],
   ['G20', './g20-client-route-parity.mjs'],
   ['G21', './g21-client-field-contract.mjs'],
+  ['G22', './g22-paradigm-tools.mjs'],
 ]
 
 function dirSize(dir, exts) {

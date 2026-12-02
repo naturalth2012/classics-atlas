@@ -1,7 +1,7 @@
 {
   "_note": "由 node OS/tools/stamp-template.mjs 生成，勿手改。改母版后必须重新盖章，否则 G1 报错。",
   "version": "1.0.0",
-  "stampedAt": "2026-12-02T15:11:08.569Z",
+  "stampedAt": "2026-12-02T15:34:38.190Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -15,15 +15,16 @@
     "locale/zh.json",
     "locale/en.json",
     "scripts/selfcheck.mjs",
-    "scripts/probe.mjs"
+    "scripts/probe.mjs",
+    "scripts/verify-compute.mjs"
   ],
-  "aggregate": "ba0be27f91662804",
+  "aggregate": "7c369d77322b9813",
   "files": {
-    "engine.js": "23b31f0e1fb4cd98",
+    "engine.js": "88fd69554aa39c0f",
     "engines.js": "a87370e66845c505",
     "compute.js": "a6d4d72cc29d9a5a",
-    "index.js": "6b98cd06b01531df",
-    "client.js": "50a4d61f08f3f9c6",
+    "index.js": "f49d952c00ce0c4d",
+    "client.js": "038d8020d22be5c8",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "d517176749881e5c",
@@ -31,6 +32,7 @@
     "locale/zh.json": "11daf02365be12b9",
     "locale/en.json": "345416529ed24ed3",
     "scripts/selfcheck.mjs": "df94d52b559378e4",
-    "scripts/probe.mjs": "f58058e478cdf955"
+    "scripts/probe.mjs": "f58058e478cdf955",
+    "scripts/verify-compute.mjs": "ba04eb9cd23b0057"
   }
 }

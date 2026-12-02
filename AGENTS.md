@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.6：19 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.7：20 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（61 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（64 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g21-*.mjs            19 条门禁，各自独立
+│  │  └─ g1…g22-*.mjs            20 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -55,7 +55,7 @@ DeepSeekBook/
 │  ├─ _template/                 母版（唯一真源，实例由它生成，不得反向修改）
 │  │  ├─ engine.js               纯查询 + 图算法（零 I/O、零网络、零 await）
 │  │  ├─ compute.js              纯计算：中心性/图谱指标/史源构成/关卡缺口（可复算）
-│  │  ├─ index.js                Host：20 路由（1 书架 + 19 操作，带访问检查）+ 11 Agent 工具
+│  │  ├─ index.js                Host：22 路由（1 书架 + 21 操作，带访问检查）+ 12 Agent 工具
 │  │  ├─ client.js               Client：React 面板，无 JSX、无构建步骤
 │  │  ├─ spoiler.js              分级遮蔽（白名单语义，默认关闭）
 │  │  ├─ storage.js              存档校验纯函数（浏览器与测试共用）
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 19 条
+node OS/gates/run.mjs                      # 全部 20 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 19 条门禁速查
+## 6. 20 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -190,10 +190,11 @@ node OS/gates/extract-contract.mjs
 | **G19** | 实体解析一致性 | 接受实体标识的引擎入口，传 id / 中文名 / 别名都必须能解析 | 对话能查、工具查不到（本族已犯 6 次） |
 | **G20** | client↔host 路由联测 | client.js 请求的每个路径都必须能命中 host 注册的 exact/prefix 路由；两侧 BASE 必须一致 | 面板能开但点进去全 404（插件完全不可用） |
 | **G21** | 面板字段契约 | client 从路由响应读的每个顶层字段，必须真实存在于该路由的某个形态 | 字段名写错不抛错，只是静默渲染空白 |
+| **G22** | 范式工具契约 | 按 `facts.paradigm` 检查 CONTRACT-paradigm.md 要求的工具是否真的注册 | 契约写了「必须有 *_faction 工具」但没人执行 |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 19 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 20 条必须能同时通过同一份完整 fixture**。
 
-> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 61 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
+> **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 64 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 
 ---
 

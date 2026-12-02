@@ -465,6 +465,58 @@ export function apply(ctx, config = {}) {
         return { text: lines.join('\n') }
       },
     }, 'compute')
+
+    register({
+      name: 'classics_faction',
+      description: '某势力的全景：成员、跨势力关系（外向/内向边）、参与事件、活跃年份跨度与纪元。'
+        + '不传 id 时返回全部势力的总览（含成员数与空势力标记）。',
+      parameters: {
+        type: 'object',
+        properties: {
+          work: WORK_PROP,
+          faction: { type: 'string', description: '势力 id 或中文名，如 shu / 蜀汉 / 曹魏。省略则返回总览。' },
+        },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+
+        const key = args.faction
+        if (!key) {
+          const ov = got.engine.factionOverview()
+          const lines = [`【${got.engine.workId}】共 ${ov.total} 个势力`]
+          for (const f of ov.factions) {
+            lines.push(`  ${f.name}（${f.id}）成员 ${f.memberCount}${f.isEmpty ? '  ⚠ 空势力（登记了但无成员）' : ''}`)
+          }
+          if (ov.empty.length) lines.push(`\n⚠ 空势力：${ov.empty.join('、')} —— 这是数据缺口，不是「该势力不重要」`)
+          if (ov.unregistered.length) lines.push(`⚠ 人物引用了未登记的 faction：${ov.unregistered.join('、')}`)
+          return { text: lines.join('\n') }
+        }
+
+        const d = got.engine.factionDetail(key)
+        if (d.error) return { text: `没有找到势力「${key}」。` }
+
+        const lines = [`【${d.faction.name}】${d.faction.desc ?? ''}`]
+        lines.push(`成员 ${d.memberCount} 人：${d.members.map((m) => m.name).join('、') || '（无）'}`)
+        if (d.span) lines.push(`活跃年份：${d.span.from}–${d.span.to}`)
+        if (d.eras.length) lines.push(`涉及纪元：${d.eras.map((e) => `${e.name}(${e.range})`).join('、')}`)
+        const all = [...d.outward, ...d.inbound]
+        if (all.length) {
+          lines.push('跨势力关系：')
+          for (const g of all) {
+            for (const e of g.edges) {
+              lines.push(`  ${e.fromName} → ${e.toName}：${e.label ?? e.type ?? ''}`)
+            }
+          }
+        }
+        if (d.events.length) {
+          lines.push(`参与事件 ${d.events.length} 个：`)
+          for (const e of d.events.slice(0, 12)) lines.push(`  ${e.year ?? '?'} ${e.name}`)
+        }
+        return { text: lines.join('\n') }
+      },
+    }, 'faction')
   })
 
   // ── 同源路由（恒定 18 条 + 1 条书架，全部带 work 段）──────────
@@ -586,4 +638,7 @@ const OPS = {
     const t = p.get('target')
     return e.compute({ target: t ? Number(t) : undefined })
   },
+  // 势力全景（faction-chronicle 范式的必需能力，G22 判）
+  faction: (e, p) => e.factionDetail(pick(p, 'id', 'name', 'faction', 'query') || ''),
+  factions: (e) => e.factionOverview(),
 }
