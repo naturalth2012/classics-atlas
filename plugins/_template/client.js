@@ -140,6 +140,29 @@ window.__ModuleLoader__.load({
         category: '类别',
         noData: '本作品没有这一类内容。',
         noLevels: '本作品没有关卡序列。',
+        search: '搜索',
+        searchPlaceholder: '搜索人物、地点、宝物、术语…',
+        searchEmpty: '没有找到匹配项。',
+        searchHint: '输入关键词，搜索全书。',
+        searching: '搜索中…',
+        graph: '图谱',
+        graphHint: '点节点聚焦，看它的直接关系。',
+        graphReset: '看全图',
+        graphNodes: '节点',
+        graphEdges: '边',
+        path: '路径',
+        pathFrom: '起点',
+        pathTo: '终点',
+        pathFind: '查最短关系路径',
+        pathEmpty: '两人之间没有可达路径。',
+        pathHops: '跳',
+        journey: '行迹',
+        journeyHint: '这个角色按顺序经历的事件。',
+        journeyFocus: '主导',
+        journeyPresent: '在场',
+        journeyNamed: '提及',
+        viewAll: '全部',
+        collapse: '收起',
       },
       en: {
         title: '__WORK_TITLE_EN__',
@@ -183,6 +206,29 @@ window.__ModuleLoader__.load({
         category: 'Category',
         noData: 'This work has no such content.',
         noLevels: 'This work has no level sequence.',
+        search: 'Search',
+        searchPlaceholder: 'Search characters, places, artifacts, terms…',
+        searchEmpty: 'No matches found.',
+        searchHint: 'Type a keyword to search the whole book.',
+        searching: 'Searching…',
+        graph: 'Graph',
+        graphHint: 'Click a node to focus on its direct relations.',
+        graphReset: 'Whole graph',
+        graphNodes: 'nodes',
+        graphEdges: 'edges',
+        path: 'Path',
+        pathFrom: 'From',
+        pathTo: 'To',
+        pathFind: 'Find shortest relation path',
+        pathEmpty: 'No reachable path between these two.',
+        pathHops: 'hops',
+        journey: 'Journey',
+        journeyHint: 'Events this character lives through, in order.',
+        journeyFocus: 'drives',
+        journeyPresent: 'present',
+        journeyNamed: 'named',
+        viewAll: 'All',
+        collapse: 'Collapse',
       },
     }
 
@@ -318,7 +364,12 @@ window.__ModuleLoader__.load({
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
       const TABS = [['overview', t('overview')]]
       if (chars.length) TABS.push(['characters', t('characters')])
+      // P0：搜索与图谱不依赖具体数据量，有角色就有意义
+      if (chars.length) TABS.push(['search', t('search')])
       if (chars.length) TABS.push(['relations', t('relations')])
+      if (chars.length) TABS.push(['graph', t('graph')])
+      if (chars.length >= 2) TABS.push(['path', t('path')])
+      if (chars.length) TABS.push(['journey', t('journey')])
       if (events.length) TABS.push(['timeline', t('timeline')])
       if (differences.length) TABS.push(['differences', t('differences')])
       if (themes.length) TABS.push(['themes', t('themes')])
@@ -412,6 +463,37 @@ window.__ModuleLoader__.load({
                   ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 6 } },
                       `${(c.relations || []).length} ${t('relOf')}`)
                   : null))))
+        }
+
+        // ── 搜索：接 /search-all/<work>?query= ──
+        if (tab === 'search') {
+          return h(SearchBox, {
+            t,
+            workId,
+            factionColor,
+            onOpen: (it) => {
+              // 点搜索结果直接跳到该实体的详情（走 /detail 路由，见 characters 分支）
+              if (it && it.id && chars.some((c) => c.id === it.id)) {
+                setOpenId(it.id)
+                setTab('characters')
+              }
+            },
+          })
+        }
+
+        // ── 图谱：接 /graph/<work>，含阵营分簇布局与点击聚焦 ──
+        if (tab === 'graph') {
+          return h(GraphView, { t, workId, factionColor, chars })
+        }
+
+        // ── 路径：接 /path/<work>?from=&to= ──
+        if (tab === 'path') {
+          return h(PathFinder, { t, workId, chars })
+        }
+
+        // ── 行迹：接 /journey/<work>?name= ──
+        if (tab === 'journey') {
+          return h(JourneyView, { t, workId, chars, defaultName: openId || (chars[0] && chars[0].id) })
         }
 
         // ── 关系：按阵营分组，把关系边铺开 ──
@@ -556,6 +638,301 @@ window.__ModuleLoader__.load({
             onClick: () => setTab(id),
           }, label))),
         body)
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // P0：把已注册的 18 条路由接进面板
+    //
+    // 此前面板只调 /catalog 与 /bundle 两条，而引擎有 24 个入口、
+    // host 注册了 18 条 op 路由 —— 能力全建好了却没接出来。
+    // 表现为「能看不能查」：onClick 仅 4 处、输入框 0 个。
+    //
+    // 以下组件各接一条路由，全部走 HTTP（浏览器包不含领域逻辑）。
+    // ══════════════════════════════════════════════════════════════
+
+    /**
+     * 搜索框：接 `/search-all/<work>?query=`。
+     *
+     * 返回结构（实测）：
+     *   { kind: null, query, groups: [{ kind, list: [...] }] }
+     * 每个 group 是一个实体类别，list 是命中的实体。
+     */
+    function SearchBox(props) {
+      const { t, workId, factionColor, onOpen } = props
+      const [q, setQ] = React.useState('')
+      const [res, setRes] = React.useState(null)
+      const [busy, setBusy] = React.useState(false)
+      const [err, setErr] = React.useState(null)
+
+      // 防抖：输入停止 260ms 后才发请求，避免每个字符打一次后端
+      React.useEffect(() => {
+        const kw = q.trim()
+        if (!kw) { setRes(null); setErr(null); setBusy(false); return }
+        setBusy(true)
+        let alive = true
+        const timer = setTimeout(() => {
+          getJSON(`/search-all/${encodeURIComponent(workId)}?query=${encodeURIComponent(kw)}`)
+            .then((d) => { if (alive) { setRes(d); setBusy(false) } })
+            .catch((e) => { if (alive) { setErr(e.message); setBusy(false) } })
+        }, 260)
+        return () => { alive = false; clearTimeout(timer) }
+      }, [q, workId])
+
+      const groups = (res && res.groups) || []
+      const total = groups.reduce((n, g) => n + (g.list || []).length, 0)
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('input', {
+          className: 'jcp-input',
+          type: 'search',
+          value: q,
+          placeholder: t('searchPlaceholder'),
+          'aria-label': t('search'),
+          onChange: (e) => setQ(e.target.value),
+        }),
+        !q.trim() ? h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('searchHint')) : null,
+        busy ? h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('searching')) : null,
+        err ? h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`) : null,
+        res && !busy && total === 0 ? h('div', { className: 'jcp-empty' }, t('searchEmpty')) : null,
+        ...groups.map((g) => h('div', { key: g.kind || 'x', className: 'jcp-card' },
+          h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } },
+            `${g.kind || ''} · ${(g.list || []).length}`),
+          h('div', { className: 'jcp-grid' },
+            ...(g.list || []).map((it) => h('div', {
+              key: it.id,
+              className: 'jcp-card',
+              style: { cursor: onOpen ? 'pointer' : 'default' },
+              onClick: onOpen ? () => onOpen(it) : undefined,
+            },
+              h('h3', null, it.name || it.title || it.id),
+              h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
+                it.factionLabel ? h(Faction, { label: it.factionLabel, color: factionColor.get(it.faction) }) : null,
+                h(Canon, { list: it.canon })),
+              h('p', null, it.summary || it.desc || '')))))))
+    }
+    /**
+     * 关系图谱：接 `/graph/<work>`（无参=全图，?focus=<id>=邻居）。
+     *
+     * 返回结构（实测）：{ nodes: [{id,name,faction,kind}], edges: [{from,to,type,label}] }
+     *
+     * 用 SVG 画，不引第三方图库 —— 浏览器包不能有构建步骤。
+     * 布局用「阵营分簇 + 圆周」：同阵营的节点排在一个扇区，
+     * 比纯随机圆形布局更能看出阵营结构，也不需要力导向迭代。
+     */
+    function GraphView(props) {
+      const { t, workId, factionColor } = props
+      const [graph, setGraph] = React.useState(null)
+      const [focus, setFocus] = React.useState(null)
+      const [err, setErr] = React.useState(null)
+
+      React.useEffect(() => {
+        let alive = true
+        setGraph(null)
+        const url = focus
+          ? `/graph/${encodeURIComponent(workId)}?focus=${encodeURIComponent(focus)}`
+          : `/graph/${encodeURIComponent(workId)}`
+        getJSON(url)
+          .then((d) => { if (alive) setGraph(d) })
+          .catch((e) => { if (alive) setErr(e.message) })
+        return () => { alive = false }
+      }, [workId, focus])
+
+      if (err) return h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`)
+      if (!graph) return h('div', { className: 'jcp-empty' }, t('loading'))
+
+      // 两种返回形态必须分开处理（实测差异很大）：
+      //   全图   /graph        → { nodes: [{id,name,faction,kind}], edges: [{from,to,type,label}] }
+      //   聚焦   /graph?focus= → { id, neighbors: [{direction,type,label,character:{...}}] }
+      // 聚焦形态**没有 edges**，边信息在 neighbors 的 label/type 里，
+      // 中心节点是 graph.id。若按全图形态读，聚焦时会把整个图渲染成孤立点。
+      const focused = Array.isArray(graph.neighbors)
+      let nodes
+      let edges
+      if (focused) {
+        const centerId = graph.id
+        const center = (props.chars || []).find((c) => c.id === centerId)
+        nodes = [center || { id: centerId, name: centerId }]
+          .concat(graph.neighbors.map((n) => n.character).filter(Boolean))
+        edges = graph.neighbors
+          .filter((n) => n.character)
+          .map((n) => ({
+            from: centerId,
+            to: n.character.id,
+            type: n.type,
+            label: n.label,
+            // 方向影响箭头，这里只记录，不影响布局
+            direction: n.direction,
+          }))
+      } else {
+        nodes = graph.nodes || []
+        edges = graph.edges || []
+      }
+
+      if (!nodes.length) return h('div', { className: 'jcp-empty' }, t('noData'))
+
+      const W = 760
+      const H = 460
+      const cx = W / 2
+      const cy = H / 2
+      const R = Math.min(W, H) / 2 - 56
+
+      // 按阵营分扇区布局：每个阵营占一段圆弧，成员在弧内均匀分布
+      const byFaction = new Map()
+      for (const n of nodes) {
+        const k = n.faction || '_'
+        if (!byFaction.has(k)) byFaction.set(k, [])
+        byFaction.get(k).push(n)
+      }
+      const pos = new Map()
+      const groups = [...byFaction.entries()]
+      let cursor = -Math.PI / 2
+      for (const [, list] of groups) {
+        const span = (Math.PI * 2 * list.length) / nodes.length
+        list.forEach((n, i) => {
+          const a = cursor + (span * (i + 0.5)) / list.length
+          pos.set(n.id, [cx + Math.cos(a) * R, cy + Math.sin(a) * R])
+        })
+        cursor += span
+      }
+
+      const lines = []
+      for (const e of edges) {
+        const a = pos.get(e.from)
+        const b = pos.get(e.to)
+        if (!a || !b) continue
+        lines.push(h('line', {
+          key: `e-${e.from}-${e.to}`,
+          x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+          stroke: 'var(--dsw-alias-border-l1)',
+          strokeWidth: 1,
+        }))
+      }
+
+      const dots = []
+      const labels = []
+      for (const n of nodes) {
+        const p = pos.get(n.id)
+        if (!p) continue
+        const color = factionColor.get(n.faction) || 'var(--dsw-alias-label-secondary)'
+        dots.push(h('circle', {
+          key: `n-${n.id}`,
+          cx: p[0], cy: p[1], r: 7,
+          fill: color,
+          stroke: focus === n.id ? 'var(--dsw-alias-label-primary)' : 'transparent',
+          strokeWidth: 2,
+          style: { cursor: 'pointer' },
+          onClick: () => setFocus(focus === n.id ? null : n.id),
+        }, h('title', null, `${n.name || n.id}${n.kind ? ' · ' + n.kind : ''}`)))
+        labels.push(h('text', {
+          key: `t-${n.id}`,
+          x: p[0], y: p[1] - 11,
+          textAnchor: 'middle',
+          fontSize: 11,
+          fill: 'var(--dsw-alias-label-secondary)',
+          style: { pointerEvents: 'none' },
+        }, n.name || n.id))
+      }
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('div', { className: 'jcp-row' },
+          h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
+            `${nodes.length} ${t('graphNodes')} · ${edges.length} ${t('graphEdges')} · ${t('graphHint')}`),
+          focus ? h('button', { className: 'jcp-back', onClick: () => setFocus(null) }, t('graphReset')) : null),
+        h('svg', {
+          viewBox: `0 0 ${W} ${H}`,
+          style: { width: '100%', height: 'auto', background: 'var(--dsw-alias-bg-layer-1)', borderRadius: 10 },
+          role: 'img',
+        }, ...lines, ...dots, ...labels))
+    }
+
+    /**
+     * 两人路径：接 `/path/<work>?from=&to=`。
+     *
+     * 返回结构（实测）：
+     *   { from, to, path: [{from,to,type,label,fromName,toName}], hops }
+     * 未找到时返回 { error: 'not found', from, to }。
+     */
+    function PathFinder(props) {
+      const { t, workId, chars } = props
+      const [from, setFrom] = React.useState('')
+      const [to, setTo] = React.useState('')
+      const [res, setRes] = React.useState(null)
+      const [busy, setBusy] = React.useState(false)
+
+      const run = () => {
+        if (!from || !to) return
+        setBusy(true)
+        getJSON(`/path/${encodeURIComponent(workId)}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+          .then((d) => { setRes(d); setBusy(false) })
+          .catch((e) => { setRes({ error: e.message }); setBusy(false) })
+      }
+
+      const opts = chars.map((c) => h('option', { key: c.id, value: c.id }, c.name || c.id))
+      const hops = (res && res.path) || []
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('div', { className: 'jcp-row' },
+          h('label', { className: 'jcp-muted', style: { fontSize: 12 } }, t('pathFrom')),
+          h('select', { className: 'jcp-input', value: from, onChange: (e) => setFrom(e.target.value) },
+            h('option', { value: '' }, '—'), ...opts),
+          h('label', { className: 'jcp-muted', style: { fontSize: 12 } }, t('pathTo')),
+          h('select', { className: 'jcp-input', value: to, onChange: (e) => setTo(e.target.value) },
+            h('option', { value: '' }, '—'), ...opts),
+          h('button', { className: 'jcp-tab', onClick: run, disabled: busy }, t('pathFind'))),
+        res && res.error ? h('div', { className: 'jcp-empty' }, t('pathEmpty')) : null,
+        res && !res.error
+          ? h('div', { className: 'jcp-card' },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+                `${hops.length} ${t('pathHops')}`),
+              h('ul', { className: 'jcp-rel' },
+                ...hops.map((s, i) => h('li', { key: i },
+                  h('b', null, s.fromName || s.from),
+                  ' → ',
+                  h('b', null, s.toName || s.to),
+                  ` · ${s.label || s.type || ''}`))))
+          : null)
+    }
+
+    /**
+     * 人物行迹：接 `/journey/<work>?name=`。
+     *
+     * 返回结构（实测）：
+     *   { character: {id,name}, events: [{id,title,era,year,role}] }
+     * role: focus（主导）/ present（在场）/ named（提及）
+     */
+    function JourneyView(props) {
+      const { t, workId, chars, defaultName } = props
+      const [name, setName] = React.useState(defaultName || '')
+      const [res, setRes] = React.useState(null)
+      const [err, setErr] = React.useState(null)
+
+      React.useEffect(() => {
+        if (!name) { setRes(null); return }
+        let alive = true
+        getJSON(`/journey/${encodeURIComponent(workId)}?name=${encodeURIComponent(name)}`)
+          .then((d) => { if (alive) { setRes(d); setErr(null) } })
+          .catch((e) => { if (alive) setErr(e.message) })
+        return () => { alive = false }
+      }, [workId, name])
+
+      const events = (res && res.events) || []
+      const roleLabel = (r) => (r === 'focus' ? t('journeyFocus') : r === 'named' ? t('journeyNamed') : t('journeyPresent'))
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('div', { className: 'jcp-row' },
+          h('select', { className: 'jcp-input', value: name, onChange: (e) => setName(e.target.value) },
+            h('option', { value: '' }, '—'),
+            ...chars.map((c) => h('option', { key: c.id, value: c.id }, c.name || c.id))),
+          h('span', { className: 'jcp-muted', style: { fontSize: 12 } }, t('journeyHint'))),
+        err ? h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`) : null,
+        res && !events.length ? h('div', { className: 'jcp-empty' }, t('noData')) : null,
+        events.length
+          ? h('ol', { className: 'jcp-rel', style: { paddingLeft: 20 } },
+              ...events.map((e) => h('li', { key: e.id, style: { marginBottom: 6 } },
+                h('b', null, e.title || e.id),
+                e.year ? h('span', { className: 'jcp-muted' }, ` · ${e.year}`) : null,
+                h('span', { className: 'jcp-chip', style: { marginLeft: 6 } }, roleLabel(e.role)))))
+          : null)
     }
 
     /** 顶层：书架 ↔ 阅读器。 */

@@ -758,6 +758,92 @@ export function apply(ctx) {
     await check('G20', 'mutant(两侧路由前缀不一致)', run, ctxFor(badBase), true)
   }
 
+  // ── G21 面板读取字段 ↔ 路由响应结构 ──────────────────────────
+  //
+  // 2026-12-02 P0 实施时发现：GraphView 用一套逻辑处理两个接口形态，
+  // 全图返回 {nodes,edges}，聚焦返回 {id,neighbors}，字段名对不上，
+  // 聚焦后整张图渲染成空白 —— **不抛错，只是静默渲染空**。
+  // G20 只判「路径能否命中路由」，命中后读什么字段它管不到。
+  //
+  // 这条门禁自己也误报过：初版按变量名全局匹配，`res` 在三个组件里
+  // 各有一份、且 fetch 的 Response 也叫 res，一次报出 14 条误报。
+  // 改为按**组件作用域**切分后降到 0。
+  {
+    const { run } = await import('./g21-client-field-contract.mjs')
+
+    // golden：client 读 res.groups，host 的 /search-all 确实返回 groups
+    //
+    // 三条 fixture 设计要点，每条都是踩过才知道的：
+    //   ① 探针必须**自成组件**：G21 按组件作用域判定字段（避免同名变量串味），
+    //      变量 res 与路由调用要在同一个 function 里。
+    //   ② **不要注入 host 路由**：母版 18 条 op 路由已由 OPS 循环注册，
+    //      再注入 SEARCH_PATH 会 Identifier already declared → apply 抛错
+    //      → 捕获 0 条路由 → 门禁静默跳过 → mutant 永远不失败。
+    //   ③ **必须让 work 可解析**：fixture 的 work id 若不在 catalog 里，
+    //      /bundle 返回 { error: 'unknown work' }，G21 无法判定而跳过。
+    //      所以这里改写 catalog.js 的 BOOKS 指向 fixture 自己的目录名。
+    const PROBE_LINES = [
+      '    function G21Probe() {',
+      '      const [res, setRes] = React.useState(null)',
+      '      React.useEffect(() => {',
+      "        getJSON('/search-all/' + encodeURIComponent('x') + '?query=q').then((r) => setRes(r))",
+      '      }, [])',
+      "      return h('div', null, String((res && res.FIELD) || []).length)",
+      '    }',
+      '',
+    ].join('\n')
+
+    const injectProbe = (field) => (d) => {
+      // ⚠ 三个坑，都是踩出来的：
+      //   ① work id 必须是 'fixture'（ctxFor 里固定），不是目录名。
+      //      否则路由返回 { error: 'unknown work' }，G21 无有效响应而跳过。
+      //   ② BOOKS 条目必须带 load，否则 book.load is not a function。
+      //   ③ makeMinimal 已把 data/_book/* 摊平到 data/*，
+      //      所以这里要把 data/*.js 收进 data/fixture/ 并重写 index.js。
+      editFile(d, 'client.js', (s) => s.replace(
+        '    /** 顶层：书架 ↔ 阅读器。 */',
+        PROBE_LINES.replace('FIELD', field) + '    /** 顶层：书架 ↔ 阅读器。 */',
+      ))
+      editFile(d, 'catalog.js', (s) => s.replace(
+        /export const BOOKS = \[[\s\S]*?\n\]/,
+        "export const BOOKS = [\n  { id: 'fixture', title: 'Fixture', titleEn: 'Fixture', dynasty: '—', paradigm: 'task-chain', blurb: '', load: () => import('./data/fixture/index.js') },\n]",
+      ))
+      const dataDir = path.join(d, 'data')
+      const fixtureDir = path.join(dataDir, 'fixture')
+      if (!fs.existsSync(fixtureDir)) {
+        fs.mkdirSync(fixtureDir, { recursive: true })
+        for (const f of fs.readdirSync(dataDir)) {
+          if (f === 'fixture' || f === 'index.js') continue
+          if (f.endsWith('.js')) fs.renameSync(path.join(dataDir, f), path.join(fixtureDir, f))
+        }
+      }
+      fs.writeFileSync(path.join(fixtureDir, 'index.js'), [
+        'export * from "./characters.js"',
+        'export * from "./works.js"',
+        'export * from "./timeline.js"',
+        'export * from "./lore.js"',
+        'export * from "./plot.js"',
+        '',
+      ].join('\n'), 'utf8')
+      // ⚠ 必须同时重写 data/index.js 指向 fixture/ 子目录。
+      //   否则它仍写着 ./characters.js，而文件已移到 fixture/ 下 →
+      //   import 失败 → 路由捕获 0 条 → G21 静默跳过 → mutant 永不失败。
+      //   这是本 fixture 的第四个坑，前三个见上。
+      fs.writeFileSync(path.join(dataDir, 'index.js'), [
+        'export * from "./fixture/index.js"',
+        '',
+      ].join('\n'), 'utf8')
+    }
+
+
+    const good = makeMinimal('g21-golden', injectProbe('groups'))
+    await check('G21', 'golden(字段名与响应一致)', run, ctxFor(good), false)
+
+    // mutant：client 读 res.groupz，但响应里只有 groups
+    const badField = makeMinimal('g21-mutant', injectProbe('groupz'))
+    await check('G21', 'mutant(读了响应里没有的字段)', run, ctxFor(badField), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——
