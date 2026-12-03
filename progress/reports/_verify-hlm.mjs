@@ -101,7 +101,10 @@ console.log('\n【4】脂本 vs 程本')
 const di = m.DIFFERENCES
 check('差异条目 ≥8', di.length >= 8, `${di.length} 组`)
 check('全部标了 verified', di.every((d) => d.verified === true))
-check('全部有 book + screen', di.every((d) => d.book && d.screen))
+// 2026-12-03 P0：book/screen 已拆成 labelA/versionA + labelB/versionB（ADR-0028）。
+// 旧断言会永远失败，不是数据回归，是探针没跟上契约变更。
+check('全部有 labelA/versionA + labelB/versionB',
+  di.every((d) => d.labelA && d.versionA && d.labelB && d.versionB))
 const bothCanon = di.filter((d) => (d.canon || []).includes('底本') && (d.canon || []).includes('续书'))
 check('多数条目同时标底本+续书', bothCanon.length >= 6, `${bothCanon.length}/${di.length}`)
 
