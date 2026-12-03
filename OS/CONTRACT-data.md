@@ -12,11 +12,40 @@
 | `characters` | `CHARACTERS` | `id` `name` `kind` `canon` `summary` | 人物。`relations[]` 指向同作品内其他人物 |
 | `events` | `EVENTS` | `id` `title` `desc` `characters` `canon` | 事件。按 `era`/`year`/`order` 排序 |
 | `places` | `PLACES` | `id` `name` `type` `canon` | 地点 |
-| `glossary` | `GLOSSARY` | `id` `term` `category` `definition` | 术语 |
+| `glossary` | `GLOSSARY` | `id` `term` `category` `definition` | 术语。`relatedCharacters[]` 指向人物，`relatedTerms[]` 指向同作品内其他术语（**两个字段语义互斥，不可混用**） |
 | `quotes` | `QUOTES` | `id` `text` `speaker` | 名句。`speaker` 用人物 id，无具名者用 `narrator` |
 | `works` | `WORKS` | `id` `title` `kind` `canon` | 作品/底本元数据。**名著的「作品」= 底本 + 影视 + 游戏** |
 
 可选实体：`artifacts`（宝物/法宝）、`tech`、`eras`、`plot`、`themes`、`differences`、`paths`、`levels`、`avatars`、`factions`。
+
+### 1.0 关联字段的语义唯一性（2026-12-03，ADR-0026）
+
+**一个字段名只能有一种含义。** 这条是 2026-12-03 补的，起因是一次真实的语义分裂：
+
+| 书 | `glossary.related` 实际指向 |
+|---|---|
+| 西游记 | 人物 id（6 处） |
+| 三国演义 | 人物 id（13 处） |
+| 红楼梦 | **术语 id**（23 处） |
+
+同一字段名，两本书指人物，一本指术语。**G2 只判「键是否登记」，不判语义，所以从未报错。**
+
+修法不是「统一成一种」，而是**拆成两个名字不同的字段**：
+
+| 字段 | 指向 | 谁在用 |
+|---|---|---|
+| `relatedCharacters[]` | `characters[].id` | 西游 6 / 三国 13 |
+| `relatedTerms[]` | `glossary[].id` | 红楼 23 |
+
+为什么不用「统一字段 + type 标记」：那会让每个消费方都要判 type，且仍然允许混放——
+语义分裂只是被推迟，没有被消除。**两个名字不同的字段，结构上就不可能混。**
+
+**这条对新增字段的约束**：如果一个字段在不同作品里可能指向不同类别，
+就不要复用一个名字。宁可多一个字段，也不要一个字段两种含义。
+
+> G2 的 mutant 已补「glossary 用回旧 related 字段」一项，防止分裂静默复发。
+
+---
 
 ### 1.1 两个后加的结构化字段（2026-12-02，ADR-0015）
 

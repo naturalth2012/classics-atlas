@@ -307,6 +307,36 @@ window.__ModuleLoader__.load({
     @media (prefers-reduced-motion: reduce) {
       .jcp-ask-go { transition: none; }
     }
+
+    /* ── 概念页（2026-12-03 丰富化）──────────────────────────
+       三类各有自己的关联字段与类型维度，不再共用同一个卡片模板。 */
+    .jcp-loretypes {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin: 4px 0 10px;
+    }
+    .jcp-loretypes-label {
+      font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+      opacity: .55; margin-right: 2px;
+    }
+    .jcp-chip-on {
+      background: color-mix(in srgb, currentColor 14%, var(--dsw-alias-bg-layer-2));
+      border-color: currentColor;
+      font-weight: 600;
+    }
+    .jcp-card-focus {
+      outline: 2px solid #7a6bd6;
+      outline-offset: 2px;
+    }
+    .jcp-lore-detail {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: color-mix(in srgb, currentColor 4%, transparent);
+      border-left: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+    }
+    .jcp-lore-detail-tag {
+      display: block; font-size: 11px; font-weight: 700;
+      letter-spacing: .05em; opacity: .55; margin-bottom: 5px;
+    }
+    .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 `
 
     const PATH = '/plugins/classics-atlas'
@@ -556,6 +586,11 @@ const PREF_PROGRESS = 'jcp:progress'
         askFateSuffix: '的结局',
         askRelMid: '和',
         askRelSuffix: '是什么关系',
+        loreType: '类型',
+        loreAll: '全部',
+        loreRelatedPeople: '位相关人物',
+        loreOwner: '持有者',
+        loreDetail: '考据',
       },
       en: {
         title: 'Classics Atlas',
@@ -738,6 +773,11 @@ const PREF_PROGRESS = 'jcp:progress'
         askFateSuffix: ' — how does it end?',
         askRelMid: ' and ',
         askRelSuffix: ' — how are they related?',
+        loreType: 'Type',
+        loreAll: 'All',
+        loreRelatedPeople: 'people linked',
+        loreOwner: 'Held by',
+        loreDetail: 'Notes',
       },
     }
 
@@ -1030,6 +1070,11 @@ const PREF_PROGRESS = 'jcp:progress'
       const [askA, setAskA] = React.useState('')
       const [askErr, setAskErr] = React.useState('')
       const [askBusy, setAskBusy] = React.useState(false)
+      // 概念页：三个类型筛选 + 术语互链定位
+      const [lorePlaceType, setLorePlaceType] = React.useState('')
+      const [loreArtType, setLoreArtType] = React.useState('')
+      const [loreTermCat, setLoreTermCat] = React.useState('')
+      const [loreFocus, setLoreFocus] = React.useState('')
       const clearPageQuery = () => setPageQuery('')
       // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
       React.useEffect(() => { setPageQuery('') }, [tab])
@@ -1830,38 +1875,162 @@ const PREF_PROGRESS = 'jcp:progress'
         // ── 名物：地点 / 器物 / 术语 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
         if (tab === 'lore') {
-          const block = (title, list, render) => list.length
-            ? h('div', null,
-                h('div', { className: 'jcp-h3' }, title),
-                h('div', { className: 'jcp-grid' }, ...list.map(render)))
-            : null
-          const fPlaces = places.filter((p) => matches(p.name, p.region, p.desc, p.summary))
-          const fArtifacts = artifacts.filter((a) => matches(a.name, a.type, a.desc, a.summary))
-          const fGlossary = glossary.filter((g) => matches(g.term, g.category, g.definition, g.detail))
+          // 概念页三类各有自己的关联字段与类型维度：
+          //   地点 → characters（谁在这里）   type（山/城/关/渡）
+          //   器物 → owners（谁持有）         type（兵器/坐骑/法宝）
+          //   术语 → relatedCharacters（关联人物）+ relatedTerms（关联术语）
+          //                                        category（典故/战略/主题）
+          // 之前三类共用一个「名字 + 标签 + 一句话」的模板，把关联全丢了。
+          const fPlaces = places.filter((p) => matches(p.name, p.nameEn, p.region, p.type, p.desc, p.summary))
+          const fArtifacts = artifacts.filter((a) => matches(a.name, a.nameEn, a.type, a.desc, a.summary))
+          const fGlossary = glossary.filter((g) => matches(g.term, g.termEn, g.category, g.definition, g.detail))
           const total = places.length + artifacts.length + glossary.length
           const shown = fPlaces.length + fArtifacts.length + fGlossary.length
-          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+
+          // 反查表：人物 id → 他出现在哪些地点、持有哪些器物。
+          // 数据里只有正向（地点→人物），反查在面板侧建，避免为了展示改数据结构。
+          const placesOf = new Map()
+          for (const p of places) {
+            for (const cid of p.characters || []) {
+              if (!placesOf.has(cid)) placesOf.set(cid, [])
+              placesOf.get(cid).push(p.name)
+            }
+          }
+          const artifactsOf = new Map()
+          for (const a of artifacts) {
+            for (const cid of a.owners || []) {
+              if (!artifactsOf.has(cid)) artifactsOf.set(cid, [])
+              artifactsOf.get(cid).push(a.name)
+            }
+          }
+
+          // 关联人物 → 可点 chip
+          const charChips = (ids, limit) => {
+            const list = (ids || []).filter((cid) => charName.has(cid)).slice(0, limit || 8)
+            if (!list.length) return null
+            return h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+              ...list.map((cid) => h('button', {
+                key: cid,
+                className: 'jcp-chip jcp-chiplink',
+                onClick: () => setDrawer({ kind: 'character', id: cid }),
+              }, charName.get(cid))))
+          }
+
+          // 术语互链 → 可点 chip（点了在该页内高亮定位）
+          const termChips = (ids) => {
+            const list = (ids || []).filter((tid) => glossary.some((g) => g.id === tid))
+            if (!list.length) return null
+            return h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+              ...list.slice(0, 8).map((tid) => {
+                const target = glossary.find((g) => g.id === tid)
+                return h('button', {
+                  key: tid,
+                  className: 'jcp-chip jcp-chiplink',
+                  onClick: () => setLoreFocus(tid),
+                }, target ? target.term : tid)
+              }))
+          }
+
+          // 类型筛选条：只显示真实存在的类型，不硬编码
+          const typeBar = (label, list, key, cur, set) => {
+            const counts = new Map()
+            for (const item of list) {
+              const v = item[key]
+              if (v) counts.set(v, (counts.get(v) || 0) + 1)
+            }
+            if (counts.size < 2) return null
+            const entries = [...counts.entries()].sort((a, b) => b[1] - a[1])
+            return h('div', { className: 'jcp-loretypes' },
+              h('span', { className: 'jcp-loretypes-label' }, label),
+              h('button', {
+                className: 'jcp-chip jcp-chiplink' + (cur === '' ? ' jcp-chip-on' : ''),
+                onClick: () => set(''),
+              }, t('loreAll')),
+              ...entries.map(([v, n]) => h('button', {
+                key: v,
+                className: 'jcp-chip jcp-chiplink' + (cur === v ? ' jcp-chip-on' : ''),
+                onClick: () => set(cur === v ? '' : v),
+              }, `${v} ${n}`)))
+          }
+
+          const section = (title, list, filterKey, filterVal, setFilter, renderCard) => {
+            if (!list.length) return null
+            const filtered = filterVal ? list.filter((x) => x[filterKey] === filterVal) : list
+            return h('div', null,
+              h('div', { className: 'jcp-h3' }, `${title} ${filtered.length}${filterVal ? ' / ' + list.length : ''}`),
+              typeBar(t('loreType'), list, filterKey, filterVal, setFilter),
+              filtered.length
+                ? h('div', { className: 'jcp-grid' }, ...filtered.map(renderCard))
+                : h('div', { className: 'jcp-empty', style: { marginTop: 8 } }, t('noMatch')))
+          }
+
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
             searchBar(t('searchLore'), shown, total),
             shown ? null : noMatch(),
-            block(t('statPlaces'), fPlaces, (p) => h('div', { className: 'jcp-card', key: p.id },
-              h('h3', null, p.name || p.id),
-              h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
-                p.region ? h('span', { className: 'jcp-chip' }, p.region) : null,
-                h(Canon, { list: p.canon })),
-              h('p', null, p.desc || p.summary || ''))),
-            block(t('lore'), fArtifacts, (a) => h('div', { className: 'jcp-card', key: a.id },
-              h('h3', null, a.name || a.id),
-              h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
-                a.type ? h('span', { className: 'jcp-chip' }, a.type) : null,
-                h(Canon, { list: a.canon })),
-              h('p', null, a.desc || a.summary || ''))),
-            block(t('category'), fGlossary, (g) => h('div', { className: 'jcp-card', key: g.id },
-              h('h3', null, g.term || g.id),
-              h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
-                g.category ? h('span', { className: 'jcp-chip' }, g.category) : null,
-                h(Canon, { list: g.canon })),
-              h('p', null, g.definition || ''),
-              g.detail ? h('p', { style: { marginTop: 6, fontSize: 12 } }, g.detail) : null)))
+
+            // ── 地点：谁在这里 ──
+            section(t('statPlaces'), fPlaces, 'type', lorePlaceType, setLorePlaceType,
+              (p) => h('div', { className: 'jcp-card', key: p.id },
+                h('h3', null, p.name || p.id),
+                p.nameEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, p.nameEn) : null,
+                h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
+                  p.type ? h('span', { className: 'jcp-chip' }, p.type) : null,
+                  p.region ? h('span', { className: 'jcp-chip' }, p.region) : null,
+                  h(Canon, { list: p.canon })),
+                h('p', { style: { fontWeight: 600, marginBottom: 4 } }, p.summary || ''),
+                p.desc && p.desc !== p.summary
+                  ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, p.desc)
+                  : null,
+                // 地点 → 人物（数据里有，之前从不显示）
+                charChips(p.characters, 8),
+                (p.characters || []).length
+                  ? h('div', { className: 'jcp-muted', style: { fontSize: 11.5, marginTop: 4 } },
+                      `${(p.characters || []).length} ${t('loreRelatedPeople')}`)
+                  : null)),
+
+            // ── 器物：谁持有 ──
+            section(t('lore'), fArtifacts, 'type', loreArtType, setLoreArtType,
+              (a) => h('div', { className: 'jcp-card', key: a.id },
+                h('h3', null, a.name || a.id),
+                a.nameEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, a.nameEn) : null,
+                h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
+                  a.type ? h('span', { className: 'jcp-chip' }, a.type) : null,
+                  h(Canon, { list: a.canon })),
+                h('p', { style: { fontWeight: 600, marginBottom: 4 } }, a.summary || ''),
+                a.desc && a.desc !== a.summary
+                  ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, a.desc)
+                  : null,
+                // 器物 → 持有者（数据里有，之前从不显示）
+                charChips(a.owners, 8),
+                (a.owners || []).length
+                  ? h('div', { className: 'jcp-muted', style: { fontSize: 11.5, marginTop: 4 } },
+                      `${t('loreOwner')}：${(a.owners || []).length}`)
+                  : null)),
+
+            // ── 术语：定义 + 考据 + 互链 ──
+            section(t('category'), fGlossary, 'category', loreTermCat, setLoreTermCat,
+              (g) => h('div', {
+                className: 'jcp-card' + (loreFocus === g.id ? ' jcp-card-focus' : ''),
+                key: g.id,
+                id: 'lore-' + g.id,
+              },
+                h('h3', null, g.term || g.id),
+                g.termEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, g.termEn) : null,
+                h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
+                  g.category ? h('span', { className: 'jcp-chip' }, g.category) : null,
+                  h(Canon, { list: g.canon })),
+                h('p', null, g.definition || ''),
+                // detail 是「考据/延伸」，与 definition 语义不同，视觉上要分开
+                g.detail
+                  ? h('div', { className: 'jcp-lore-detail' },
+                      h('span', { className: 'jcp-lore-detail-tag' }, t('loreDetail')),
+                      h('p', null, g.detail))
+                  : null,
+                // 术语 → 关联人物
+                charChips(g.relatedCharacters, 6),
+                // 术语 → 其他术语
+                termChips(g.relatedTerms)))
+          )
         }
 
         // ── 关卡 ──

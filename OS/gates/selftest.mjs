@@ -218,6 +218,19 @@ async function main() {
   { id: 'sunwukong', name: '孙悟空', kind: '主角', canon: '底本', edition: '世德堂本', summary: 'x', relations: [], territory: ['花果山'] },
 ]`)))
     await check('G2', 'mutant(未登记字段 territory)', run, ctxFor(dir), true)
+
+    // 2026-12-03 新增：glossary.related 曾被拆成 relatedCharacters + relatedTerms，
+    // 因为三本书里同一字段名有两种语义（西游/三国指人物、红楼指术语）。
+    // 这个 mutant 守住「旧字段不能再回来」——否则语义分裂会静默复发。
+    const dir2 = makeMinimal('g2-mutant-old-related', (d) => {
+      writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'sunwukong', name: '孙悟空', kind: '主角', canon: '底本', edition: '世德堂本', summary: 'x', relations: [] },
+]`))
+      writeData(d, 'data/lore.js', `export const GLOSSARY = [
+  { id: 'g1', term: '甲', category: '乙', canon: ['底本'], edition: '甲本', definition: 'x', detail: 'x', related: ['sunwukong'], verified: true },
+]`)
+    })
+    await check('G2', 'mutant(glossary 用回旧 related 字段)', run, ctxFor(dir2), true)
   }
 
   // ── G3 id ──────────────────────────────────────────────────
@@ -1268,7 +1281,7 @@ export const ARTIFACTS = [
 ]
 export const GLOSSARY = [
   { id: 'g1', term: '术语', termEn: 'Term', category: '结构', canon: ['底本'], edition: '甲本',
-    definition: 'x', detail: 'x', related: ['sunwukong'], verified: true },
+    definition: 'x', detail: 'x', relatedCharacters: ['sunwukong'], verified: true },
 ]
 export const QUOTES = [
   { id: 'q1', text: '引文', textEn: 'Quote', speaker: 'sunwukong', context: 'x',

@@ -32,6 +32,7 @@
 | [0023](0023-hongloumeng-panci-mapping.md) | 红楼梦开工：判词-命运映射兑现（诚实边界第 7 条「仍拒绝」→「已兑现」） | 已采纳 | 2026-12-03 |
 | [0024](0024-panel-works-plot-panci.md) | 面板补三处「有数据没入口」：判词三段式 / 版本页 / 情节页 | 已采纳 | 2026-12-03 |
 | [0025](0025-themes-debate-and-ask.md) | 体验层第一刀：议题辩论化（三立场并排 + 可选 + 反方反驳）+ 问答入口 | 已采纳 | 2026-12-03 |
+| [0026](0026-lore-enrichment-and-semantic-split.md) | 概念页丰富化 + 修一处语义分裂（`glossary.related` 拆成 `relatedCharacters` / `relatedTerms`） | 已采纳 | 2026-12-03 |
 
 ## 2. 何时必须写 ADR
 
