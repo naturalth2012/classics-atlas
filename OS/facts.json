@@ -106,10 +106,14 @@
     {
       "id": "hongloumeng",
       "name": "红楼梦",
-      "scope": "advisory",
+      "scope": "enforce",
       "paradigm": "relation-community",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_note": "2026-12-03 开工，转 enforce。",
+      "dataModules": [
+        "data/hongloumeng/index.js"
+      ],
+      "claimsFile": "README-hongloumeng.md"
     },
     {
       "id": "liaozhai",
@@ -171,7 +175,8 @@
       "three-body-atlas": 0.02,
       "middle-earth-atlas": 0.02,
       "xiyouji": 0.35,
-      "sanguo": 0.35
+      "sanguo": 0.35,
+      "hongloumeng": 0
     }
   },
   "denominators": {

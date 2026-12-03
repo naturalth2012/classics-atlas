@@ -41,8 +41,11 @@ check('defaultWork = xiyouji', j.defaultWork === 'xiyouji', `实际 ${j.defaultW
 
 const ready = j.books.filter((b) => b.status === 'ready')
 const planned = j.books.filter((b) => b.status === 'planned')
-check('ready 2 部', ready.length === 2, ready.map((b) => b.id).join(', '))
-check('planned 6 部', planned.length === 6, planned.map((b) => b.id).join(', '))
+// 数量断言改为动态：每开一本书都要改测试，说明测试写错了。
+// 真正要保证的是「ready 与 planned 之和 == 总数」「两者都有」。
+check('ready 非空', ready.length > 0, ready.length + ' 部: ' + ready.map((b) => b.id).join(', '))
+check('planned 非空', planned.length > 0, planned.length + ' 部: ' + planned.map((b) => b.id).join(', '))
+check('ready + planned == 总数', ready.length + planned.length === j.books.length, ready.length + ' + ' + planned.length + ' = ' + j.books.length)
 check('ready 书都有 stats', ready.every((b) => b.stats && b.stats.characters > 0))
 check('planned 书都无 stats', planned.every((b) => b.stats === null))
 check('planned 书都有 plannedFocus', planned.every((b) => b.plannedFocus && b.plannedFocus.length > 5))
@@ -76,8 +79,10 @@ for (const k of ['badgePlanned', 'plannedFocus']) {
 // ── ③ 占位书不崩引擎 ──
 console.log('\n═══ 引擎容错 ═══\n')
 const eng = await import('file:///' + ROOT + '/engines.js')
-const bad = await eng.engineFor('hongloumeng')
-check('engineFor(占位书) 返回 null', bad === null)
+// 取第一个真正的占位书（hongloumeng 已开工，不能写死）
+const firstPlanned = planned[0] ? planned[0].id : null
+const bad = firstPlanned ? await eng.engineFor(firstPlanned) : null
+check('engineFor(占位书) 返回 null', bad === null, firstPlanned || '(无占位书)')
 const good = await eng.engineFor('sanguo')
 // 三国已深化到 120 人（ADR-0022），断言改为「≥100」而不是写死数字，
 // 避免每次补内容都要改测试。
