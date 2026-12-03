@@ -181,6 +181,23 @@ const cl = fs.readFileSync('D:/DeepSeekBook/plugins/classics/client.js', 'utf8')
 check('client 有前缀去重逻辑', /\^\(出处\|拆字\|预言\|应验\|备注\)/.test(cl) || cl.includes('出处|拆字|预言|应验|备注'),
   'jcp-panci-line 分支')
 
+
+// ── 7. tab 注册与渲染分支必须成对（2026-12-03 实测缺陷）──
+// 我插入 plot 块时拿 works 块当锚点，把 works 的代码体替换掉了，
+// 结果 works 注册进 TABS 却没有渲染分支 —— 点进去是空白。
+// 探针此前只验数据，不验「每个 tab 是否真的有渲染代码」，漏掉了这个。
+console.log('\n【7】tab 注册 ↔ 渲染分支')
+const clSrc = fs.readFileSync('D:/DeepSeekBook/plugins/classics/client.js', 'utf8')
+const registered = [...clSrc.matchAll(/TABS\.push\(\['([a-z]+)'/g)].map((m) => m[1])
+const branched = new Set([...clSrc.matchAll(/tab === '([a-z]+)'/g)].map((m) => m[1]))
+// overview 是默认分支，写法不同，单独算
+branched.add('overview')
+const missing = registered.filter((t) => !branched.has(t))
+check('每个注册的 tab 都有渲染分支', missing.length === 0,
+  missing.length ? '缺分支: ' + missing.join(', ') : `${registered.length} 个 tab 全部有分支`)
+check('works 有渲染分支', branched.has('works'), branched.has('works') ? '✓' : '✗')
+check('plot 有渲染分支', branched.has('plot'), branched.has('plot') ? '✓' : '✗')
+
 console.log(`\n${'═'.repeat(50)}`)
 console.log(`${pass} 项通过，${fail} 项失败`)
 process.exit(fail ? 1 : 0)

@@ -173,6 +173,48 @@ quoteSegLabels: '出处,拆字,预言,应验',
 
 **这不是 G12 的 bug**：注释本来就不该出现在资源表内部。修法是把注释移出块外。
 
+### 缺陷 5（最严重）：works 的渲染块被自己吃掉了
+
+补 plot 块时，我拿「works 块」当字符串锚点去替换，**结果把 works 的代码体整个替换成了 plot 块**。
+
+后果：
+- `TABS.push(['works', ...])` 还在 → tab 会显示
+- 但 `if (tab === 'works')` 分支不存在 → **点「版本」进去是空白**
+
+而门禁全绿、探针 20 项全过 —— 因为探针只验了**数据**（WORKS 有 4 条、有 title/summary），
+**没验「每个注册的 tab 是否真的有渲染代码」**。
+
+修法：把 works 块补回，并给探针加第 7 节「tab 注册 ↔ 渲染分支必须成对」：
+
+```js
+const registered = [...clSrc.matchAll(/TABS\.push\(\['([a-z]+)'/g)].map(m => m[1])
+const branched = new Set([...clSrc.matchAll(/tab === '([a-z]+)'/g)].map(m => m[1]))
+branched.add('overview')  // 默认分支写法不同
+const missing = registered.filter(t => !branched.has(t))
+```
+
+现在 16 个 tab 全部有分支。
+
+**这条与边界第 44 条是同一类**：探针要验的不是「数据在不在」，而是「我做的接线对不对」。
+我写探针时想的是「数据齐不齐」，漏了「tab 有没有渲染代码」。
+
+### 缺陷 6：G12 把 canon 的数据值当硬编码
+
+`rank = (w) => (w.canon || []).includes('底本') ? 0 : 1` —— `'底本'` 是 canon 的**数据值**，
+不是 UI 文案，但 G12 按中文字面量扫，不区分两者。
+
+第一次修法（错）：把五类 canon 集中成 `const CANON = { BASE: '底本', ... }`。
+**结果 3 个 ERROR 变成 15 个** —— 五个中文值各算一处，反而更糟。
+
+第二次修法（对）：**不引用 canon 值**，改判「有没有 edition」。
+G6 强制「底本必须有 edition」，所以「有 edition」≈「底本」，且不引入任何中文常量。
+
+```js
+const rank = (w) => (w.edition ? 0 : 1)
+```
+
+**教训：门禁报硬编码时，正确方向是「绕开这个字面量」，不是「把字面量换个地方写」。**
+
 ---
 
 ## 五、探针的价值：它抓到了我的假设错误

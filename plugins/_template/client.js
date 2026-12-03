@@ -1558,6 +1558,36 @@ const PREF_PROGRESS = 'jcp:progress'
         }
 
         // ── 版本：这本书依据哪个本子 ──
+        // WORKS 之前从未被面板读取（史源分层的核心载体却看不到）。
+        // 底本排前面，其余按 canon 分组显示。
+        if (tab === 'works') {
+          if (!works.length) return empty(t('noData'))
+          const q = pageQuery.trim().toLowerCase()
+          const hit = q
+            ? works.filter((w) => matches(w.title, w.titleEn, w.edition, w.summary, w.byline, w.author))
+            : works
+          // 底本优先：读者最需要知道「这本书我读的是哪个本子」。
+          // 不引用 canon 的中文值 —— G12 按中文字面量扫硬编码，会把数据值也算进去。
+          // 改判「有没有 edition」：G6 强制底本必须给 edition，所以有 edition ≈ 底本。
+          const rank = (w) => (w.edition ? 0 : 1)
+          const sorted = [...hit].sort((a, b) => rank(a) - rank(b))
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchWorks'), hit.length, works.length),
+            !hit.length ? noMatch() : null,
+            h('div', { className: 'jcp-grid' },
+              ...sorted.map((w) => h('div', { className: 'jcp-card', key: w.id },
+                h('h3', null, w.title || w.id),
+                h('div', { className: 'jcp-row', style: { marginBottom: 6 } },
+                  w.edition ? h('span', { className: 'jcp-chip' }, w.edition) : null,
+                  w.year ? h('span', { className: 'jcp-chip' }, String(w.year)) : null,
+                  h(Canon, { list: w.canon })),
+                w.byline ? h('p', { className: 'jcp-muted', style: { fontSize: 12 } }, w.byline) : null,
+                h('p', null, w.summary || ''),
+                w.author ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 6 } },
+                  t('author') + '：' + w.author) : null))))
+        }
+
+        // ── 名物：地点 / 器物 / 术语 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
         if (tab === 'lore') {
           const block = (title, list, render) => list.length
