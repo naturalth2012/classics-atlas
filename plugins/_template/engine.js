@@ -427,6 +427,127 @@ function characterDetail(query, { maxTier } = {}) {
     }))
   }
 
+  /**
+   * 测验题（确定性生成，不随机、不落盘）。
+   *
+   * 为什么确定性：随机题无法写进文档、无法复现 bug，也不符合本项目「可复核」的原则。
+   * 按数据顺序 + 固定步长取题，每次打开完全一致。
+   *
+   * 四类：势力归属 / 术语释义 / 结局判断（仅西游有 outcome） / 史源对照（三国/红楼）。
+   * 干扰项按「长度相近」筛选，避免「最长的那个是答案」这类一眼看穿的题。
+   *
+   * 每题带 evidence —— 答完显示依据，让它成为「读懂没有」的检验，不是背选择题。
+   */
+  function quiz({ limit = 4 } = {}) {
+    const out = []
+    const take = Math.max(1, Math.min(8, Number(limit) || 4))
+    const OUTCOME_ZH = {
+      slain: '被打死', taken: '被原主收走', converted: '被收编',
+      escaped: '逃走', unknown: '原著未明写',
+    }
+
+    // 统一展示长度：超过 n 字截断加省略号，避免长短成为答题线索。
+    const clip = (text, n) => {
+      const s = String(text || '')
+      return s.length <= n ? s : s.slice(0, n) + '…'
+    }
+
+    // 干扰项：按与正确答案的长度差排序，取最近的 3 个
+    const distract = (correctText, pool, n) => {
+      const target = String(correctText || '').length
+      const scored = pool
+        .map((x) => ({ x, d: Math.abs(String(x.text || '').length - target) }))
+        .filter((o) => o.x.text && o.x.text !== correctText && o.x.id)
+        .sort((a, b) => a.d - b.d || String(a.x.id).localeCompare(String(b.x.id)))
+      const picked = []
+      const seen = new Set([correctText])
+      for (const o of scored) {
+        if (seen.has(o.x.text)) continue
+        seen.add(o.x.text)
+        picked.push(o.x)
+        if (picked.length >= n) break
+      }
+      return picked
+    }
+
+    // mk：组装一道四选一。
+    // 答案位置按「已出题数 % 4」确定性轮转 —— 固定、可复核，但不会全挤在第一位。
+    // 2026-12-03 探针抓到：原来按 id 排序让 'ans' 恒在第一位，成了位置偏差。
+    const mk = (id, type, question, answerText, pool, evidence) => {
+      const opts = distract(answerText, pool, 3)
+      if (opts.length < 3) return null // 干扰项不足 3 个就不出题（宁缺毋滥）
+      const at = out.length % 4
+      const all = [...opts.slice(0, at), { id: 'ans', text: answerText }, ...opts.slice(at)]
+      return { id, type, question, options: all, answerId: 'ans', evidence }
+    }
+
+    // ── 题型 1：势力归属 ──
+    const facIds = FACTIONS.map((f) => f.id)
+    const facPool = FACTIONS.map((f) => ({ id: f.id, text: f.name || f.id }))
+    let n1 = 0
+    for (const c of CHARACTERS) {
+      if (n1 >= take) break
+      if (!c.faction || !facIds.includes(c.faction)) continue
+      const f = FACTIONS.find((x) => x.id === c.faction)
+      const q = mk('q-fac-' + c.id, 'faction', '「' + c.name + '」属于哪一方？',
+        f?.name || c.faction, facPool,
+        c.name + '：' + (c.summary || '') + '（属于：' + (f?.name || c.faction) + '，faction=' + c.faction + '）')
+      if (q) { out.push(q); n1++ }
+    }
+
+    // ── 题型 2：术语释义 ──
+    const glPool = GLOSSARY.filter((g) => g.id && g.definition).map((g) => ({ id: g.id, text: g.definition }))
+    let n2 = 0
+    for (const g of GLOSSARY) {
+      if (n2 >= take) break
+      if (!g.id || !g.definition || !g.term) continue
+      const q = mk('q-gloss-' + g.id, 'glossary', '术语「' + g.term + '」指的是什么？',
+        g.definition, glPool,
+        g.term + '：' + g.definition + (g.detail ? '｜考据：' + g.detail : ''))
+      if (q) { out.push(q); n2++ }
+    }
+
+    // ── 题型 3：结局判断（只有西游有 outcome）──
+    const outPool = Object.entries(OUTCOME_ZH).map(([k, v]) => ({ id: k, text: v }))
+    let n3 = 0
+    for (const c of CHARACTERS) {
+      if (n3 >= take) break
+      if (!c.outcome || !OUTCOME_ZH[c.outcome]) continue
+      const q = mk('q-out-' + c.id, 'outcome', '妖魔「' + c.name + '」的最终结局是？',
+        OUTCOME_ZH[c.outcome], outPool,
+        c.name + '：' + (c.fate || c.summary || '') + '（结局：' + OUTCOME_ZH[c.outcome] + '，outcome=' + c.outcome + '）')
+      if (q) { out.push(q); n3++ }
+    }
+
+    // ── 题型 4：史源对照（三国/红楼）──
+    const diffs = DIFFERENCES.filter((d) => d.versionA && d.versionB && d.labelA && d.labelB)
+    if (diffs.length >= 4) {
+      // A+B 合并池：选项都是「某一侧的说法」，不区分哪一侧。
+      // 同一 topic 的另一侧天然是好干扰项（同题不同版本）。
+      const poolAll = diffs.flatMap((d) => [
+        { id: d.id + '-a', text: d.versionA },
+        { id: d.id + '-b', text: d.versionB },
+      ])
+      let n4 = 0
+      for (const d of diffs) {
+        if (n4 >= take) break
+        const useA = n4 % 2 === 0
+        const answerText = useA ? d.versionA : d.versionB
+        const label = useA ? d.labelA : d.labelB
+        const q = mk('q-diff-' + d.id + '-' + (useA ? 'a' : 'b'), 'source',
+          '关于「' + d.topic + '」，' + label + '这一侧是怎么说的？',
+          // 史源题选项统一截断到 28 字 —— 原文长短不一，不截断会让「最长的那个是答案」成为线索。
+          // evidence 里保留完整原文，截断只影响选项展示。
+          clip(answerText, 28), poolAll.map((o) => ({ ...o, text: clip(o.text, 28) })),
+          d.topic + '｜' + d.labelA + '：' + d.versionA + '｜' + d.labelB + '：' + d.versionB +
+            (d.impact ? '｜影响：' + d.impact : ''))
+        if (q) { out.push(q); n4++ }
+      }
+    }
+
+    return out
+  }
+
   function levels() {
     return [...LEVELS].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
@@ -648,7 +769,7 @@ function characterDetail(query, { maxTier } = {}) {
     paradigm: data.paradigm,
     counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
-    detailAny, searchAny, timeline, plot, paths, levels, themes, differences,
+    detailAny, searchAny, timeline, plot, paths, quiz, levels, themes, differences,
     characterJourney, tierSummary, ask, suggestions, compute,
     factionDetail, factionOverview,
   }
@@ -679,6 +800,7 @@ export const searchAny = (...a) => defaultEngine.searchAny(...a)
 export const timeline = (...a) => defaultEngine.timeline(...a)
 export const plot = (...a) => defaultEngine.plot(...a)
 export const paths = (...a) => defaultEngine.paths(...a)
+export const quiz = (...a) => defaultEngine.quiz(...a)
 export const levels = (...a) => defaultEngine.levels(...a)
 export const themes = (...a) => defaultEngine.themes(...a)
 export const differences = (...a) => defaultEngine.differences(...a)

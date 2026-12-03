@@ -338,6 +338,58 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 测验（2026-12-03 P1）────────────────────────────────
+       题目确定性生成，进度不落地。答完必须显示依据。 */
+    .jcp-quiz { display: flex; flex-direction: column; gap: 14px; }
+    .jcp-quiz-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .jcp-quiz-progress { font-size: 12px; opacity: .6; letter-spacing: .05em; }
+    .jcp-quiz-type { font-size: 11px; padding: 2px 8px; border-radius: 10px;
+      background: color-mix(in srgb, #c8843c 14%, transparent); color: #c8843c; }
+    .jcp-quiz-q { margin: 0; font-size: 15.5px; line-height: 1.6; }
+    .jcp-quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .jcp-quiz-opt {
+      appearance: none; font: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 13px; border-radius: 9px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+      font-size: 13px; line-height: 1.65;
+    }
+    .jcp-quiz-opt:hover:not(:disabled) {
+      border-color: color-mix(in srgb, #c8843c 50%, transparent);
+    }
+    .jcp-quiz-opt:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-quiz-opt:disabled { cursor: default; }
+    .jcp-quiz-opt.right { border-color: #4a9a6a; background: color-mix(in srgb, #4a9a6a 10%, transparent); }
+    .jcp-quiz-opt.wrong { border-color: #c05a5a; background: color-mix(in srgb, #c05a5a 10%, transparent); }
+    .jcp-quiz-mark { flex: 0 0 14px; font-weight: 700; color: #4a9a6a; }
+    .jcp-quiz-opt.wrong .jcp-quiz-mark { color: #c05a5a; }
+
+    .jcp-quiz-evidence {
+      padding: 12px 14px; border-radius: 9px;
+      border-left: 3px solid #c8843c;
+      background: color-mix(in srgb, #c8843c 6%, transparent);
+    }
+    .jcp-quiz-ev-head { font-size: 12px; font-weight: 700; color: #c8843c; margin-bottom: 6px; }
+    .jcp-quiz-evidence p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.8; opacity: .92; }
+    .jcp-quiz-next, .jcp-quiz-restart {
+      appearance: none; font: inherit; cursor: pointer;
+      padding: 6px 14px; border-radius: 7px; color: inherit;
+      border: 1px solid var(--dsw-alias-border-l1);
+      background: var(--dsw-alias-bg-layer-2); font-size: 12.5px;
+    }
+    .jcp-quiz-next:focus-visible, .jcp-quiz-restart:focus-visible { outline: 2px solid currentColor; }
+
+    .jcp-quiz-result { text-align: center; padding: 30px 10px; display: flex;
+      flex-direction: column; align-items: center; gap: 12px; }
+    .jcp-quiz-score { font-size: 34px; font-weight: 700; color: #c8843c; letter-spacing: .04em; }
+    .jcp-quiz-verdict { font-size: 13px; opacity: .8; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-quiz-opt:hover:not(:disabled) { border-color: var(--dsw-alias-border-l1); }
+    }
+
     /* ── 导读（2026-12-03 P1，人民史观）──────────────────────
        不做进度勾选：名著不是待办清单。
        重点在「为什么这样读」——why 是这一步的全部价值。 */
@@ -673,6 +725,19 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        quiz: '测验',
+        quizType_faction: '势力归属',
+        quizType_glossary: '术语释义',
+        quizType_outcome: '妖怪结局',
+        quizType_source: '史源对照',
+        quizRight: '答对了。依据：',
+        quizWrong: '再看看。依据：',
+        quizNext: '下一题 →',
+        quizFinish: '看结果 →',
+        quizPerfect: '全对。你已经把这本书的骨架记住了。',
+        quizOk: '不错。答错的题，依据都在上面。',
+        quizRetry: '这几题值得再看一遍——不是为了记住答案，是为了理解依据。',
+        quizRestart: '再来一次',
         guides: '导读',
         guideStanceTitle: '这套导读的立场',
         guideStanceBody: '这里用的是人民史观：不问「谁赢了」，问「谁在劳动、谁承担代价、这套秩序靠谁维持」。每条路径是一种读法，不是标准答案——你可以不同意，但你应该知道自己在读谁的解释。',
@@ -867,6 +932,19 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        quiz: 'Quiz',
+        quizType_faction: 'Allegiance',
+        quizType_glossary: 'Term',
+        quizType_outcome: 'Demon fate',
+        quizType_source: 'Source versions',
+        quizRight: 'Correct. Evidence:',
+        quizWrong: 'Not quite. Evidence:',
+        quizNext: 'Next →',
+        quizFinish: 'See result →',
+        quizPerfect: 'All correct. You have the skeleton of this book.',
+        quizOk: 'Good. The evidence for any miss is above.',
+        quizRetry: 'Worth another look — not to memorize answers, but to understand the evidence.',
+        quizRestart: 'Try again',
         guides: 'Guides',
         guideStanceTitle: 'The stance behind these guides',
         guideStanceBody: 'These read through a people\'s-history lens: instead of "who won", ask who laboured, who paid the price, and who kept this order running. Each path is one reading, not the answer — you may disagree, but you should know whose interpretation you are reading.',
@@ -1314,6 +1392,7 @@ const PREF_PROGRESS = 'jcp:progress'
       if (plots.length) TABS.push(['plot', t('plot')])
       // 问答页：工具早已存在，之前只缺面板入口
       TABS.push(['ask', t('ask')])
+  TABS.push(['quiz', t('quiz')])
       if (places.length || artifacts.length || glossary.length) TABS.push(['lore', t('lore')])
       if (levels.length) TABS.push(['levels', t('levels')])
 
@@ -2022,6 +2101,10 @@ const PREF_PROGRESS = 'jcp:progress'
 
         // ── 名物：地点 / 器物 / 术语 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
+        if (tab === 'quiz') {
+          return h(QuizView, { t, workId })
+        }
+
         if (tab === 'lore') {
           // 概念页三类各有自己的关联字段与类型维度：
           //   地点 → characters（谁在这里）   type（山/城/关/渡）
@@ -2338,6 +2421,80 @@ const PREF_PROGRESS = 'jcp:progress'
      * 布局在 useMemo 里跑一次，拖拽不会和物理打架
      * （这个做法取自 three-body-atlas 的 GraphTab）。
      */
+    /**
+     * 测验视图。
+     * 题目由 engine.quiz() 确定性生成，组件只管交互与计分。
+     * 进度不落地（与导读一致）—— 本次会话内的计数，刷新即重置。
+     */
+    function QuizView(props) {
+      const { t, workId } = props
+      const [qs, setQs] = React.useState(null)
+      const [cur, setCur] = React.useState(0)
+      const [picked, setPicked] = React.useState('')
+      const [score, setScore] = React.useState(0)
+      const [err, setErr] = React.useState(null)
+
+      React.useEffect(() => {
+        let alive = true
+        setQs(null); setCur(0); setPicked(''); setScore(0); setErr(null)
+        getJSON('/quiz/' + encodeURIComponent(workId))
+          .then((d) => { if (alive) setQs(d.questions || []) })
+          .catch((e) => { if (alive) setErr(e.message) })
+        return () => { alive = false }
+      }, [workId])
+
+      if (err) return h('div', { className: 'jcp-quiz' }, h('p', { className: 'jcp-err' }, err.message || String(err)))
+      if (!qs) return h('div', { className: 'jcp-quiz' }, h('p', null, t('loading')))
+      if (!qs.length) return h('div', { className: 'jcp-quiz' }, h('p', null, t('noData')))
+
+      const q = qs[cur]
+      const done = cur >= qs.length
+      const ans = q && q.options.find((o) => o.id === q.answerId)
+      const isRight = picked === (q && q.answerId)
+
+      const pick = (id) => {
+        if (picked) return // 一题只能选一次
+        setPicked(id)
+        if (id === q.answerId) setScore((s) => s + 1)
+      }
+      const next = () => { setCur((i) => i + 1); setPicked('') }
+      const restart = () => { setCur(0); setPicked(''); setScore(0) }
+
+      if (done) {
+        return h('div', { className: 'jcp-quiz' },
+          h('div', { className: 'jcp-quiz-result' },
+            h('div', { className: 'jcp-quiz-score' }, score + ' / ' + qs.length),
+            h('div', { className: 'jcp-quiz-verdict' },
+              score === qs.length ? t('quizPerfect') : score >= qs.length / 2 ? t('quizOk') : t('quizRetry')),
+            h('button', { className: 'jcp-quiz-restart', onClick: restart }, t('quizRestart'))))
+      }
+
+      return h('div', { className: 'jcp-quiz' },
+        h('div', { className: 'jcp-quiz-head' },
+          h('span', { className: 'jcp-quiz-progress' }, (cur + 1) + ' / ' + qs.length),
+          h('span', { className: 'jcp-quiz-type' }, t('quizType_' + q.type))),
+        h('h3', { className: 'jcp-quiz-q' }, q.question),
+        h('div', { className: 'jcp-quiz-opts' },
+          ...q.options.map((o) => {
+            const chosen = picked === o.id
+            const right = o.id === q.answerId
+            const cls = 'jcp-quiz-opt' + (picked ? (right ? ' right' : chosen ? ' wrong' : '') : '')
+            return h('button', {
+              className: cls, key: o.id, disabled: !!picked,
+              onClick: () => pick(o.id),
+            },
+              h('span', { className: 'jcp-quiz-mark' }, picked ? (right ? '✓' : chosen ? '✗' : '') : ''),
+              h('span', null, o.text))
+          })),
+        picked
+          ? h('div', { className: 'jcp-quiz-evidence' },
+              h('div', { className: 'jcp-quiz-ev-head' }, isRight ? t('quizRight') : t('quizWrong')),
+              h('p', null, q.evidence),
+              h('button', { className: 'jcp-quiz-next', onClick: next },
+                cur + 1 === qs.length ? t('quizFinish') : t('quizNext')))
+          : null)
+    }
+
     function GraphView(props) {
       const { t, workId, factionColor, factions, chars } = props
       const [graph, setGraph] = React.useState(null)

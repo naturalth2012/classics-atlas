@@ -88,6 +88,7 @@ export const TIERS_PATH = opPath('tiers')
 export const ASK_PATH = opPath('ask')
 // 阅读路径（人民史观导读）。用 guides 而非 paths，避免与 PATH_PATH（两人最短关系路径）混淆。
 export const GUIDES_PATH = opPath('guides')
+export const QUIZ_PATH = opPath('quiz')
 
 const textOutput = {
   schema: { type: 'object', properties: { text: { type: 'string' } }, additionalProperties: true },
@@ -420,6 +421,34 @@ export function apply(ctx, config = {}) {
         return { text: got.engine.ask(args.question).text }
       },
     }, 'ask')
+
+    register({
+      name: 'classics_quiz',
+      description: '测验题：从已有数据确定性生成四选一题目（势力归属/术语释义/妖怪结局/史源对照），'
+        + '每题附 evidence 依据。题目固定不随机，可复核。答完显示依据以检验理解，不是背诵。',
+      parameters: {
+        type: 'object',
+        properties: {
+          work: WORK_PROP,
+          limit: { type: 'number', description: '每类题数，1-8，默认 4' },
+        },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const list = got.engine.quiz({ limit: args.limit })
+        if (!list.length) return { text: '这本书的数据不足以生成测验题。' }
+        const lines = []
+        for (const q of list) {
+          lines.push(q.question)
+          for (const o of q.options) lines.push('  ' + (o.id === q.answerId ? '✓' : ' ') + ' ' + o.text.slice(0, 60))
+          lines.push('  依据：' + q.evidence.slice(0, 120))
+          lines.push('')
+        }
+        return { text: lines.join('\n').trim() }
+      },
+    }, 'quiz')
 
     register({
       name: 'classics_guides',
@@ -802,6 +831,7 @@ const OPS = {
   }),
   plot: (e) => ({ plots: e.plot({}) }),
   guides: (e, p) => ({ guides: e.paths({ maxTier: p.get('maxTier') }) }),
+  quiz: (e, p) => ({ questions: e.quiz({ limit: p.get('limit') }) }),
   levels: (e) => ({ levels: e.levels() }),
   themes: (e) => ({ themes: e.themes() }),
   differences: (e) => ({ differences: e.differences() }),
