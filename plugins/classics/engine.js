@@ -57,6 +57,8 @@ export function createEngine(data = {}) {
   const GLOSSARY = data.GLOSSARY ?? []
   const QUOTES = data.QUOTES ?? []
   const PLOT = data.PLOT ?? []
+  // 2026-12-03：阅读路径（人民史观导读）。数据里是手写策展，steps[].why 是散文。
+  const PATHS = data.PATHS ?? []
   const LEVELS = data.LEVELS ?? []
   const DIFFERENCES = data.DIFFERENCES ?? []
   const THEMES = data.THEMES ?? []
@@ -119,6 +121,7 @@ export function createEngine(data = {}) {
       eras: ERAS.length,
       levels: LEVELS.length,
       themes: THEMES.length,
+      paths: PATHS.length,
       differences: DIFFERENCES.length,
       factions: FACTIONS.length,
     }
@@ -147,6 +150,8 @@ export function createEngine(data = {}) {
       // 2026-12-03：bundle 此前不含 plot，而 engine.plot() 与 /plot 路由都有它。
       // 面板走 /bundle 就永远看不到情节页 —— 能力建了但取不到数据。
       plot: plot({ maxTier: tier }),
+      // 2026-12-03：阅读路径。与 plot 同样，bundle 漏一次面板就取不到（边界第 40 条）。
+      paths: paths({ maxTier: tier }),
     }
   }
 
@@ -373,6 +378,55 @@ function characterDetail(query, { maxTier } = {}) {
     }))
   }
 
+  /**
+   * 阅读路径。
+   *
+   * 数据是手写的策展（PATHS），每步的 why 是散文 —— 机器写不出来。
+   * 这里只做三件事：把 work id 解析成标题、算该 work 有多少人物与事件、按档位遮蔽。
+   *
+   * 不硬编码作品名：一个 work id 解析不到就保留原 id 并标记 unknown，
+   * 这样加新书时路径照样能显示，不会整块消失。
+   */
+  function paths({ maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    return PATHS.map((p) => ({
+      id: p.id,
+      icon: p.icon || '',
+      name: p.name,
+      nameEn: p.nameEn || '',
+      blurb: p.blurb || '',
+      steps: (p.steps ?? []).map((step, index) => {
+        const work = INDEX.works.get(step.work)
+        // 该底本下有多少人物 / 事件 —— 让「这一步有多少可看」有数字，不是空话
+        const cast = work
+          ? CHARACTERS.filter((c) => {
+              const w = c.works
+              if (Array.isArray(w)) return w.includes(step.work)
+              if (w && typeof w === 'object') return Boolean(w[step.work])
+              return c.firstWork === step.work
+            }).length
+          : 0
+        const eventCount = EVENTS.filter((e) => (e.works || []).includes(step.work)).length
+        return {
+          index: index + 1,
+          work: step.work,
+          title: work ? work.title : step.work,
+          kind: work ? work.kind : '',
+          year: work ? work.year : null,
+          canon: work ? work.canon : [],
+          edition: work ? work.edition : '',
+          why: step.why || '',
+          cast,
+          eventCount,
+          // 本项目的档位来自 works[].tier（若数据里有），没有就不遮蔽。
+          // 三体的 tierOfWork(workId) 在这里不存在 —— 那是按作品推导档位的另一套机制。
+          locked: work && typeof work.tier === 'number' ? work.tier > tier : false,
+          unknown: !work,
+        }
+      }),
+    }))
+  }
+
   function levels() {
     return [...LEVELS].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
@@ -594,7 +648,7 @@ function characterDetail(query, { maxTier } = {}) {
     paradigm: data.paradigm,
     counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
-    detailAny, searchAny, timeline, plot, levels, themes, differences,
+    detailAny, searchAny, timeline, plot, paths, levels, themes, differences,
     characterJourney, tierSummary, ask, suggestions, compute,
     factionDetail, factionOverview,
   }
@@ -624,6 +678,7 @@ export const detailAny = (...a) => defaultEngine.detailAny(...a)
 export const searchAny = (...a) => defaultEngine.searchAny(...a)
 export const timeline = (...a) => defaultEngine.timeline(...a)
 export const plot = (...a) => defaultEngine.plot(...a)
+export const paths = (...a) => defaultEngine.paths(...a)
 export const levels = (...a) => defaultEngine.levels(...a)
 export const themes = (...a) => defaultEngine.themes(...a)
 export const differences = (...a) => defaultEngine.differences(...a)

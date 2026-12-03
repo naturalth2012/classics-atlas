@@ -86,6 +86,8 @@ export const DIFFERENCES_PATH = opPath('differences')
 export const JOURNEY_PATH = opPath('journey')
 export const TIERS_PATH = opPath('tiers')
 export const ASK_PATH = opPath('ask')
+// 阅读路径（人民史观导读）。用 guides 而非 paths，避免与 PATH_PATH（两人最短关系路径）混淆。
+export const GUIDES_PATH = opPath('guides')
 
 const textOutput = {
   schema: { type: 'object', properties: { text: { type: 'string' } }, additionalProperties: true },
@@ -418,6 +420,36 @@ export function apply(ctx, config = {}) {
         return { text: got.engine.ask(args.question).text }
       },
     }, 'ask')
+
+    register({
+      name: 'classics_guides',
+      description: '阅读路径（导读）。每条路径是一种有立场的读法，每步的 why 说明「为什么读这一段」。'
+        + '西游记 / 三国演义 / 红楼梦各有三条，立场为人民史观：'
+        + '看谁在劳动、谁承担代价、这套秩序靠谁维持。'
+        + '数据是手写策展，不是算法生成。',
+      parameters: {
+        type: 'object',
+        properties: { work: WORK_PROP },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const list = got.engine.paths({})
+        if (!list.length) return { text: '这本书还没有阅读路径。' }
+        const lines = []
+        for (const p of list) {
+          lines.push(`${p.icon} ${p.name}${p.nameEn ? ' / ' + p.nameEn : ''}`)
+          if (p.blurb) lines.push('  ' + p.blurb)
+          for (const st of p.steps) {
+            lines.push(`  ${st.index}. ${st.title}（${st.cast} 人 / ${st.eventCount} 事件）`)
+            if (st.why) lines.push('     ' + st.why)
+          }
+          lines.push('')
+        }
+        return { text: lines.join('\n').trim() }
+      },
+    }, 'guides')
 
     register({
       name: 'classics_compute',
@@ -769,6 +801,7 @@ const OPS = {
     maxTier: p.get('maxTier'),
   }),
   plot: (e) => ({ plots: e.plot({}) }),
+  guides: (e, p) => ({ guides: e.paths({ maxTier: p.get('maxTier') }) }),
   levels: (e) => ({ levels: e.levels() }),
   themes: (e) => ({ themes: e.themes() }),
   differences: (e) => ({ differences: e.differences() }),

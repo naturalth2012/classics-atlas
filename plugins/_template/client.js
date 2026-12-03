@@ -337,6 +337,88 @@ window.__ModuleLoader__.load({
       letter-spacing: .05em; opacity: .55; margin-bottom: 5px;
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
+
+    /* ── 导读（2026-12-03 P1，人民史观）──────────────────────
+       不做进度勾选：名著不是待办清单。
+       重点在「为什么这样读」——why 是这一步的全部价值。 */
+    .jcp-guides { display: flex; flex-direction: column; gap: 14px; }
+
+    .jcp-guide-note {
+      padding: 13px 15px; border-radius: 10px;
+      background: color-mix(in srgb, #c8843c 7%, transparent);
+      border-left: 3px solid #c8843c;
+    }
+    .jcp-guide-note-title {
+      font-size: 12px; font-weight: 700; letter-spacing: .05em;
+      color: #c8843c; margin-bottom: 6px;
+    }
+    .jcp-guide-note p { margin: 0; font-size: 12.5px; line-height: 1.8; opacity: .92; }
+
+    .jcp-guide {
+      border-radius: 10px;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid transparent;
+      overflow: hidden;
+    }
+    .jcp-guide.on { border-color: color-mix(in srgb, #c8843c 40%, transparent); }
+
+    .jcp-guide-head {
+      appearance: none; font: inherit; cursor: pointer; width: 100%;
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 15px; background: none; border: 0; color: inherit;
+      text-align: left;
+    }
+    .jcp-guide-head:hover { background: color-mix(in srgb, currentColor 4%, transparent); }
+    .jcp-guide-head:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+    .jcp-guide-icon { font-size: 19px; flex: 0 0 auto; line-height: 1; }
+    .jcp-guide-titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .jcp-guide-name { font-size: 14.5px; font-weight: 700; }
+    .jcp-guide-en { font-size: 11px; opacity: .5; letter-spacing: .03em; }
+    .jcp-guide-count { flex: 0 0 auto; font-size: 11.5px; opacity: .6; }
+    .jcp-guide-caret { flex: 0 0 auto; font-size: 15px; opacity: .5; width: 14px; text-align: center; }
+
+    .jcp-guide-blurb {
+      margin: 0; padding: 0 15px 13px 44px;
+      font-size: 12.5px; line-height: 1.75; opacity: .82;
+    }
+
+    .jcp-guide-steps {
+      padding: 4px 15px 15px 15px;
+      display: flex; flex-direction: column; gap: 0;
+      border-top: 1px solid var(--dsw-alias-border-l1);
+      margin-top: 2px;
+    }
+
+    .jcp-step { display: flex; gap: 12px; padding: 14px 0; }
+    .jcp-step + .jcp-step { border-top: 1px dashed var(--dsw-alias-border-l1); }
+
+    .jcp-step-num {
+      flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: color-mix(in srgb, #c8843c 16%, transparent);
+      color: #c8843c;
+    }
+    .jcp-step-body { flex: 1 1 auto; min-width: 0; }
+    .jcp-step-head {
+      display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .jcp-step-title { font-size: 13.5px; font-weight: 600; }
+    .jcp-step-meta { font-size: 11.5px; opacity: .55; margin-bottom: 7px; }
+    .jcp-step-why {
+      margin: 0; font-size: 13px; line-height: 1.85;
+      opacity: .93; white-space: pre-wrap;
+    }
+    .jcp-chip-warn {
+      color: #c8843c;
+      border-color: color-mix(in srgb, #c8843c 50%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-guide-head:hover { background: none; }
+    }
 `
 
     const PATH = '/plugins/__PLUGIN_ID__'
@@ -591,6 +673,13 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        guides: '导读',
+        guideStanceTitle: '这套导读的立场',
+        guideStanceBody: '这里用的是人民史观：不问「谁赢了」，问「谁在劳动、谁承担代价、这套秩序靠谁维持」。每条路径是一种读法，不是标准答案——你可以不同意，但你应该知道自己在读谁的解释。',
+        guideSteps: '步',
+        guideCast: '人',
+        guideEvents: '事件',
+        guideUnknownWork: '底本未登记',
       },
       en: {
         title: '__WORK_TITLE_EN__',
@@ -778,6 +867,13 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        guides: 'Guides',
+        guideStanceTitle: 'The stance behind these guides',
+        guideStanceBody: 'These read through a people\'s-history lens: instead of "who won", ask who laboured, who paid the price, and who kept this order running. Each path is one reading, not the answer — you may disagree, but you should know whose interpretation you are reading.',
+        guideSteps: 'steps',
+        guideCast: 'people',
+        guideEvents: 'events',
+        guideUnknownWork: 'edition not registered',
       },
     }
 
@@ -1075,6 +1171,8 @@ const PREF_PROGRESS = 'jcp:progress'
       const [loreArtType, setLoreArtType] = React.useState('')
       const [loreTermCat, setLoreTermCat] = React.useState('')
       const [loreFocus, setLoreFocus] = React.useState('')
+      // 导读：当前展开的路径 id（一次只看一条，避免九条路径一起铺开）
+      const [guideOpen, setGuideOpen] = React.useState('')
       const clearPageQuery = () => setPageQuery('')
       // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
       React.useEffect(() => { setPageQuery('') }, [tab])
@@ -1154,6 +1252,7 @@ const PREF_PROGRESS = 'jcp:progress'
       // WORKS 与 PLOT 此前从未被面板读取（2026-12-03 审计发现）。
       const works = data.works || []
       const plots = data.plot || []
+      const guides = data.paths || []
 
       const factionColor = new Map(factions.map((f) => [f.id, f.color]))
       const charName = new Map(chars.map((c) => [c.id, c.name]))
@@ -1192,7 +1291,9 @@ const PREF_PROGRESS = 'jcp:progress'
         h('button', { className: 'jcp-retry', onClick: clearPageQuery }, t('clearFilters')))
 
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
+      // 首屏是 overview；导读紧随其后 —— 读者看完概况，下一件事应该是「怎么读」。
       const TABS = [['overview', t('overview')]]
+      if (guides.length) TABS.push(['guides', t('guides')])
       if (chars.length) TABS.push(['characters', t('characters')])
       // P0：搜索与图谱不依赖具体数据量，有角色就有意义
       if (chars.length) TABS.push(['search', t('search')])
@@ -1371,6 +1472,50 @@ const PREF_PROGRESS = 'jcp:progress'
         }
 
         // ── 人物：卡片可点开，展开完整档案 ──
+        // ── 导读：阅读路径 ──
+        // 立场写在页面顶部，不藏在文档里。读者有权知道自己在读谁的解释。
+        if (tab === 'guides') {
+          if (!guides.length) return empty(t('noData'))
+          return h('div', { className: 'jcp-guides' },
+            h('div', { className: 'jcp-guide-note' },
+              h('div', { className: 'jcp-guide-note-title' }, t('guideStanceTitle')),
+              h('p', null, t('guideStanceBody'))),
+            ...guides.map((g) => {
+              const open = guideOpen === g.id
+              return h('div', { className: 'jcp-guide' + (open ? ' on' : ''), key: g.id },
+                h('button', {
+                  className: 'jcp-guide-head',
+                  'aria-expanded': open ? 'true' : 'false',
+                  onClick: () => setGuideOpen(open ? '' : g.id),
+                },
+                  h('span', { className: 'jcp-guide-icon' }, g.icon || '📖'),
+                  h('span', { className: 'jcp-guide-titles' },
+                    h('span', { className: 'jcp-guide-name' }, g.name || g.id),
+                    g.nameEn ? h('span', { className: 'jcp-guide-en' }, g.nameEn) : null),
+                  h('span', { className: 'jcp-guide-count' }, `${(g.steps || []).length} ${t('guideSteps')}`),
+                  h('span', { className: 'jcp-guide-caret' }, open ? '−' : '+')),
+                // blurb 是这条路径的立场说明 —— 展开前就显示，让人知道点进去会读到什么
+                g.blurb ? h('p', { className: 'jcp-guide-blurb' }, g.blurb) : null,
+                open
+                  ? h('div', { className: 'jcp-guide-steps' },
+                      ...(g.steps || []).map((st) => h('div', { className: 'jcp-step', key: st.index },
+                        h('div', { className: 'jcp-step-num' }, String(st.index)),
+                        h('div', { className: 'jcp-step-body' },
+                          h('div', { className: 'jcp-step-head' },
+                            h('span', { className: 'jcp-step-title' }, st.title || st.work),
+                            st.canon && st.canon.length ? h(Canon, { list: st.canon }) : null,
+                            st.edition ? h('span', { className: 'jcp-chip' }, st.edition) : null,
+                            st.unknown
+                              ? h('span', { className: 'jcp-chip jcp-chip-warn' }, t('guideUnknownWork'))
+                              : null),
+                          h('div', { className: 'jcp-step-meta' },
+                            `${st.cast} ${t('guideCast')} · ${st.eventCount} ${t('guideEvents')}`),
+                          // why 是这一步的全部价值：为什么读它
+                          st.why ? h('p', { className: 'jcp-step-why' }, st.why) : null))))
+                  : null)
+            }))
+        }
+
         if (tab === 'characters') {
           if (!chars.length) return empty(t('noData'))
 
