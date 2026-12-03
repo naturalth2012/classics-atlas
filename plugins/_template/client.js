@@ -222,6 +222,91 @@ window.__ModuleLoader__.load({
     @media (prefers-reduced-motion: reduce) {
       .jcp-seg-btn { transition: none; }
     }
+
+    /* ── 议题辩论（2026-12-03 P0）──────────────────────────────
+       sides 是三个真正对立的立场，之前渲染成竖排灰底 div，
+       跟人物列表长得一样 —— 最接近「感性认知」的数据被当成了字段。
+       并排 + 可选 + 反方反驳，才让它变成一场辩论。 */
+    .jcp-debate { border-left: 3px solid #7a6bd6; }
+    .jcp-debate-q {
+      font-size: 15px; font-weight: 600; line-height: 1.6;
+      margin: 6px 0 10px; color: var(--dsw-alias-label-primary);
+    }
+    .jcp-stances {
+      display: grid; gap: 10px; margin: 12px 0;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+    .jcp-stance {
+      appearance: none; text-align: left; font: inherit; cursor: pointer;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid transparent; border-radius: 9px;
+      padding: 12px 13px; color: inherit;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color .12s, background .12s, transform .12s;
+    }
+    .jcp-stance:hover { border-color: var(--dsw-alias-border-l1); transform: translateY(-1px); }
+    .jcp-stance:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-stance.on {
+      border-color: #7a6bd6;
+      background: color-mix(in srgb, #7a6bd6 10%, var(--dsw-alias-bg-layer-2));
+    }
+    .jcp-stance-name { font-size: 13px; font-weight: 700; }
+    .jcp-stance-view { margin: 0; font-size: 12.5px; line-height: 1.7; opacity: .88; }
+    .jcp-stance-picked { font-size: 11.5px; font-weight: 600; color: #7a6bd6; margin-top: 2px; }
+
+    .jcp-rebuttal {
+      margin-top: 12px; padding: 12px 13px; border-radius: 9px;
+      background: color-mix(in srgb, #7a6bd6 6%, transparent);
+      border: 1px dashed color-mix(in srgb, #7a6bd6 45%, transparent);
+    }
+    .jcp-rebuttal-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 12px; font-weight: 600; letter-spacing: .03em;
+      opacity: .8; margin-bottom: 8px;
+    }
+    .jcp-rebuttal-item + .jcp-rebuttal-item { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-rebuttal-item b { font-size: 12.5px; }
+    .jcp-rebuttal-item p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.7; opacity: .9; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-stance { transition: none; }
+      .jcp-stance:hover { transform: none; }
+    }
+
+    /* ── 问答（2026-12-03 P3）── */
+    .jcp-ask { display: flex; flex-direction: column; }
+    .jcp-ask-row { display: flex; gap: 8px; align-items: stretch; }
+    .jcp-ask-input {
+      flex: 1 1 auto; min-width: 0;
+      font: inherit; font-size: 14px;
+      padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--dsw-alias-border-l1);
+      background: var(--dsw-alias-bg-layer-2);
+      color: inherit;
+    }
+    .jcp-ask-input:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+    .jcp-ask-go {
+      flex: 0 0 auto; appearance: none; cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 9px 18px; border-radius: 8px;
+      border: 1px solid var(--dsw-alias-border-l1);
+      background: var(--dsw-alias-bg-layer-2); color: inherit;
+      transition: opacity .12s, background .12s;
+    }
+    .jcp-ask-go:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, var(--dsw-alias-bg-layer-2)); }
+    .jcp-ask-go:disabled { opacity: .45; cursor: not-allowed; }
+    .jcp-ask-go:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-ask-answer {
+      margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+      background: var(--dsw-alias-bg-layer-2);
+      border-left: 3px solid #4a9e8f;
+    }
+    .jcp-ask-q { font-size: 12px; font-weight: 600; opacity: .6; margin-bottom: 8px; }
+    .jcp-ask-answer p { margin: 0; font-size: 13.5px; line-height: 1.8; white-space: pre-wrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-ask-go { transition: none; }
+    }
 `
 
     const PATH = '/plugins/__PLUGIN_ID__'
@@ -457,6 +542,20 @@ const PREF_PROGRESS = 'jcp:progress'
         quoteStructured: '判词',
         quotePlain: '全部名句',
         quoteSegLabels: '出处,拆字,预言,应验',
+        stance: '立场',
+        stancePicked: '你倾向这一方',
+        stanceClear: '重新选',
+        rebuttalHead: '反方最强的说法',
+        ask: '问答',
+        askHint: '问题会在这本书已整理的数据里找答案，不是通用大模型闲聊。答不出来时会直说。',
+        askPlaceholder: '问点什么…例如「曹操是谁」',
+        askGo: '提问',
+        askBusy: '查询中…',
+        askFail: '没能回答这个问题。试试换个问法，或者用上面的示例。',
+        askWhoSuffix: '是谁',
+        askFateSuffix: '的结局',
+        askRelMid: '和',
+        askRelSuffix: '是什么关系',
       },
       en: {
         title: '__WORK_TITLE_EN__',
@@ -625,6 +724,20 @@ const PREF_PROGRESS = 'jcp:progress'
         quoteStructured: 'Prophecies',
         quotePlain: 'All quotes',
         quoteSegLabels: 'Source,Wordplay,Foretells,Fulfilled',
+        stance: 'Stance',
+        stancePicked: 'You lean this way',
+        stanceClear: 'Choose again',
+        rebuttalHead: 'The strongest opposing case',
+        ask: 'Ask',
+        askHint: 'Answers come from this book\'s curated data, not from a general model. It says so when it cannot answer.',
+        askPlaceholder: 'Ask something… e.g. "Who is Cao Cao?"',
+        askGo: 'Ask',
+        askBusy: 'Looking…',
+        askFail: 'Could not answer that. Try rephrasing, or use one of the examples above.',
+        askWhoSuffix: ' — who is this?',
+        askFateSuffix: ' — how does it end?',
+        askRelMid: ' and ',
+        askRelSuffix: ' — how are they related?',
       },
     }
 
@@ -909,6 +1022,14 @@ const PREF_PROGRESS = 'jcp:progress'
       const [pageQuery, setPageQuery] = React.useState('')
       // 判词/名句分段：默认「判词」——有结构化语境时那才是这本书的看点
       const [quoteMode, setQuoteMode] = React.useState('structured')
+      // 议题辩论：记录读者在每条议题上选了哪个立场（按议题 id）。
+      // 不落盘 —— 立场是「此刻的想法」，不是需要长期保存的设置。
+      const [stancePick, setStancePick] = React.useState({})
+      // 问答：输入、答案、错误、忙态
+      const [askQ, setAskQ] = React.useState('')
+      const [askA, setAskA] = React.useState('')
+      const [askErr, setAskErr] = React.useState('')
+      const [askBusy, setAskBusy] = React.useState(false)
       const clearPageQuery = () => setPageQuery('')
       // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
       React.useEffect(() => { setPageQuery('') }, [tab])
@@ -1045,6 +1166,8 @@ const PREF_PROGRESS = 'jcp:progress'
       if (works.length) TABS.push(['works', t('works')])
       // 情节页：段落级骨架，与时间线互补
       if (plots.length) TABS.push(['plot', t('plot')])
+      // 问答页：工具早已存在，之前只缺面板入口
+      TABS.push(['ask', t('ask')])
       if (places.length || artifacts.length || glossary.length) TABS.push(['lore', t('lore')])
       if (levels.length) TABS.push(['levels', t('levels')])
 
@@ -1418,16 +1541,67 @@ const PREF_PROGRESS = 'jcp:progress'
           if (!themes.length) return empty(t('noData'))
           const hit = themes.filter((th) => matches(th.title, th.question, th.summary, th.discussion,
             ...(th.sides || []).map((x) => `${x.name} ${x.view}`)))
-          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            searchBar(t('searchThemes'), hit.length, themes.length),
-            !hit.length ? noMatch() : null,
-            ...hit.map((th) => h('div', { className: 'jcp-card', key: th.id },
+          // 辩论化：只有 sides ≥2 才当辩论；否则退化成普通卡片（任务链范式可能没有）
+          const debatable = (th) => Array.isArray(th.sides) && th.sides.length >= 2
+          const themeCard = (th) => {
+            const sides = th.sides || []
+            const picked = stancePick[th.id]
+            const isDebate = debatable(th)
+            return h('div', { className: 'jcp-card' + (isDebate ? ' jcp-debate' : ''), key: th.id },
               h('h3', null, th.title || th.id),
-              th.question ? h('p', { style: { fontWeight: 600, color: 'var(--dsw-alias-label-primary)' } }, th.question) : null,
+              // 一个真问题 —— 议题的价值在这个问句上，不在标题
+              th.question
+                ? h('p', { className: 'jcp-debate-q' }, th.question)
+                : null,
               th.summary ? h('p', null, th.summary) : null,
-              ...(th.sides || []).map((sd, i) => h('div', { className: 'jcp-side', key: i },
-                h('b', null, sd.name || ''),
-                h('p', null, sd.view || ''))),
+
+              isDebate
+                ? h('div', { className: 'jcp-stances' },
+                    ...sides.map((sd, i) => h('button', {
+                      key: i,
+                      className: 'jcp-stance' + (picked === i ? ' on' : ''),
+                      'aria-pressed': picked === i ? 'true' : 'false',
+                      onClick: () => {
+                        setStancePick((prev) => {
+                          const next = { ...prev }
+                          // 再点一次取消，避免「选了就回不去」
+                          if (next[th.id] === i) delete next[th.id]
+                          else next[th.id] = i
+                          return next
+                        })
+                      },
+                    },
+                      h('div', { className: 'jcp-stance-name' }, sd.name || `${t('stance')} ${i + 1}`),
+                      h('p', { className: 'jcp-stance-view' }, sd.view || ''),
+                      picked === i
+                        ? h('div', { className: 'jcp-stance-picked' }, '✓ ' + t('stancePicked'))
+                        : null)))
+                : sides.map((sd, i) => h('div', { className: 'jcp-side', key: i },
+                    h('b', null, sd.name || ''),
+                    h('p', null, sd.view || ''))),
+
+              // 选完立场后：把「其他立场」摆出来当反驳。
+              // 辩论的关键不是「你同意谁」，而是「对方最强的说法是什么」。
+              isDebate && picked !== undefined
+                ? h('div', { className: 'jcp-rebuttal' },
+                    h('div', { className: 'jcp-rebuttal-head' },
+                      t('rebuttalHead'),
+                      h('button', {
+                        className: 'jcp-link',
+                        onClick: () => setStancePick((prev) => {
+                          const next = { ...prev }
+                          delete next[th.id]
+                          return next
+                        }),
+                      }, t('stanceClear'))),
+                    ...sides
+                      .map((sd, i) => ({ sd, i }))
+                      .filter((x) => x.i !== picked)
+                      .map((x) => h('div', { className: 'jcp-rebuttal-item', key: x.i },
+                        h('b', null, x.sd.name || `${t('stance')} ${x.i + 1}`),
+                        h('p', null, x.sd.view || ''))))
+                : null,
+
               (th.related || []).length
                 ? h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
                     ...th.related.slice(0, 10).map((cid) => h('button', {
@@ -1436,7 +1610,12 @@ const PREF_PROGRESS = 'jcp:progress'
                       onClick: () => setDrawer({ kind: 'character', id: cid }),
                     }, charName.get(cid) || cid)))
                 : null,
-              th.discussion ? h('p', { style: { marginTop: 8, fontSize: 12 } }, th.discussion) : null)))
+              th.discussion ? h('p', { style: { marginTop: 8, fontSize: 12 } }, th.discussion) : null)
+          }
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchThemes'), hit.length, themes.length),
+            !hit.length ? noMatch() : null,
+            ...hit.map(themeCard))
         }
 
         // ── 名句 ──
@@ -1555,6 +1734,67 @@ const PREF_PROGRESS = 'jcp:progress'
               p.nameEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } }, p.nameEn) : null,
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                 ...(p.beats || []).map((b, bi) => beatCard(b, bi))))))
+        }
+
+        // ── 问答：自由提问，答案来自同一套数据 ──
+        // 工具 classics_ask 早就注册了，但面板一直没有入口（2026-12-03 审计发现）。
+        if (tab === 'ask') {
+          const ask = async (question) => {
+            const q = (question === undefined ? askQ : question).trim()
+            if (!q || askBusy) return
+            if (question !== undefined) setAskQ(question)
+            setAskBusy(true)
+            setAskA('')
+            setAskErr('')
+            try {
+              const r = await getJSON(`/ask/${encodeURIComponent(workId)}?q=${encodeURIComponent(q)}`)
+              if (r && r.error) setAskErr(String(r.error))
+              else setAskA((r && r.text) || t('askFail'))
+            } catch (e) {
+              setAskErr(e.message || t('askFail'))
+            } finally {
+              setAskBusy(false)
+            }
+          }
+          // 建议问句按数据生成：不依赖后端 suggestions（实测返回空）
+          const chips = []
+          for (const c of chars.slice(0, 3)) {
+            if (c.name) chips.push(`${c.name}${t('askWhoSuffix')}`)
+          }
+          for (const c of chars.slice(3, 5)) {
+            if (c.name) chips.push(`${c.name}${t('askFateSuffix')}`)
+          }
+          if (chars.length >= 2 && chars[0].name && chars[1].name) {
+            chips.push(`${chars[0].name}${t('askRelMid')}${chars[1].name}${t('askRelSuffix')}`)
+          }
+          return h('div', { className: 'jcp-ask' },
+            h('p', { className: 'jcp-muted', style: { fontSize: 12.5, marginTop: 0 } }, t('askHint')),
+            h('div', { className: 'jcp-ask-row' },
+              h('input', {
+                className: 'jcp-ask-input',
+                value: askQ,
+                placeholder: t('askPlaceholder'),
+                'aria-label': t('askPlaceholder'),
+                onChange: (ev) => setAskQ(ev.target.value),
+                onKeyDown: (ev) => { if (ev.key === 'Enter') ask() },
+              }),
+              h('button', {
+                className: 'jcp-ask-go',
+                disabled: askBusy || !askQ.trim(),
+                onClick: () => ask(),
+              }, askBusy ? t('askBusy') : t('askGo'))),
+            chips.length
+              ? h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 10 } },
+                  ...chips.map((c, i) => h('button', {
+                    key: i,
+                    className: 'jcp-chip jcp-chiplink',
+                    onClick: () => ask(c),
+                  }, c)))
+              : null,
+            askErr ? h('div', { className: 'jcp-empty', style: { marginTop: 14 } }, askErr) : null,
+            askA ? h('div', { className: 'jcp-ask-answer' },
+              h('div', { className: 'jcp-ask-q' }, askQ),
+              h('p', null, askA)) : null)
         }
 
         // ── 版本：这本书依据哪个本子 ──
