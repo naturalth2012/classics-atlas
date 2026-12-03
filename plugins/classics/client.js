@@ -338,6 +338,23 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 分析页可交互（2026-12-03 P2）───────────────────────── */
+    .jcp-metric-switch { display: inline-flex; gap: 4px; padding: 3px;
+      border-radius: 8px; background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-metric-btn {
+      appearance: none; font: inherit; cursor: pointer; font-size: 12px;
+      padding: 4px 12px; border-radius: 6px; border: 0; color: inherit;
+      background: transparent; opacity: .65;
+    }
+    .jcp-metric-btn.on { opacity: 1;
+      background: color-mix(in srgb, #c8843c 18%, transparent); color: #c8843c; }
+    .jcp-metric-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-metric-btn { transition: none; }
+    }
+
     /* ── 测验（2026-12-03 P1）────────────────────────────────
        题目确定性生成，进度不落地。答完必须显示依据。 */
     .jcp-quiz { display: flex; flex-direction: column; gap: 14px; }
@@ -725,6 +742,8 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        metricSwitch: '切换指标',
+        openCharacter: '点开人物详情',
         quiz: '测验',
         quizType_faction: '势力归属',
         quizType_glossary: '术语释义',
@@ -932,6 +951,8 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        metricSwitch: 'Switch metric',
+        openCharacter: 'Open character detail',
         quiz: 'Quiz',
         quizType_faction: 'Allegiance',
         quizType_glossary: 'Term',
@@ -1703,7 +1724,10 @@ const PREF_PROGRESS = 'jcp:progress'
 
         // ── 分析：接 /compute/<work> ──
         if (tab === 'analysis') {
-          return h(AnalysisView, { t, workId })
+          return h(AnalysisView, {
+            t, workId,
+            onOpen: (id) => setDrawer({ kind: 'character', id }),
+          })
         }
 
         // ── 关系：按阵营分组，把关系边铺开 ──
@@ -3001,9 +3025,11 @@ const PREF_PROGRESS = 'jcp:progress'
      *   范围不清的数字是误导，比不给数字更糟。
      */
     function AnalysisView(props) {
-      const { t, workId } = props
+      const { t, workId, onOpen } = props
       const [data, setData] = React.useState(null)
       const [err, setErr] = React.useState(null)
+      // P2：可拨弄的指标切换。两套排名都在 /compute 里，切的是展示不是计算。
+      const [metric, setMetric] = React.useState('degree')
 
       React.useEffect(() => {
         let alive = true
@@ -3032,24 +3058,43 @@ const PREF_PROGRESS = 'jcp:progress'
       })
 
       const c = data.centrality
-      const maxDeg = c.degree.length ? c.degree[0].degree : 1
+
+      // P2：两套排名都来自 /compute，切换只改展示顺序。
+      // 介数用 betweennessAll（全部人物的完整值），而不是只显示前 8 的 betweenness 数组。
+      const ranked = metric === 'degree'
+        ? c.degree.map((d) => ({ id: d.id, name: d.name, value: d.degree, label: t('degree') }))
+        : Object.entries(c.betweennessAll || {})
+            .map(([id, v]) => ({ id, value: v }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, c.degree.length)
+            .map((x) => ({ ...x, name: (c.degree.find((d) => d.id === x.id) || {}).name || x.id, label: t('betweenness') }))
+      const maxVal = ranked.length ? ranked[0].value : 1
 
       const blocks = []
 
-      // ① 关系中心性
+      // ① 关系中心性（P2：可切换指标 + 人名可点开抽屉）
       blocks.push(card(`${t('centralityTitle')} · ${t('sampleLabel')} ${c.n}`, 'centrality',
         h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
           `${t('scopeLabel')}：${c.scope}`),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          ...c.degree.map((d) => {
-            const b = c.betweennessAll[d.id]
-            return h('div', { key: d.id },
-              h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
-                h('b', null, d.name),
-                h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
-                  `${t('degree')} ${d.degree} · ${t('betweenness')} ${b === undefined ? '—' : b.toFixed(1)}`)),
-              bar(d.degree / maxDeg, 'b' + d.id))
-          }))))
+        // 切换条：两个按钮，选中态用 aria-pressed
+        h('div', { className: 'jcp-metric-switch', role: 'group', 'aria-label': t('metricSwitch') },
+          ['degree', 'betweenness'].map((k) => h('button', {
+            key: k,
+            className: 'jcp-metric-btn' + (metric === k ? ' on' : ''),
+            'aria-pressed': metric === k ? 'true' : 'false',
+            onClick: () => setMetric(k),
+          }, t(k)))),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 } },
+          ...ranked.map((d) => h('div', { key: d.id },
+            h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
+              h('button', {
+                className: 'jcp-link',
+                onClick: () => onOpen && onOpen(d.id),
+                title: t('openCharacter'),
+              }, d.name),
+              h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
+                `${d.label} ${d.label === t('betweenness') ? d.value.toFixed(1) : d.value}`)),
+            bar(d.value / maxVal, 'b' + d.id))))))
 
       // ② 图谱指标
       const g = data.graph.value
@@ -3229,7 +3274,7 @@ const PREF_PROGRESS = 'jcp:progress'
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
               ...top.map((x) => h('div', { key: x.id },
                 h('div', { className: 'jcp-row', style: { justifyContent: 'space-between', fontSize: 13 } },
-                  h('span', null, x.name),
+                  h('button', { className: 'jcp-link', onClick: () => onOpen && onOpen(x.id) }, x.name),
                   h('span', null, `${x.first}–${x.last}（${x.span}${t('yearsUnit')}）`)),
                 bar(x.span / maxSpan, `sp-${x.id}`)))),
             h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 8 } }, `⚠ ${cs.note}`)))

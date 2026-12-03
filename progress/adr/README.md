@@ -36,6 +36,7 @@
 | [0027](0027-guides-people-history.md) | P1 导读：人民史观阅读路径（3 书 × 3 路径 × 3 步，立场印在页面上） | 已采纳 | 2026-12-03 |
 | [0028](0028-differences-semantic-split.md) | P0：修 differences 的第二次语义分裂（book/screen/media → labelA/versionA + labelB/versionB） | 已采纳 | 2026-12-03 |
 | [0029](0029-quiz.md) | P1 测验：确定性四选一（12 题/书，答案位置轮转，每题带 evidence） | 已采纳 | 2026-12-03 |
+| [0030](0030-compute-interactive.md) | P2：让 compute 可拨弄（中心性指标可切换 + 人名点开抽屉） | 已采纳 | 2026-12-03 |
 
 ## 2. 何时必须写 ADR
 
