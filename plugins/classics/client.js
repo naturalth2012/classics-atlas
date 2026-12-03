@@ -338,6 +338,39 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 史源对照（2026-12-03 P3）────────────────────────────
+       选「此刻你信哪一侧」，不保存。看完另一侧与「为什么重要」。 */
+    .jcp-diff-note { font-size: 12.5px; line-height: 1.7; opacity: .8;
+      padding: 10px 13px; border-radius: 8px;
+      border-left: 3px solid #c8843c;
+      background: color-mix(in srgb, #c8843c 6%, transparent); }
+    .jcp-diffside {
+      appearance: none; font: inherit; cursor: pointer; text-align: left;
+      padding: 12px 13px; border-radius: 9px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+      transition: opacity .15s ease, border-color .15s ease;
+    }
+    .jcp-diffside:hover { border-color: color-mix(in srgb, #c8843c 50%, transparent); }
+    .jcp-diffside:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-diffside.on { border-color: #c8843c;
+      background: color-mix(in srgb, #c8843c 9%, transparent); }
+    .jcp-diffside.dim { opacity: .45; }
+    .jcp-diffside h4 { margin: 0 0 6px; font-size: 12.5px; color: #c8843c; }
+    .jcp-diffside p { margin: 0; font-size: 13px; line-height: 1.7; }
+
+    .jcp-diff-impact {
+      margin-top: 12px; padding: 11px 13px; border-radius: 8px;
+      background: color-mix(in srgb, #4a9a6a 7%, transparent);
+      border-left: 3px solid #4a9a6a;
+    }
+    .jcp-diff-impact-head { font-size: 12px; font-weight: 700; color: #4a9a6a; margin-bottom: 5px; }
+    .jcp-diff-impact p { margin: 0; font-size: 12.5px; line-height: 1.75; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-diffside { transition: none; }
+    }
+
     /* ── 分析页可交互（2026-12-03 P2）───────────────────────── */
     .jcp-metric-switch { display: inline-flex; gap: 4px; padding: 3px;
       border-radius: 8px; background: var(--dsw-alias-bg-layer-2);
@@ -742,6 +775,10 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        diffHint: '同一件事，两个版本说法不同。点你更信的一侧，看看这个差异为什么重要。',
+        diffWhyMatters: '这个差异为什么重要',
+        diffPickHint: '你的选择不会保存——这是此刻的判断，不是你的收藏。',
+        diffNoImpact: '两种说法的差别，读者需要自己判断。',
         metricSwitch: '切换指标',
         openCharacter: '点开人物详情',
         quiz: '测验',
@@ -951,6 +988,10 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        diffHint: 'Same event, two versions. Pick the side you find more convincing, then see why the difference matters.',
+        diffWhyMatters: 'Why this difference matters',
+        diffPickHint: 'Your choice is not saved — it is a judgement for this moment, not a collection.',
+        diffNoImpact: 'The two accounts differ; the reader must judge.',
         metricSwitch: 'Switch metric',
         openCharacter: 'Open character detail',
         quiz: 'Quiz',
@@ -1813,22 +1854,47 @@ const PREF_PROGRESS = 'jcp:progress'
         // 这一页是「史源分层」最直接的体现，之前却是纯只读列表、零筛选。
         if (tab === 'differences') {
           if (!differences.length) return empty(t('noData'))
-          // 2026-12-03 P0：book/screen 已拆成 labelA/versionA + labelB/versionB。
-          // 标签由数据自述（演义/脂本 ↔ 三国志/程本），UI 不再硬编码「小说写法/史书记载」——
-          // 红楼两边都是小说，硬编码会让页面说谎。
+          // P3：从「只读列表」升级为「选你信哪一侧」的对照。
+          // P0 已把字段拆干净（labelA/versionA + labelB/versionB），这里可以放心读、不再硬编码。
           const hit = differences.filter((d) => matches(d.topic, d.labelA, d.labelB, d.versionA, d.versionB, d.impact, ...(d.canon || [])))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            h('div', { className: 'jcp-diff-note' }, t('diffHint')),
             searchBar(t('searchDifferences'), hit.length, differences.length),
             !hit.length ? noMatch() : null,
-            ...hit.map((d) => h('div', { className: 'jcp-card', key: d.id },
-              h('h3', null, d.topic || d.id),
-              h('div', { className: 'jcp-row', style: { marginBottom: 4 } }, h(Canon, { list: d.canon })),
-              h('div', { className: 'jcp-diff' },
-                h('div', null, h('h4', null, d.labelA || t('romance')), h('p', null, d.versionA || '')),
-                h('div', null, h('h4', null, d.labelB || t('chronicle')), h('p', null, d.versionB || ''))),
-              d.impact
-                ? h('p', { style: { marginTop: 8, fontSize: 12 } }, `${t('impact')}：${d.impact}`)
-                : null)))
+            ...hit.map((d) => {
+              const pick = diffPick[d.id]
+              return h('div', { className: 'jcp-card jcp-diffcard', key: d.id },
+                h('h3', null, d.topic || d.id),
+                h('div', { className: 'jcp-row', style: { marginBottom: 8 } }, h(Canon, { list: d.canon })),
+                // 两侧并排，各自可点。点选后另一侧变成「你没选的那一边」。
+                h('div', { className: 'jcp-diff' },
+                  [0, 1].map((side) => {
+                    const isA = side === 0
+                    const label = isA ? d.labelA : d.labelB
+                    const text = isA ? d.versionA : d.versionB
+                    const on = pick === side
+                    const otherOn = pick !== undefined && !on
+                    return h('button', {
+                      key: side,
+                      className: 'jcp-diffside' + (on ? ' on' : '') + (otherOn ? ' dim' : ''),
+                      'aria-pressed': on ? 'true' : 'false',
+                      onClick: () => setDiffPick((prev) => {
+                        const next = { ...prev }
+                        if (next[d.id] === side) delete next[d.id]
+                        else next[d.id] = side
+                        return next
+                      }),
+                    },
+                      h('h4', null, (on ? '✓ ' : '') + (label || '')),
+                      h('p', null, text || ''))
+                  })),
+                pick !== undefined
+                  ? h('div', { className: 'jcp-diff-impact' },
+                      h('div', { className: 'jcp-diff-impact-head' }, t('diffWhyMatters')),
+                      h('p', null, d.impact || t('diffNoImpact')),
+                      h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 6 } }, t('diffPickHint')))
+                  : null)
+            }))
         }
 
         // ── 多方立场 ──
@@ -3030,6 +3096,8 @@ const PREF_PROGRESS = 'jcp:progress'
       const [err, setErr] = React.useState(null)
       // P2：可拨弄的指标切换。两套排名都在 /compute 里，切的是展示不是计算。
       const [metric, setMetric] = React.useState('degree')
+      // P3：史源对照的「此刻你信哪一侧」。不保存 —— 与导读/测验一致。
+      const [diffPick, setDiffPick] = React.useState({})
 
       React.useEffect(() => {
         let alive = true
