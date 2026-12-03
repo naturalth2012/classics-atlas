@@ -7,7 +7,7 @@
  */
 export const PLOT = [
   {
-    work: 'shidetang', name: '《西游记》百回主线', nameEn: 'Main Line, 100 Chapters', canon: ['底本'],
+    id: 'xy-main-line', work: 'shidetang', name: '《西游记》百回主线', nameEn: 'Main Line, 100 Chapters', canon: ['底本'],
     beats: [
       { id: 'b01', title: '石猴出世', desc: '花果山仙石产卵，石猴目运金光射冲斗府。', era: 'prologue', characters: ['sun-wukong'], eventId: 'stone-monkey-born', canon: ['底本'], verified: true, tier: 3 },
       { id: 'b02', title: '求道与得名', desc: '渡海至西牛贺洲，拜须菩提祖师，得名孙悟空，学七十二变与筋斗云。', era: 'prologue', characters: ['sun-wukong'], canon: ['底本'], verified: true, tier: 3 },

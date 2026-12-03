@@ -184,6 +184,44 @@ window.__ModuleLoader__.load({
 .jcp-qotd{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px 16px}
 /* 尊重系统的减少动效偏好 */
 @media (prefers-reduced-motion:reduce){.jcp-drawer-mask,.jcp-drawer,.jcp-skel-line,.jcp-skel-head{animation:none}.jcp-clickable:hover{transform:none}}
+
+    /* ── 判词三段式（2026-12-03）──────────────────────────────
+       判词的价值在结构：拆字 / 预言 / 应验。
+       之前只当普通名句显示，context 里那三段信息一个字都看不到。 */
+    .jcp-panci { border-left: 3px solid #c9a227; }
+    .jcp-panci-seg {
+      margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed rgba(127,127,127,.28);
+      font-size: 12px; line-height: 1.7;
+    }
+    .jcp-panci-src { display: block; opacity: .6; margin-bottom: 4px; font-size: 11px; letter-spacing: .04em; }
+    .jcp-panci-line { display: flex; gap: 6px; }
+    .jcp-panci-line b { flex: 0 0 auto; opacity: .75; font-weight: 600; }
+
+    /* ── 分段控件（判词 / 名句）── */
+    .jcp-seg { display: inline-flex; gap: 0; border: 1px solid rgba(127,127,127,.3); border-radius: 7px; overflow: hidden; align-self: flex-start; }
+    .jcp-seg-btn {
+      appearance: none; border: 0; background: transparent; cursor: pointer;
+      padding: 6px 14px; font: inherit; font-size: 13px;
+      color: inherit; opacity: .65; transition: opacity .12s, background .12s;
+    }
+    .jcp-seg-btn + .jcp-seg-btn { border-left: 1px solid rgba(127,127,127,.3); }
+    .jcp-seg-btn:hover { opacity: .9; background: rgba(127,127,127,.1); }
+    .jcp-seg-btn.on { opacity: 1; background: rgba(127,127,127,.16); font-weight: 600; }
+    .jcp-seg-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+    /* ── 情节骨架 ── */
+    .jcp-plot-block { padding: 4px 0; }
+    .jcp-beat {
+      padding: 10px 12px; border-radius: 8px;
+      background: rgba(127,127,127,.06);
+      border-left: 2px solid rgba(127,127,127,.3);
+    }
+    .jcp-beat-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jcp-seg-btn { transition: none; }
+    }
 `
 
     const PATH = '/plugins/classics-atlas'
@@ -409,6 +447,16 @@ const PREF_PROGRESS = 'jcp:progress'
         levelCompletion: '完成度',
         scopeLabel: '范围',
         sampleLabel: '样本',
+        // ── 2026-12-03 新增：判词三段式 / 版本页 / 情节页 ──
+        works: '版本',
+        plot: '情节',
+        author: '作者',
+        searchWorks: '搜索版本…',
+        searchPlot: '搜索情节…',
+        gotoTimeline: '查看时间线',
+        quoteStructured: '判词',
+        quotePlain: '全部名句',
+        quoteSegLabels: '出处,拆字,预言,应验',
       },
       en: {
         title: 'Classics Atlas',
@@ -566,7 +614,17 @@ const PREF_PROGRESS = 'jcp:progress'
         levelGap: 'gap',
         levelCompletion: 'completion',
         scopeLabel: 'Scope',
-        sampleLabel: 'n',
+        sampleLabel: 'Sample',
+        // ── added 2026-12-03: panci structure / works page / plot page ──
+        works: 'Editions',
+        plot: 'Plot',
+        author: 'Author',
+        searchWorks: 'Search editions…',
+        searchPlot: 'Search plot…',
+        gotoTimeline: 'View timeline',
+        quoteStructured: 'Prophecies',
+        quotePlain: 'All quotes',
+        quoteSegLabels: 'Source,Wordplay,Foretells,Fulfilled',
       },
     }
 
@@ -849,6 +907,8 @@ const PREF_PROGRESS = 'jcp:progress'
       const [charKind, setCharKind] = React.useState('')
       // 通用页内搜索：relations / timeline / differences / themes / quotes / lore 共用
       const [pageQuery, setPageQuery] = React.useState('')
+      // 判词/名句分段：默认「判词」——有结构化语境时那才是这本书的看点
+      const [quoteMode, setQuoteMode] = React.useState('structured')
       const clearPageQuery = () => setPageQuery('')
       // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
       React.useEffect(() => { setPageQuery('') }, [tab])
@@ -925,6 +985,9 @@ const PREF_PROGRESS = 'jcp:progress'
       const levels = data.levels || []
       const differences = data.differences || []
       const themes = data.themes || []
+      // WORKS 与 PLOT 此前从未被面板读取（2026-12-03 审计发现）。
+      const works = data.works || []
+      const plots = data.plot || []
 
       const factionColor = new Map(factions.map((f) => [f.id, f.color]))
       const charName = new Map(chars.map((c) => [c.id, c.name]))
@@ -978,6 +1041,10 @@ const PREF_PROGRESS = 'jcp:progress'
       if (differences.length) TABS.push(['differences', t('differences')])
       if (themes.length) TABS.push(['themes', t('themes')])
       if (quotes.length) TABS.push(['quotes', t('quotes')])
+      // 版本页：史源分层的核心载体，之前有数据没入口
+      if (works.length) TABS.push(['works', t('works')])
+      // 情节页：段落级骨架，与时间线互补
+      if (plots.length) TABS.push(['plot', t('plot')])
       if (places.length || artifacts.length || glossary.length) TABS.push(['lore', t('lore')])
       if (levels.length) TABS.push(['levels', t('levels')])
 
@@ -1376,27 +1443,121 @@ const PREF_PROGRESS = 'jcp:progress'
         // 说话人可点击 → 抽屉。名句最自然的下一步就是「这人是谁」。
         if (tab === 'quotes') {
           if (!quotes.length) return empty(t('noData'))
-          const hit = quotes.filter((q) => matches(q.text, q.context,
+          // 结构化语境判定：context 按 | 分段 ≥3 条，视为「判词式」。
+          // 不按书名判断 —— 通用代码里不能写死作品名（诚实边界第 10 条）。
+          const segsOf = (q) => (q.context || '').split('|').map((x) => x.trim()).filter(Boolean)
+          const isStructured = (q) => segsOf(q).length >= 3
+          const structuredCount = quotes.filter(isStructured).length
+          const mode = quoteMode === 'structured' && structuredCount ? 'structured' : 'plain'
+          const pool = mode === 'structured' ? quotes.filter(isStructured) : quotes
+          const hit = pool.filter((q) => matches(q.text, q.context,
             charName.get(q.speaker), q.speaker))
+          // 结构化卡片的四段：出处 / 拆字 / 预言 / 应验
+          // 段数以 4 为常见（正册判词），3 段时按「出处/预言/应验」理解
+          const segLabels = t('quoteSegLabels').split(',')
+          const structuredCard = (q) => {
+            const segs = segsOf(q)
+            const rest = segs.slice(1)
+            return h('div', { className: 'jcp-card jcp-panci', key: q.id },
+              h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
+              h('div', { className: 'jcp-row', style: { marginTop: 8, marginBottom: 6 } },
+                q.speaker
+                  ? h('button', {
+                      className: 'jcp-link',
+                      onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
+                    }, charName.get(q.speaker) || q.speaker)
+                  : h('span', { className: 'jcp-muted' }, '—'),
+                h(Canon, { list: q.canon })),
+              h('div', { className: 'jcp-panci-seg' },
+                h('span', { className: 'jcp-panci-src' }, segs[0] || ''),
+                ...rest.map((seg, i) => {
+                  // 数据里的段内容常自带「预言：」「应验：」前缀（实测红楼 31 段如此）。
+                  // 再加一次标签会渲染成「预言：预言：…」，所以有前缀就只留内容。
+                  const m = /^(出处|拆字|预言|应验|备注)[:：]\s*/.exec(seg)
+                  const label = segLabels[i + 1] || segLabels[segLabels.length - 1] || ''
+                  return m
+                    ? h('div', { className: 'jcp-panci-line', key: i },
+                        h('b', null, m[1] + '：'),
+                        h('span', null, seg.slice(m[0].length)))
+                    : h('div', { className: 'jcp-panci-line', key: i },
+                        h('b', null, label + '：'),
+                        h('span', null, seg))
+                })))
+          }
+          const plainCard = (q) => h('div', { className: 'jcp-card', key: q.id },
+            h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
+            h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
+              t('speaker') + '：',
+              q.speaker
+                ? h('button', {
+                    className: 'jcp-link',
+                    onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
+                  }, charName.get(q.speaker) || q.speaker)
+                : '—',
+              q.context ? ` · ${q.context}` : ''),
+            h('div', { style: { marginTop: 6 } }, h(Canon, { list: q.canon })))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            searchBar(t('searchQuotes'), hit.length, quotes.length),
+            // 分段控件：只在真有结构化语境时才出现，否则是空壳按钮
+            structuredCount
+              ? h('div', { className: 'jcp-seg', role: 'tablist' },
+                  h('button', {
+                    className: 'jcp-seg-btn' + (mode === 'structured' ? ' on' : ''),
+                    role: 'tab',
+                    'aria-selected': mode === 'structured' ? 'true' : 'false',
+                    onClick: () => setQuoteMode('structured'),
+                  }, `${t('quoteStructured')} ${structuredCount}`),
+                  h('button', {
+                    className: 'jcp-seg-btn' + (mode === 'plain' ? ' on' : ''),
+                    role: 'tab',
+                    'aria-selected': mode === 'plain' ? 'true' : 'false',
+                    onClick: () => setQuoteMode('plain'),
+                  }, `${t('quotePlain')} ${quotes.length}`))
+              : null,
+            searchBar(t('searchQuotes'), hit.length, pool.length),
             !hit.length ? noMatch() : null,
             h('div', { className: 'jcp-grid' },
-              ...hit.map((q) => h('div', { className: 'jcp-card', key: q.id },
-                h('p', { className: 'jcp-quote' }, `「${q.text || ''}」`),
-                h('div', { className: 'jcp-muted', style: { fontSize: 12, marginTop: 8 } },
-                  t('speaker') + '：',
-                  q.speaker
-                    ? h('button', {
-                        className: 'jcp-link',
-                        onClick: () => setDrawer({ kind: 'character', id: q.speaker }),
-                      }, charName.get(q.speaker) || q.speaker)
-                    : '—',
-                  q.context ? ` · ${q.context}` : ''),
-                h('div', { style: { marginTop: 6 } }, h(Canon, { list: q.canon }))))))
+              ...hit.map((q) => (mode === 'structured' ? structuredCard(q) : plainCard(q)))))
         }
 
-        // ── 名物：地点 / 器物 / 术语 ──
+        // ── 情节：段落级叙事骨架 ──
+        // PLOT 之前从未被面板读取。它与 timeline 互补：
+        //   timeline 记「哪一回/哪一年发生了什么」
+        //   plot 记「这一段在全书结构里干什么」
+        if (tab === 'plot') {
+          if (!plots.length) return empty(t('noData'))
+          const q = pageQuery.trim().toLowerCase()
+          const hitPlot = q
+            ? plots.filter((p) => matches(p.name, p.nameEn, ...(p.beats || []).map((b) => b.title + ' ' + b.desc)))
+            : plots
+          const beatCard = (b, bi) => h('div', { className: 'jcp-beat', key: b.id || b.title || bi },
+            h('div', { className: 'jcp-beat-title' },
+              h('b', null, b.title || b.id),
+              b.characters && b.characters.length
+                ? h('span', { className: 'jcp-muted', style: { fontSize: 12, marginLeft: 8 } },
+                    b.characters.slice(0, 4).map((id) => charName.get(id) || id).join('、'))
+                : null),
+            h('p', { style: { fontSize: 13, margin: '4px 0 0' } }, b.desc || ''),
+            h('div', { className: 'jcp-row', style: { marginTop: 4 } },
+              h(Canon, { list: b.canon }),
+              // 有 eventId 的 beat 可以跳到时间线
+              b.eventId
+                ? h('button', {
+                    className: 'jcp-link',
+                    onClick: () => { setTab('timeline') },
+                  }, t('gotoTimeline'))
+                : null))
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+            searchBar(t('searchPlot'), hitPlot.length, plots.length),
+            !hitPlot.length ? noMatch() : null,
+            // PLOT 段可能没有 id（西游实测 id 为 undefined），用 name 兜底
+            ...hitPlot.map((p, pi) => h('div', { key: p.id || p.name || pi, className: 'jcp-plot-block' },
+              h('div', { className: 'jcp-h3' }, p.name || p.id),
+              p.nameEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } }, p.nameEn) : null,
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+                ...(p.beats || []).map((b, bi) => beatCard(b, bi))))))
+        }
+
+        // ── 版本：这本书依据哪个本子 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
         if (tab === 'lore') {
           const block = (title, list, render) => list.length

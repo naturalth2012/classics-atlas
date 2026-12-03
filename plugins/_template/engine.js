@@ -144,6 +144,9 @@ export function createEngine(data = {}) {
       levels: LEVELS,
       differences: DIFFERENCES,
       themes: THEMES,
+      // 2026-12-03：bundle 此前不含 plot，而 engine.plot() 与 /plot 路由都有它。
+      // 面板走 /bundle 就永远看不到情节页 —— 能力建了但取不到数据。
+      plot: plot({ maxTier: tier }),
     }
   }
 
