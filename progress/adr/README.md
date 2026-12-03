@@ -34,6 +34,7 @@
 | [0025](0025-themes-debate-and-ask.md) | 体验层第一刀：议题辩论化（三立场并排 + 可选 + 反方反驳）+ 问答入口 | 已采纳 | 2026-12-03 |
 | [0026](0026-lore-enrichment-and-semantic-split.md) | 概念页丰富化 + 修一处语义分裂（`glossary.related` 拆成 `relatedCharacters` / `relatedTerms`） | 已采纳 | 2026-12-03 |
 | [0027](0027-guides-people-history.md) | P1 导读：人民史观阅读路径（3 书 × 3 路径 × 3 步，立场印在页面上） | 已采纳 | 2026-12-03 |
+| [0028](0028-differences-semantic-split.md) | P0：修 differences 的第二次语义分裂（book/screen/media → labelA/versionA + labelB/versionB） | 已采纳 | 2026-12-03 |
 
 ## 2. 何时必须写 ADR
 

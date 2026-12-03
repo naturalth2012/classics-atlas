@@ -1710,7 +1710,10 @@ const PREF_PROGRESS = 'jcp:progress'
         // 这一页是「史源分层」最直接的体现，之前却是纯只读列表、零筛选。
         if (tab === 'differences') {
           if (!differences.length) return empty(t('noData'))
-          const hit = differences.filter((d) => matches(d.topic, d.book, d.screen, d.impact, ...(d.canon || [])))
+          // 2026-12-03 P0：book/screen 已拆成 labelA/versionA + labelB/versionB。
+          // 标签由数据自述（演义/脂本 ↔ 三国志/程本），UI 不再硬编码「小说写法/史书记载」——
+          // 红楼两边都是小说，硬编码会让页面说谎。
+          const hit = differences.filter((d) => matches(d.topic, d.labelA, d.labelB, d.versionA, d.versionB, d.impact, ...(d.canon || [])))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             searchBar(t('searchDifferences'), hit.length, differences.length),
             !hit.length ? noMatch() : null,
@@ -1718,8 +1721,8 @@ const PREF_PROGRESS = 'jcp:progress'
               h('h3', null, d.topic || d.id),
               h('div', { className: 'jcp-row', style: { marginBottom: 4 } }, h(Canon, { list: d.canon })),
               h('div', { className: 'jcp-diff' },
-                h('div', null, h('h4', null, t('romance')), h('p', null, d.book || '')),
-                h('div', null, h('h4', null, t('chronicle')), h('p', null, d.screen || ''))),
+                h('div', null, h('h4', null, d.labelA || t('romance')), h('p', null, d.versionA || '')),
+                h('div', null, h('h4', null, d.labelB || t('chronicle')), h('p', null, d.versionB || ''))),
               d.impact
                 ? h('p', { style: { marginTop: 8, fontSize: 12 } }, `${t('impact')}：${d.impact}`)
                 : null)))

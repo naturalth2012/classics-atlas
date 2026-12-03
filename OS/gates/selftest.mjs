@@ -231,6 +231,16 @@ async function main() {
 ]`)
     })
     await check('G2', 'mutant(glossary 用回旧 related 字段)', run, ctxFor(dir2), true)
+
+    // 2026-12-03 P0：differences 的 book/screen/media 曾有三重语义分裂，
+    // screen 字面「影视」却装史书/程本，media 恒「史书」对红楼不成立。
+    // 补 mutant 守住「旧字段不能回来」。
+    const dir3 = makeMinimal('g2-mutant-old-differences', (d) => {
+      writeData(d, 'data/plot.js', `export const DIFFERENCES = [
+  { id: 'd1', topic: '差异', topicEn: 'Diff', media: '史书', canon: ['底本'], edition: '甲本', book: 'x', screen: 'y', impact: 'z' },
+]`)
+    })
+    await check('G2', 'mutant(differences 用回旧 book/screen/media)', run, ctxFor(dir3), true)
   }
 
   // ── G3 id ──────────────────────────────────────────────────
@@ -1302,8 +1312,8 @@ export const LEVELS = [
 ]
 
 export const DIFFERENCES = [
-  { id: 'd1', topic: '差异', topicEn: 'Diff', media: '续书', canon: ['底本', '影视'], edition: '甲本',
-    book: 'x', screen: 'y', impact: 'z' },
+  { id: 'd1', topic: '差异', topicEn: 'Diff', labelA: '甲本', labelB: '乙本', canon: ['底本', '影视'], edition: '甲本',
+    versionA: 'x', versionB: 'y', impact: 'z' },
 ]
 
 export const THEMES = [

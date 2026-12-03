@@ -397,7 +397,7 @@ export function apply(ctx, config = {}) {
         if (section === 'differences') {
           const list = got.engine.differences()
           if (!list.length) return { text: '本作品没有登记史源差异。' }
-          return { text: list.map((d) => `- ${d.topic}：${d.book ?? ''} ↔ ${d.screen ?? ''}`).join('\n') }
+          return { text: list.map((d) => `- ${d.topic}：${d.versionA ?? ''} ↔ ${d.versionB ?? ''}`).join('\n') }
         }
         if (section === 'tiers') {
           const tiers = got.engine.tierSummary()
