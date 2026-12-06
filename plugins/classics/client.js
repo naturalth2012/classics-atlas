@@ -338,6 +338,22 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 图谱关系类型筛选（2026-12-06 P1）────────────────────── */
+    .jcp-reltypes { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .jcp-reltypes-label { font-size: 11.5px; opacity: .6; }
+    .jcp-reltype-chip {
+      appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
+      padding: 3px 9px; border-radius: 11px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1); opacity: .7;
+    }
+    .jcp-reltype-chip:hover { opacity: 1; }
+    .jcp-reltype-chip.on { opacity: 1;
+      border-color: #8a9ab0;
+      background: color-mix(in srgb, #8a9ab0 18%, transparent); }
+    .jcp-reltype-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .jcp-reltype-chip:hover { opacity: .7; } }
+
     /* ── 时间线筛选（2026-12-06 P0）──────────────────────────── */
     .jcp-eras { display: flex; flex-wrap: wrap; gap: 6px; }
     .jcp-era-chip {
@@ -804,6 +820,9 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        graphRelTypes: '关系类型',
+        graphUntyped: '无类型',
+        graphRelAll: '全部',
         eraAll: '全部纪元',
         timelineMajor: '★ 只看转折',
         timelineAll: '全部事件',
@@ -1021,6 +1040,9 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        graphRelTypes: 'Relation types',
+        graphUntyped: 'Untyped',
+        graphRelAll: 'All',
         eraAll: 'All eras',
         timelineMajor: '★ Turning points',
         timelineAll: 'All events',
@@ -2698,6 +2720,9 @@ const PREF_PROGRESS = 'jcp:progress'
       const [graph, setGraph] = React.useState(null)
       const [focus, setFocus] = React.useState('')
       const [faction, setFaction] = React.useState('')
+      // P1：关系类型多选筛选（空数组 = 全显示）。从实际边数据收集，不用 RELATION_TYPES 导出
+      // —— 红楼那份导出是空的，三本书类型数也不同（12/9/8）。
+      const [relTypes, setRelTypes] = React.useState([])
       const [hover, setHover] = React.useState(null)
       const [view, setView] = React.useState({ x: 0, y: 0, k: 1 })
       const [err, setErr] = React.useState(null)
@@ -2709,6 +2734,7 @@ const PREF_PROGRESS = 'jcp:progress'
         let alive = true
         setGraph(null)
         setErr(null)
+        setRelTypes([])
         const params = []
         if (focus) params.push('focus=' + encodeURIComponent(focus))
         if (faction) params.push('faction=' + encodeURIComponent(faction))
@@ -2750,13 +2776,28 @@ const PREF_PROGRESS = 'jcp:progress'
         const byId = new Map(nodes.map((x) => [x.id, x]))
 
         // 边端点字段兼容 from/to 与 source/target 两种写法
-        const edges = graph.edges
+        let edges = graph.edges
           .map((e) => ({
             ...e,
             a: byId.get(e.from ?? e.source),
             b: byId.get(e.to ?? e.target),
           }))
           .filter((e) => e.a && e.b)
+
+        // P1：关系类型筛选。选中类型为空 = 全显示；否则只留命中的边。
+        if (relTypes.length) edges = edges.filter((e) => relTypes.includes(e.type))
+
+        // 筛完边后清掉孤立节点 —— 否则图上留一堆没边的点（视觉 bug）。
+        // 全图模式保留中心节点：即使它没边也要看得见「你在看谁」。
+        const keep = new Set()
+        for (const e of edges) { keep.add(e.a.id); keep.add(e.b.id) }
+        if (focus) keep.add(focus)
+        const keptNodes = keep.size ? nodes.filter((nd) => keep.has(nd.id)) : nodes
+        nodes.length = 0
+        nodes.push(...keptNodes)
+        const byId2 = new Map(nodes.map((x) => [x.id, x]))
+        for (const e of edges) { e.a = byId2.get(e.a.id); e.b = byId2.get(e.b.id) }
+        edges = edges.filter((e) => e.a && e.b)
 
         for (let step = 0; step < 260; step++) {
           // 斥力：所有节点两两相斥（n≤150 时 O(n²) 可接受）
@@ -2807,7 +2848,7 @@ const PREF_PROGRESS = 'jcp:progress'
         for (const node of nodes) node.degree = deg.get(node.id) || 0
 
         return { nodes, edges, W, H }
-      }, [graph])
+      }, [graph, relTypes, focus])
 
       if (err) return h('div', { className: 'jcp-empty' }, `${t('loadFailed')}：${err}`)
       if (!graph) return h('div', { className: 'jcp-empty' }, t('loading'))
@@ -2945,6 +2986,32 @@ const PREF_PROGRESS = 'jcp:progress'
         h('span', { className: 'jcp-count' },
           `${layout.nodes.length} ${t('graphNodes')} · ${layout.edges.length} ${t('graphEdges')}`))
 
+      // P1：关系类型多选条。类型从 graph.edges 实际数据收集，按出现次数降序。
+      // 不依赖 RELATION_TYPES 导出（红楼那份是空的，三本书类型数不同）。
+      const typeCounts = new Map()
+      if (graph) for (const e of graph.edges || []) {
+        const ty = e.type || t('graphUntyped')
+        typeCounts.set(ty, (typeCounts.get(ty) || 0) + 1)
+      }
+      const typeBar = typeCounts.size
+        ? h('div', { className: 'jcp-reltypes', role: 'group', 'aria-label': t('graphRelTypes') },
+            h('span', { className: 'jcp-reltypes-label' }, t('graphRelTypes') + '：'),
+            h('button', {
+              className: 'jcp-reltype-chip' + (relTypes.length === 0 ? ' on' : ''),
+              'aria-pressed': relTypes.length === 0 ? 'true' : 'false',
+              onClick: () => setRelTypes([]),
+            }, t('graphRelAll')),
+            ...[...typeCounts.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .map(([ty, n]) => h('button', {
+                key: ty,
+                className: 'jcp-reltype-chip' + (relTypes.includes(ty) ? ' on' : ''),
+                'aria-pressed': relTypes.includes(ty) ? 'true' : 'false',
+                onClick: () => setRelTypes((prev) => prev.includes(ty)
+                  ? prev.filter((x) => x !== ty) : [...prev, ty]),
+              }, `${ty} (${n})`)))
+        : null
+
       // 双击/空格开抽屉
       const openChar = onOpen ? (chars || []).find((x) => x.id === onOpen) : null
       const drawerEl = openChar
@@ -2968,6 +3035,7 @@ const PREF_PROGRESS = 'jcp:progress'
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
         toolbar,
+        typeBar,
         h('div', { className: 'jcp-graphwrap' },
           h('svg', {
             viewBox: `0 0 ${W} ${H}`,
