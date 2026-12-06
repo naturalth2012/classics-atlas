@@ -63,7 +63,7 @@ export const THEMES = [
       { name: '义为立身之本', view: '关羽降汉不降曹、千里走单骑、华容道释曹，都是"义"的具体化。没有这一层，蜀汉就只是又一个割据势力。' },
       { name: '义误大事', view: '华容道释曹放走最大敌人；荆州之失源于轻慢同僚；刘备为复仇伐吴而败亡。义在关键处成为国家的负担。' },
     ],
-    related: ['guan-yu', 'liu-bei', 'cao-cao'], discussion: '毛宗岗在评点中反复强调"义"，但也承认关羽之败与其性格有关。这个张力是全书未解决的。',
+    relatedCharacters: ['guan-yu', 'liu-bei', 'cao-cao'], discussion: '毛宗岗在评点中反复强调"义"，但也承认关羽之败与其性格有关。这个张力是全书未解决的。',
     verified: true,
   },
   {
@@ -75,7 +75,7 @@ export const THEMES = [
       { name: '忠于汉室', view: '荀彧为曹操定"奉天子"之策，本质是借曹操之力存汉。反对称魏公而死，说明他的底线始终是汉。' },
       { name: '忠于曹操', view: '他一生为曹操筹谋，成就的是曹魏基业。所谓"汉室"在他手中只是工具，反对称公不过是节奏之争。' },
     ],
-    related: ['xun-yu', 'cao-cao'], discussion: '《三国志》与演义对此的处理不同：史书更冷，演义更同情。',
+    relatedCharacters: ['xun-yu', 'cao-cao'], discussion: '《三国志》与演义对此的处理不同：史书更冷，演义更同情。',
     verified: true,
   },
   {
@@ -87,7 +87,7 @@ export const THEMES = [
       { name: '文学自有其真', view: '演义塑造的是民族共同记忆中的三国，其价值不在史实准确，而在把历史变成了可传承的道德叙事。' },
       { name: '史实不可让渡', view: '周瑜被写成气量狭小、诸葛亮被写成近乎妖，这是对历史人物的扭曲。读者有权知道哪些是虚构。' },
     ],
-    related: ['zhou-yu', 'zhuge-liang', 'cao-cao-shi'],
+    relatedCharacters: ['zhou-yu', 'zhuge-liang', 'cao-cao-shi'],
     discussion: '本项目的做法是：每个实体标 canon，让"这条是底本还是史书"可查，而不是替读者下判断。',
     verified: true,
   },

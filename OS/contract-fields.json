@@ -210,11 +210,12 @@
       "summary",
       "work",
       "sides",
-      "related",
+      "relatedCharacters",
       "discussion",
       "canon",
       "edition",
-      "verified"
+      "verified",
+      "relatedThemes"
     ],
     "nested": {
       "sides": [

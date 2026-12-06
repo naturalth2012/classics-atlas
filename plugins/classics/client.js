@@ -775,6 +775,7 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        relatedThemes: '相关议题',
         diffHint: '同一件事，两个版本说法不同。点你更信的一侧，看看这个差异为什么重要。',
         diffWhyMatters: '这个差异为什么重要',
         diffPickHint: '你的选择不会保存——这是此刻的判断，不是你的收藏。',
@@ -988,6 +989,7 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        relatedThemes: 'Related themes',
         diffHint: 'Same event, two versions. Pick the side you find more convincing, then see why the difference matters.',
         diffWhyMatters: 'Why this difference matters',
         diffPickHint: 'Your choice is not saved — it is a judgement for this moment, not a collection.',
@@ -1964,13 +1966,22 @@ const PREF_PROGRESS = 'jcp:progress'
                         h('p', null, x.sd.view || ''))))
                 : null,
 
-              (th.related || []).length
+              // 2026-12-05：related 已拆成两类语义 —— 人物关联与议题互链。
+              // 红楼原来把议题 id 当人物 id 渲染，点开是空抽屉（第三次语义分裂）。
+              (th.relatedCharacters || []).length
                 ? h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
-                    ...th.related.slice(0, 10).map((cid) => h('button', {
+                    ...th.relatedCharacters.slice(0, 10).map((cid) => h('button', {
                       key: cid,
                       className: 'jcp-chip jcp-chiplink',
                       onClick: () => setDrawer({ kind: 'character', id: cid }),
                     }, charName.get(cid) || cid)))
+                : null,
+              (th.relatedThemes || []).length
+                ? h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
+                    h('span', { className: 'jcp-muted', style: { fontSize: 11 } }, t('relatedThemes')),
+                    ...th.relatedThemes.slice(0, 10).map((tid) =>
+                      h('span', { className: 'jcp-chip', key: tid },
+                        (themes.find((x) => x.id === tid) || {}).title || tid)))
                 : null,
               th.discussion ? h('p', { style: { marginTop: 8, fontSize: 12 } }, th.discussion) : null)
           }

@@ -74,9 +74,14 @@ export async function run(ctx) {
         check(r, anyIds, `tech[${t.id}].related[]`, 'related')
       }
     }
+    // 2026-12-05：related 已拆成 relatedCharacters / relatedTerms（边界47）。
+    // 原来这里还查 glossary[].related —— 门禁自己还在用已删除的旧字段。
     for (const g of glossary) {
-      for (const r of Array.isArray(g?.related) ? g.related : []) {
-        check(r, anyIds, `glossary[${g.id}].related[]`, 'related')
+      for (const r of Array.isArray(g?.relatedCharacters) ? g.relatedCharacters : []) {
+        check(r, charIds, `glossary[${g.id}].relatedCharacters[]`, 'relatedCharacters')
+      }
+      for (const r of Array.isArray(g?.relatedTerms) ? g.relatedTerms : []) {
+        check(r, new Set(glossary.map((x) => x.id)), `glossary[${g.id}].relatedTerms[]`, 'relatedTerms')
       }
     }
     for (const q of quotes) {

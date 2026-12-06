@@ -42,7 +42,11 @@ check('glossary.allow 含 relatedCharacters', cf.glossary.allow.includes('relate
 check('glossary.allow 含 relatedTerms', cf.glossary.allow.includes('relatedTerms'))
 check('glossary.allow 已移除 related', !cf.glossary.allow.includes('related'))
 check('tech.related 未受影响', cf.tech.allow.includes('related'))
-check('themes.related 未受影响', cf.themes.allow.includes('related'))
+// 2026-12-05 第三次语义分裂修复：themes.related 拆成
+// relatedCharacters（三国 8 处）+ relatedThemes（红楼 8 处）。
+check('themes.allow 含 relatedCharacters', cf.themes.allow.includes('relatedCharacters'))
+check('themes.allow 含 relatedThemes', cf.themes.allow.includes('relatedThemes'))
+check('themes.allow 已移除 related', !cf.themes.allow.includes('related'))
 
 // ── 3. 关联字段可解析（概念页要用）──
 console.log('\n【3】概念页要用的关联字段')

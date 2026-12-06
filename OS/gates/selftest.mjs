@@ -1218,6 +1218,61 @@ ${clicks}
     await check('G27', 'mutant(抽屉无 Esc 关闭)', run, ctxFor(g27M4), true)
   }
 
+  // ── G28 引用字段语义唯一性 ───────────────────────────────────
+  {
+    const { run } = await import('./g28-reference-semantics.mjs')
+
+    // G28 需要「两部作品」才能比较同名字段的落点，ctxFor 只造一部。
+    // 这里手动造 ctx：两部作品各自复制一份 fixture，写入不同的关联数据。
+    const twoWorkCtx = (d1, d2) => {
+      const w1 = { id: 'w1', name: 'w1', scope: 'enforce', dir: d1,
+        dataModules: ['data/index.js'], paradigm: 'task-chain' }
+      const w2 = { id: 'w2', name: 'w2', scope: 'enforce', dir: d2,
+        dataModules: ['data/index.js'], paradigm: 'task-chain' }
+      const f = JSON.parse(JSON.stringify(facts))
+      f.works = [w1, w2]
+      return { facts: f, contract, works: [w1, w2], root: ROOT }
+    }
+    const BASE_CHARS = `export const CHARACTERS = [
+  { id: 'c1', name: '甲', kind: '主角', canon: '底本', edition: '甲本', verified: true, summary: 'x', relations: [] },
+  { id: 'c2', name: '乙', kind: '主角', canon: '底本', edition: '甲本', verified: true, summary: 'x', relations: [] },
+]
+`
+    // golden：两部作品的 glossary.relatedCharacters 都指向人物
+    const g28g1 = makeMinimal('g28-golden-w1', (d) => {
+      writeData(d, 'data/characters.js', BASE_CHARS)
+      writeData(d, 'data/lore.js', `export const GLOSSARY = [
+  { id: 'g1', term: '甲', category: '乙', canon: ['底本'], edition: '甲本', definition: 'x', verified: true, relatedCharacters: ['c1'] },
+]
+`)
+    })
+    const g28g2 = makeMinimal('g28-golden-w2', (d) => {
+      writeData(d, 'data/characters.js', BASE_CHARS)
+      writeData(d, 'data/lore.js', `export const GLOSSARY = [
+  { id: 'g1', term: '甲', category: '乙', canon: ['底本'], edition: '甲本', definition: 'x', verified: true, relatedCharacters: ['c2'] },
+]
+`)
+    })
+    await check('G28', 'golden(同字段指向同一类别)', run, twoWorkCtx(g28g1, g28g2), false)
+
+    // mutant：w2 的 relatedCharacters 指向术语 g2 —— 同一字段换了落点类别
+    const g28m2 = makeMinimal('g28-mutant-w2', (d) => {
+      writeData(d, 'data/characters.js', BASE_CHARS)
+      writeData(d, 'data/lore.js', `export const GLOSSARY = [
+  { id: 'g1', term: '甲', category: '乙', canon: ['底本'], edition: '甲本', definition: 'x', verified: true, relatedCharacters: ['g2'] },
+  { id: 'g2', term: '乙', category: '乙', canon: ['底本'], edition: '甲本', definition: 'x', verified: true, relatedCharacters: [] },
+]
+`)
+    })
+    await check('G28', 'mutant(同字段跨作品指向不同类别)', run, twoWorkCtx(g28g1, g28m2), true)
+
+    // mutant ②：advisory 作品的语义分裂不该报错（它是参照件，边界5）
+    const advW1 = { ...twoWorkCtx(g28g1, g28m2).works[0], scope: 'advisory' }
+    const advCtx = { ...twoWorkCtx(g28g1, g28m2), works: [advW1, twoWorkCtx(g28g1, g28m2).works[1]] }
+    advCtx.facts.works = advCtx.works
+    await check('G28', 'golden(advisory 不参与判定)', run, advCtx, false)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——
@@ -1318,7 +1373,7 @@ export const DIFFERENCES = [
 
 export const THEMES = [
   { id: 't1', title: '议题', titleEn: 'Theme', question: 'q', summary: 's', work: 'base-a',
-    canon: ['底本'], edition: '甲本', sides: [{ name: '甲', view: 'x' }], related: ['sunwukong'],
+    canon: ['底本'], edition: '甲本', sides: [{ name: '甲', view: 'x' }], relatedCharacters: ['sunwukong'],
     discussion: 'd', verified: true },
 ]
 `)
