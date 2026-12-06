@@ -338,6 +338,35 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 时间线筛选（2026-12-06 P0）──────────────────────────── */
+    .jcp-eras { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jcp-era-chip {
+      appearance: none; font: inherit; cursor: pointer; font-size: 12px;
+      padding: 5px 11px; border-radius: 14px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1); opacity: .75;
+    }
+    .jcp-era-chip:hover { opacity: 1; }
+    .jcp-era-chip.on { opacity: 1;
+      border-color: #c8843c; color: #c8843c;
+      background: color-mix(in srgb, #c8843c 12%, transparent); }
+    .jcp-era-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-era-toggle {
+      appearance: none; font: inherit; cursor: pointer; font-size: 12px;
+      padding: 5px 12px; border-radius: 7px; color: inherit; white-space: nowrap;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+    }
+    .jcp-era-toggle.on { border-color: #c8843c; color: #c8843c; }
+    .jcp-era-toggle:focus-visible { outline: 2px solid currentColor; }
+    .jcp-era-info {
+      padding: 10px 13px; border-radius: 8px; font-size: 12.5px; line-height: 1.7;
+      background: color-mix(in srgb, #c8843c 6%, transparent);
+      border-left: 3px solid #c8843c;
+    }
+    .jcp-era-info b { color: #c8843c; }
+    @media (prefers-reduced-motion: reduce) { .jcp-era-chip:hover { opacity: .75; } }
+
     /* ── 史源对照（2026-12-03 P3）────────────────────────────
        选「此刻你信哪一侧」，不保存。看完另一侧与「为什么重要」。 */
     .jcp-diff-note { font-size: 12.5px; line-height: 1.7; opacity: .8;
@@ -775,6 +804,9 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        eraAll: '全部纪元',
+        timelineMajor: '★ 只看转折',
+        timelineAll: '全部事件',
         relatedThemes: '相关议题',
         diffHint: '同一件事，两个版本说法不同。点你更信的一侧，看看这个差异为什么重要。',
         diffWhyMatters: '这个差异为什么重要',
@@ -989,6 +1021,9 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        eraAll: 'All eras',
+        timelineMajor: '★ Turning points',
+        timelineAll: 'All events',
         relatedThemes: 'Related themes',
         diffHint: 'Same event, two versions. Pick the side you find more convincing, then see why the difference matters.',
         diffWhyMatters: 'Why this difference matters',
@@ -1818,38 +1853,11 @@ const PREF_PROGRESS = 'jcp:progress'
         // 事件卡片里列出关联人物，点名字开抽屉。
         if (tab === 'timeline') {
           if (!events.length) return empty(t('noData'))
-          const hit = events.filter((e) => matches(
-            e.title, e.year, e.desc, e.era,
-            ...(e.characters || []).map((id) => charName.get(id) || id)))
-          const byEra = new Map()
-          for (const e of hit) {
-            const k = e.era || '_'
-            if (!byEra.has(k)) byEra.set(k, [])
-            byEra.get(k).push(e)
-          }
-          const eraName = new Map(eras.map((x) => [x.id, x.name]))
-          const castChips = (e) => {
-            const list = e.characters || []
-            if (!list.length) return null
-            return h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
-              ...list.slice(0, 8).map((cid) => h('button', {
-                key: cid,
-                className: 'jcp-chip jcp-chiplink',
-                onClick: () => setDrawer({ kind: 'character', id: cid }),
-              }, charName.get(cid) || cid)))
-          }
-          const eventCard = (e) => h('div', { className: 'jcp-card', key: e.id },
-            h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
-            h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
-            h('p', null, e.desc || ''),
-            castChips(e))
-          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            searchBar(t('searchEvents'), hit.length, events.length),
-            !hit.length ? noMatch() : null,
-            ...[...byEra.entries()].map(([eid, list]) => h('div', { key: eid },
-              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } },
-                eraName.get(eid) || eid),
-              h('div', { className: 'jcp-grid' }, ...list.map(eventCard)))))
+          return h(TimelineView, {
+            t, eras, events, charName, Canon,
+            onOpen: (id) => setDrawer({ kind: 'character', id }),
+            searchBar, noMatch,
+          })
         }
 
         // ── 史源差异：本项目的核心卖点，小说写法 ↔ 史书记载并排 ──
@@ -2522,6 +2530,95 @@ const PREF_PROGRESS = 'jcp:progress'
      * 布局在 useMemo 里跑一次，拖拽不会和物理打架
      * （这个做法取自 three-body-atlas 的 GraphTab）。
      */
+    /**
+     * 时间线视图（2026-12-06 P0）。
+     *
+     * 三体的「只看转折」用 importance>=3 —— 照搬到名著会失效：
+     * 三国 59/60、红楼 24/24 都 >=3，等于没筛选。
+     * 这里改用**相对算法**：按 importance 降序取前 1/3，三本书都稳定在 33%。
+     * 不写死阈值 —— 数据驱动。
+     */
+    function TimelineView(props) {
+      const { t, eras, events, charName, onOpen, searchBar, noMatch, Canon } = props
+      const [era, setEra] = React.useState('')
+      const [majorOnly, setMajorOnly] = React.useState(true)
+      const [q, setQ] = React.useState('')
+
+      const inEra = era ? events.filter((e) => e.era === era) : events
+      // 相对「只看转折」：按 importance 降序取前 1/3。
+      // 同分时用 order 稳定排序，避免 importance 全相同时顺序抖动。
+      const majorCut = Math.max(1, Math.ceil(inEra.length / 3))
+      const majorIds = new Set(
+        [...inEra]
+          .sort((a, b) => ((b.importance ?? 0) - (a.importance ?? 0)) || ((a.order ?? 0) - (b.order ?? 0)))
+          .slice(0, majorCut)
+          .map((e) => e.id))
+      const shown = majorOnly && inEra.length > 3
+        ? inEra.filter((e) => majorIds.has(e.id))
+        : inEra
+      const hit = q.trim()
+        ? shown.filter((e) => {
+            const text = [e.title, e.year, e.desc, e.era,
+              ...(e.characters || []).map((id) => charName.get(id) || id)].join(' ')
+            return text.includes(q.trim())
+          })
+        : shown
+
+      const eraName = new Map(eras.map((x) => [x.id, x]))
+      const eraInfo = era ? eraName.get(era) : null
+      const castChips = (e) => {
+        const list = e.characters || []
+        if (!list.length) return null
+        return h('div', { className: 'jcp-row', style: { marginTop: 8, gap: 6 } },
+          ...list.slice(0, 8).map((cid) => h('button', {
+            key: cid,
+            className: 'jcp-chip jcp-chiplink',
+            onClick: () => onOpen && onOpen(cid),
+          }, charName.get(cid) || cid)))
+      }
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        // 纪元筛选条：从 eras 数据收集，不硬编码（三本书纪元完全不同）
+        h('div', { className: 'jcp-eras' },
+          h('button', {
+            className: 'jcp-era-chip' + (era === '' ? ' on' : ''),
+            'aria-pressed': era === '' ? 'true' : 'false',
+            onClick: () => setEra(''),
+          }, t('eraAll')),
+          ...eras.map((x) => h('button', {
+            key: x.id,
+            className: 'jcp-era-chip' + (era === x.id ? ' on' : ''),
+            'aria-pressed': era === x.id ? 'true' : 'false',
+            onClick: () => setEra(x.id),
+          }, x.name || x.id))),
+        h('div', { className: 'jcp-row', style: { gap: 8, alignItems: 'center' } },
+          h('input', {
+            className: 'jcp-input',
+            placeholder: t('searchEvents'),
+            value: q,
+            onChange: (ev) => setQ(ev.target.value),
+          }),
+          h('button', {
+            className: 'jcp-era-toggle' + (majorOnly ? ' on' : ''),
+            'aria-pressed': majorOnly ? 'true' : 'false',
+            onClick: () => setMajorOnly((v) => !v),
+          }, majorOnly ? t('timelineMajor') : t('timelineAll')),
+          h('span', { className: 'jcp-muted', style: { fontSize: 11 } },
+            hit.length + ' / ' + events.length)),
+        eraInfo
+          ? h('div', { className: 'jcp-era-info' },
+              h('b', null, (eraInfo.name || eraInfo.id) + (eraInfo.range ? ' · ' + eraInfo.range : '')),
+              eraInfo.desc ? h('div', null, eraInfo.desc) : null)
+          : null,
+        !hit.length ? noMatch() : null,
+        ...hit.map((e) => h('div', { className: 'jcp-card', key: e.id },
+          h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
+          h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
+          h('p', null, e.desc || ''),
+          castChips(e))))
+
+    }
+
     /**
      * 测验视图。
      * 题目由 engine.quiz() 确定性生成，组件只管交互与计分。
