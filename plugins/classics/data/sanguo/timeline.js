@@ -104,6 +104,7 @@ export const EVENTS = [
   },
   {
     id: "guandu-battle", era: "guandu-site", year: "200", order: 12,
+    cause: "guandu-fire",
     title: "官渡之战", titleEn: "Battle of Guandu",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "曹操以少胜多破袁绍。关键在许攸叛投献烧乌巢之计。袁绍多谋少断、不听田丰沮授，是败因。",
@@ -256,6 +257,7 @@ export const EVENTS = [
   },
   {
     id: "tong-pass-ma-chao", era: "three-kingdoms", year: "212", order: 31,
+    cause: "tong-pass-battle",
     title: "马超归刘备·成都降", titleEn: "Ma Chao Joins Liu Bei",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "马超自汉中入蜀投张鲁，不得志，转归刘备。刘备使其引兵至成都城下，刘璋见马超来降遂出降。益州入手，三分之势初具。",
@@ -264,6 +266,7 @@ export const EVENTS = [
   },
   {
     id: "pang-tong-death", era: "three-kingdoms", year: "214", order: 32,
+    cause: "tong-pass-ma-chao",
     title: "落凤坡·庞统中箭", titleEn: "Death of Pang Tong at Luofeng Slope",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "庞统随刘备入蜀，于落凤坡为张任伏兵射死，年三十六。刘备痛失一臂，乃调诸葛亮入蜀，荆州遂只留关羽。",
@@ -280,6 +283,7 @@ export const EVENTS = [
   },
   {
     id: "guan-yu-dies", era: "three-kingdoms", year: "219", order: 34,
+    cause: "lv-meng-crosses",
     title: "败走麦城", titleEn: "The Fall of Guan Yu",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "关羽水淹七军后荆州空虚，吕蒙白衣渡江袭取荆州。关羽败走麦城，被擒不屈而死。演义写其死为全书转折：桃园之誓自此破裂。",
@@ -288,6 +292,7 @@ export const EVENTS = [
   },
   {
     id: "dingjun-mountain", era: "three-kingdoms", year: "219", order: 35,
+    cause: "pang-tong-death",
     title: "定军山·黄忠斩夏侯渊", titleEn: "Battle of Mount Dingjun",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "黄忠以七十高龄阵斩夏侯渊于定军山，曹军夺气。刘备遂取汉中，进位汉中王。这是蜀汉版图的顶点。",
@@ -352,6 +357,7 @@ export const EVENTS = [
   },
   {
     id: "zhang-fei-dies", era: "three-kingdoms", year: "221", order: 43,
+    cause: "guan-yu-dies",
     title: "张飞遇害", titleEn: "The Assassination of Zhang Fei",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "关羽死后，张飞日夜号泣，鞭挞士卒。范疆、张达不堪其虐，趁夜刺杀张飞，携首级投吴。刘备失去二弟，遂决意伐吴——夷陵之败由此埋因。",
@@ -368,6 +374,7 @@ export const EVENTS = [
   },
   {
     id: "yiling-battle", era: "three-kingdoms", year: "222", order: 45,
+    cause: "zhang-fei-dies",
     title: "夷陵之战", titleEn: "Battle of Yiling",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "刘备为关羽报仇伐吴，陆逊坚守七八月不战，待蜀军连营七百里而后火攻，蜀军大败。刘备退守白帝城。",
@@ -376,6 +383,7 @@ export const EVENTS = [
   },
   {
     id: "baidi-tuogu", era: "three-kingdoms", year: "223", order: 46,
+    cause: "yiling-battle",
     title: "白帝托孤", titleEn: "Entrusting the State at Baidi",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "刘备病重，托孤于诸葛亮：\"若嗣子可辅，则辅之；如其不才，君可自为成都之主。\"诸葛亮涕泣受命。此语是全书君臣关系的最高点，也是后世争论的焦点。",
@@ -408,6 +416,7 @@ export const EVENTS = [
   },
   {
     id: "empty-fort", era: "three-kingdoms", year: "228", order: 50,
+    cause: "ma-su-loses-jieting",
     title: "空城计", titleEn: "The Empty Fort Strategy",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "街亭失后，诸葛亮以西城空虚，乃大开城门、焚香操琴。司马懿疑有伏兵，引军退去。此计是演义虚构最著名的一处，史书无载。",
@@ -432,6 +441,7 @@ export const EVENTS = [
   },
   {
     id: "wuzhang-plain", era: "three-kingdoms", year: "234", order: 53,
+    cause: "northern-expedition",
     title: "五丈原", titleEn: "Wuzhang Plains",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "诸葛亮病逝五丈原，年五十四。\"出师未捷身先死，长使英雄泪满襟。\"",
@@ -464,6 +474,7 @@ export const EVENTS = [
   },
   {
     id: "shu-falls", era: "unification", year: "263", order: 57,
+    cause: "jiang-wei-expeditions",
     title: "邓艾灭蜀", titleEn: "Fall of Shu Han",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "邓艾偷渡阴平直入成都，刘禅出降。姜维假降钟会图谋恢复，事败身死。",
@@ -472,6 +483,7 @@ export const EVENTS = [
   },
   {
     id: "jiang-wei-dies", era: "unification", year: "264", order: 58,
+    cause: "shu-falls",
     title: "姜维诈降·蜀汉终", titleEn: "The Last Stand of Jiang Wei",
     canon: ["底本"], edition: "毛宗岗本",
     desc: "刘禅出降后，姜维诈降钟会，谋图复国。事败，姜维自刎，死前大呼「吾计不成，乃天命也」。蜀汉四十二年而亡。",

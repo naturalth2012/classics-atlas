@@ -29,6 +29,7 @@ const REFS = [
   ['characters', 'places', null, 'places'],
   ['characters', 'artifacts', null, 'artifacts'],
   ['events', 'characters', null, 'characters'],
+  ['events', 'cause', null, 'events'],
   ['places', 'characters', null, 'characters'],
   ['artifacts', 'owners', null, 'characters'],
   ['glossary', 'relatedCharacters', null, 'characters'],

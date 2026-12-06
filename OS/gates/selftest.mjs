@@ -270,6 +270,15 @@ async function main() {
     relations: [{ to: 'nonexistent-person', type: 'family', label: '师父' }] },
 ]`)))
     await check('G4', 'mutant(悬空关系)', run, ctxFor(dir), true)
+
+    // 2026-12-06 P2：events[].cause 是新引用字段，必须有 mutant 守着。
+    // 悬空 cause（指向不存在的事件 id）必须被 G4 抓到。
+    const causeDir = makeMinimal('g4-mutant-cause', (d) => {
+      writeData(d, 'data/timeline.js', `export const EVENTS = [
+  { id: 'e1', era: 'x', year: '1', order: 1, title: '甲', canon: ['底本'], edition: '甲本', desc: 'x', characters: [], verified: true, cause: 'missing-event' },
+]`)
+    })
+    await check('G4', 'mutant(events.cause 悬空)', run, ctxFor(causeDir), true)
   }
 
   // ── G5 核心圈上限 ───────────────────────────────────────────

@@ -58,6 +58,9 @@ export async function run(ctx) {
       for (const cid of Array.isArray(e?.characters) ? e.characters : []) {
         check(cid, allCharIds, `events[${e.id}].characters[]`, 'characters')
       }
+      // 2026-12-06 P2：events[].cause 指向同作品事件 id。
+      // 不登记就是「数据有引用、门禁不检查」。
+      if (e?.cause) check(e.cause, eventIds, `events[${e.id}].cause`, 'cause')
     }
     for (const p of places) {
       for (const cid of Array.isArray(p?.characters) ? p.characters : []) {

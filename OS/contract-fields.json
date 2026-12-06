@@ -60,7 +60,8 @@
       "canon",
       "edition",
       "verified",
-      "tier"
+      "tier",
+      "cause"
     ]
   },
   "places": {

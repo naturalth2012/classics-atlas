@@ -338,6 +338,30 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 事件因果链（2026-12-06 P2）──────────────────────────── */
+    .jcp-cause-chip {
+      appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
+      padding: 3px 9px; margin-bottom: 6px; border-radius: 11px; color: inherit;
+      background: color-mix(in srgb, #c8843c 10%, transparent);
+      border: 1px solid color-mix(in srgb, #c8843c 45%, transparent);
+    }
+    .jcp-cause-chip:hover { border-color: #c8843c; }
+    .jcp-cause-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .jcp-cause-focus {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px;
+      background: color-mix(in srgb, #c8843c 8%, transparent);
+      border-left: 3px solid #c8843c;
+    }
+    .jcp-cause-focus button {
+      appearance: none; font: inherit; cursor: pointer; font-size: 12px;
+      padding: 3px 10px; border-radius: 6px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+    }
+    .jcp-cause-on { border-color: #c8843c !important; }
+    @media (prefers-reduced-motion: reduce) { .jcp-cause-chip:hover { border-color: inherit; } }
+
     /* ── 图谱关系类型筛选（2026-12-06 P1）────────────────────── */
     .jcp-reltypes { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .jcp-reltypes-label { font-size: 11.5px; opacity: .6; }
@@ -820,6 +844,10 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: '位相关人物',
         loreOwner: '持有者',
         loreDetail: '考据',
+        causeLabel: '前因',
+        causeHint: '因果来自原著叙事，不是史书定论。点击聚焦到前因事件。',
+        causeFocus: '正在看前因事件',
+        causeClear: '返回',
         graphRelTypes: '关系类型',
         graphUntyped: '无类型',
         graphRelAll: '全部',
@@ -1040,6 +1068,10 @@ const PREF_PROGRESS = 'jcp:progress'
         loreRelatedPeople: 'people linked',
         loreOwner: 'Held by',
         loreDetail: 'Notes',
+        causeLabel: 'Cause',
+        causeHint: 'Causality follows the novel’s narrative, not historical verdict. Click to focus the cause.',
+        causeFocus: 'Viewing cause event',
+        causeClear: 'Back',
         graphRelTypes: 'Relation types',
         graphUntyped: 'Untyped',
         graphRelAll: 'All',
@@ -2565,6 +2597,9 @@ const PREF_PROGRESS = 'jcp:progress'
       const [era, setEra] = React.useState('')
       const [majorOnly, setMajorOnly] = React.useState(true)
       const [q, setQ] = React.useState('')
+      // P2：点击「前因」chip 时聚焦到该事件（同 tab 内，不切页）
+      const [focusEvent, setFocusEvent] = React.useState('')
+      const byId = new Map(events.map((e) => [e.id, e]))
 
       const inEra = era ? events.filter((e) => e.era === era) : events
       // 相对「只看转折」：按 importance 降序取前 1/3。
@@ -2575,9 +2610,15 @@ const PREF_PROGRESS = 'jcp:progress'
           .sort((a, b) => ((b.importance ?? 0) - (a.importance ?? 0)) || ((a.order ?? 0) - (b.order ?? 0)))
           .slice(0, majorCut)
           .map((e) => e.id))
-      const shown = majorOnly && inEra.length > 3
+      let shown = majorOnly && inEra.length > 3
         ? inEra.filter((e) => majorIds.has(e.id))
         : inEra
+      if (focusEvent) {
+        const fe = byId.get(focusEvent)
+        // 前因事件可能不在当前「只看转折」筛选内，强制纳入
+        if (fe) shown = [...shown.filter((e) => e.id !== focusEvent), fe]
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      }
       const hit = q.trim()
         ? shown.filter((e) => {
             const text = [e.title, e.year, e.desc, e.era,
@@ -2632,12 +2673,31 @@ const PREF_PROGRESS = 'jcp:progress'
               h('b', null, (eraInfo.name || eraInfo.id) + (eraInfo.range ? ' · ' + eraInfo.range : '')),
               eraInfo.desc ? h('div', null, eraInfo.desc) : null)
           : null,
+        focusEvent && byId.get(focusEvent)
+          ? h('div', { className: 'jcp-cause-focus' },
+              h('span', null, t('causeFocus') + '：' + (byId.get(focusEvent).title || focusEvent)),
+              h('button', { onClick: () => setFocusEvent('') }, t('causeClear')))
+          : null,
         !hit.length ? noMatch() : null,
-        ...hit.map((e) => h('div', { className: 'jcp-card', key: e.id },
-          h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
-          h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
-          h('p', null, e.desc || ''),
-          castChips(e))))
+        ...hit.map((e) => {
+          const cause = e.cause ? byId.get(e.cause) : null
+          return h('div', {
+            className: 'jcp-card' + (focusEvent === e.id ? ' jcp-cause-on' : ''),
+            key: e.id,
+          },
+            h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
+            h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
+            // P2：因果来自原著叙事，不是史书定论 —— 标签必须随数字一起出现
+            cause
+              ? h('button', {
+                  className: 'jcp-cause-chip',
+                  onClick: () => setFocusEvent(e.cause),
+                  title: t('causeHint'),
+                }, t('causeLabel') + '：' + (cause.title || cause.id) + ' →')
+              : null,
+            h('p', null, e.desc || ''),
+            castChips(e))
+        }))
 
     }
 
