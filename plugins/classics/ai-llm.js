@@ -45,9 +45,11 @@ export function resolveSelection(hooks = {}) {
 export async function consumeStream(stream) {
   let text = ''
   let finish
+  let usage
   try {
     for await (const chunk of stream) {
       if (chunk.type === 'text-delta') text += chunk.text ?? ''
+      else if (chunk.type === 'usage') usage = chunk.usage ?? undefined
       else if (chunk.type === 'finish') finish = chunk.reason
     }
   } catch (error) {
@@ -59,7 +61,9 @@ export async function consumeStream(stream) {
     return { ok: false, reason: 'llm-failed',
       detail: String(finish.failure?.message || finish.kind).slice(0, 300) }
   }
-  return { ok: true, text, truncated: finish.kind === 'max-tokens' }
+  return { ok: true, text, truncated: finish.kind === 'max-tokens',
+           // Token 用量来自 llm 的 usage chunk，不是估算；缺失如实 undefined（观妄同语义）。
+           usage }
 }
 
 /** 从回答里提取 [来源: xxx] 引用 id（去重、保序）。 */
@@ -122,7 +126,7 @@ export function systemPrompt(bookTitle) {
  * @param {function} p.streamFn llm.stream
  * @returns {Promise<{ok:true, answer, citedIds}|{ok:false, reason, detail?}>}
  */
-export async function askOnce({ question, bookTitle, sources, selection, streamFn }) {
+export async function askOnce({ question, bookTitle, sources, selection, streamFn, history }) {
   const q = String(question || '').trim()
   if (!q) return { ok: false, reason: 'empty-question' }
   if (q.length > QUESTION_LIMIT) return { ok: false, reason: 'question-too-long' }
@@ -130,10 +134,20 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
   const context = renderContext(sources)
   if (!context) return { ok: false, reason: 'no-context' }
 
+  // 多轮记忆（P4-d）：最近 3 轮 QA 附进提问，让「那他后来怎样」这类追问可解析。
+  // 之前的对话只是上下文参考；引用规则不变——只准引用下方资料片段的 id。
+  const hist = (Array.isArray(history) ? history : []).slice(-3)
+  const histBlock = hist.length
+    ? [
+        '## 之前的对话',
+        ...hist.map((x) => '问：' + String(x.q || '').slice(0, 300) + '\n答：' + String(x.a || '').slice(0, 400)),
+        '',
+      ].join('\n')
+    : ''
   const userText = [
     '## 资料片段',
     context,
-    '',
+    histBlock,
     '## 用户问题',
     q,
   ].join('\n')
@@ -156,5 +170,6 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
     answer,
     citedIds: extractCitations(answer),
     truncated: outcome.truncated,
+    usage: outcome.usage,
   }
 }

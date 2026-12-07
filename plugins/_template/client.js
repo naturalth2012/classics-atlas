@@ -361,6 +361,9 @@ window.__ModuleLoader__.load({
     .jcp-ai-diff-row { padding: 3px 0; }
     .jcp-ai-compare-card { padding: 10px; margin-bottom: 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
     .jcp-ai-compare-card p { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; margin: 0; }
+    .jcp-ai-state-warn { font-size: 11.5px; opacity: .75; padding: 7px 10px; margin-top: 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); border-left: 3px solid #c8843c; }
+    .jcp-ai-history-open { appearance: none; font: inherit; cursor: pointer; flex: 1; display: flex; gap: 8px; align-items: baseline; text-align: left; font-size: 12px; color: inherit; background: transparent; border: 0; padding: 2px 0; }
+    .jcp-ai-history-prev { opacity: .55; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
     .jcp-ai-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-history-row { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-history-q { flex: 1; }
@@ -1035,6 +1038,9 @@ aiTab: '对比阅读',
         aiCited: '引用出处',
         aiNoCitation: '这条回答没有标注出处 —— 请勿采信。',
         aiCompareTitle: '跨模型对比',
+        aiStateWarn: '模型选择/草稿保存失败 —— 可能是本机状态文件不可写，历史记录不受影响。',
+        aiNoContext: '这套数据里没有与问题相关的记录，无法基于原文回答。换个问法，或问这本书里有的内容。',
+        aiTurn: '第{n}轮',
         aiHistory: '问答历史',
                 quiz: '测验',
         quizType_faction: '势力归属',
@@ -1287,6 +1293,9 @@ aiTab: 'Compare Read',
         aiCited: 'Sources',
         aiNoCitation: 'No source cited — do not trust this answer.',
         aiCompareTitle: 'Cross-model comparison',
+        aiStateWarn: 'Could not save model choice / draft — local state file may be unwritable. History is unaffected.',
+        aiNoContext: 'No relevant records in this dataset. Try a different question, or ask about this book.',
+        aiTurn: 'Turn {n}',
         aiHistory: 'History',
                 quiz: 'Quiz',
         quizType_faction: 'Allegiance',
@@ -3005,6 +3014,7 @@ aiTab: 'Compare Read',
       const [picked, setPicked] = React.useState(null)
       const [question, setQuestion] = React.useState('')
       const [answer, setAnswer] = React.useState(null)
+      const [stateWarn, setStateWarn] = React.useState('')
       const [busy, setBusy] = React.useState(false)
       const [error, setError] = React.useState('')
       const [history, setHistory] = React.useState([])
@@ -3017,6 +3027,26 @@ aiTab: 'Compare Read',
           .then((histResp) => setHistory((histResp && histResp.items) || []))
           .catch(() => setHistory([]))
       }, [workId])
+
+      // 恢复上次未看完的回答（P4-d：回答持久化，切 tab 不丢）
+      React.useEffect(() => {
+        let cancelled = false
+        getJSON('/ai-state/' + encodeURIComponent(workId))
+          .then((st) => {
+            if (cancelled) return
+            const cur = st && st.aiCurrent && st.aiCurrent[workId]
+            if (cur && cur.answer) { setAnswer(cur); setQuestion(cur.question || '') }
+            if (st && st.__stateWarn) setStateWarn(st.__stateWarn)
+          })
+          .catch(() => {})
+        return () => { cancelled = true }
+      }, [workId])
+
+      const saveCurrent = (rec) => {
+        postJSON('/ai-state/' + encodeURIComponent(workId), { aiCurrent: { [workId]: rec } })
+          .then(() => setStateWarn(''))
+          .catch(() => setStateWarn(t('aiStateWarn')))
+      }
 
       React.useEffect(() => {
         let cancelled = false
@@ -3054,9 +3084,13 @@ aiTab: 'Compare Read',
           })
           if (!askResp || !askResp.ok) {
             setError(askResp && askResp.reason === 'llm-unavailable' ? t('aiNoModel')
+              : askResp && askResp.reason === 'no-context' ? t('aiNoContext')
               : (askResp && askResp.reason) || t('aiFail'))
           } else {
             setAnswer(askResp)
+            saveCurrent({ question: q, answer: askResp.answer, citedIds: askResp.citedIds,
+              questionHash: askResp.questionHash, provider: askResp.provider, model: askResp.model,
+              sources: askResp.sources, turn: askResp.turn, usage: askResp.usage })
             loadHistory()
           }
         } catch (e) {
@@ -3132,6 +3166,7 @@ aiTab: 'Compare Read',
           }, busy ? t('aiBusy') : t('aiGo'))),
 
         error ? h('div', { className: 'jcp-empty' }, error) : null,
+        stateWarn ? h('div', { className: 'jcp-ai-state-warn' }, stateWarn) : null,
 
         // 回答
         answer ? h('div', { className: 'jcp-ai-result' },
@@ -3164,13 +3199,26 @@ aiTab: 'Compare Read',
         history.length
           ? h('div', { className: 'jcp-ai-history' },
               h('h3', null, t('aiHistory')),
-              ...history.slice(0, 10).map((x) => h('div', { key: x.id, className: 'jcp-ai-history-row' },
+              ...history.slice(0, 12).map((x) => h('div', { key: x.id, className: 'jcp-ai-history-row' },
+                h('button', {
+                  className: 'jcp-ai-history-open',
+                  title: x.answer || '',
+                  onClick: () => {
+                    setAnswer({ answer: x.answer, citedIds: x.citedIds, provider: x.provider,
+                      model: x.model, sources: x.sources || [], questionHash: x.questionHash })
+                    setQuestion(x.question || '')
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  },
+                },
                 h('span', { className: 'jcp-ai-history-q' }, x.question),
-                h('span', { className: 'jcp-ai-history-m' }, (x.model || '')),
+                h('span', { className: 'jcp-ai-history-prev' },
+                  ' ' + String(x.answer || '').slice(0, 60) + '…'),
+                h('span', { className: 'jcp-ai-history-m' }, x.model || '')),
+                ),
                 h('button', {
                   className: 'jcp-ai-compare-btn',
                   onClick: () => doCompare(x.questionHash),
-                }, t('aiCompare')))))
+                }, t('aiCompare'))))
           : null,
 
         // 原文抽屉

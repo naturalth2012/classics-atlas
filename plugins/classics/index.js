@@ -27,6 +27,7 @@
  * @module @jcp/template
  */
 
+import fs from 'node:fs'
 import { engineFor, BOOKS, DEFAULT_BOOK_ID, resolveWorkId, loadBook } from './engines.js'
 // 2026-12-07 P4：AI 问答三模块 + 模块级共享 store。
 // ⚠ store 必须是模块级单例：工具与路由共用，否则两份内存态写同一文件互相覆盖
@@ -36,6 +37,10 @@ import { askOnce, resolveSelection } from './ai-llm.js'
 import { buildRecord, appendRecord, listHistory, compareHistory, questionHash } from './ai-history.js'
 
 const aiStore = createStore()
+
+/** 真实插件版本（记录链用；假版本号会让跨版本对比失真）。 */
+let AI_PLUGIN_VERSION = '1'
+try { AI_PLUGIN_VERSION = String(JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version || '1') } catch { /* 用 '1' 兜底 */ }
 
 const BASE = '/plugins/classics-atlas'
 
@@ -242,14 +247,9 @@ function collectSources(engine, question) {
     }
   } catch { /* 同上 */ }
 
-  // ③ 兜底：若还没片段，取前几条原文段落，保证有可引用的内容
-  if (!out.length) {
-    try {
-      for (const p of (engine.passages({}) || []).slice(0, 5)) {
-        push(p.id, 'passage', p.chapter, p.text)
-      }
-    } catch { /* 空 */ }
-  }
+  // ③ 兜底已删除（P4-d）：无相关片段就返回空，askOnce 报 no-context，
+  //   UI 明示「这套数据里没有相关记录」。硬塞无关段落会让模型被迫引用错位出处
+  //   （实测：问「三国有哪些游戏」被塞了 5 段原文还"引用"了 sg-p01/03/05）。
   return out.slice(0, 12)
 }
 
@@ -852,12 +852,16 @@ export function apply(ctx, config = {}) {
         const llm = exec?.agent?.ctx?.llm
         if (!llm || typeof llm.stream !== 'function') return { text: 'llm 服务不可用。' }
         const sources = collectSources(got.engine, args.question)
+        if (!sources.length) return { text: '这套数据里没有与问题相关的记录。' }
+        const st0 = await aiStore.load()
+        const prev = (st0.aiHistory || []).filter((x) => x.work === got.engine.workId).slice(-3)
         const r = await askOnce({
           question: args.question,
           bookTitle: got.engine.workId,
           sources,
           selection: resolved,
           streamFn: (o) => llm.stream(o),
+          history: prev.map((x) => ({ q: x.question, a: x.answer })),
         })
         if (!r.ok) return { text: '问答失败：' + r.reason + (r.detail ? '（' + r.detail + '）' : '') }
         try {
@@ -868,7 +872,7 @@ export function apply(ctx, config = {}) {
             citedIds: r.citedIds,
             sources: sources.slice(0, 6),
             answer: r.answer,
-            engineVersion: '1',
+            engineVersion: AI_PLUGIN_VERSION,
           })))
         } catch { /* 记录失败不影响回答 */ }
         return { text: r.answer + '\n\n（引用：' + (r.citedIds.join('、') || '无') + '）' }
@@ -1026,21 +1030,36 @@ export function apply(ctx, config = {}) {
       json(res, 200, result)
     }), 'models')
 
-    /** 模型选择持久化：GET 读 / POST 写（不改 DSH 全局默认）。 */
+    /** 模型选择与当前回答持久化：GET 读 / POST 写（不改 DSH 全局默认）。 */
     prefix(AI_STATE_PATH, wrapJson('ai-state', async (req, res, { payload, method }) => {
       if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
       if (method === 'POST') {
+        // 两种写：{ model }（模型选择）/ { aiCurrent }（当前回答草稿，P4-d）
+        // 兼容一次同时写两种（客户端 saveCurrent 与 pickModel 分开调用，但路由不设限）。
+        const patch = {}
         const m = payload && payload.model
-        if (!m || typeof m.provider !== 'string' || typeof m.model !== 'string') {
-          json(res, 400, { error: 'model must be {provider, model}' }); return
+        if (m !== undefined) {
+          if (!m || typeof m.provider !== 'string' || typeof m.model !== 'string') {
+            json(res, 400, { error: 'model must be {provider, model}' }); return
+          }
+          const clean = { provider: m.provider.trim(), model: m.model.trim() }
+          if (!clean.provider || !clean.model) { json(res, 400, { error: 'empty provider/model' }); return }
+          patch.aiModel = clean
         }
-        const clean = { provider: m.provider.trim(), model: m.model.trim() }
-        if (!clean.provider || !clean.model) { json(res, 400, { error: 'empty provider/model' }); return }
-        const st = await aiStore.update((s) => ({ ...s, aiModel: clean }))
-        json(res, 200, { ok: true, model: st.aiModel })
+        const cur = payload && payload.aiCurrent
+        if (cur !== undefined) {
+          if (!cur || typeof cur !== 'object' || Array.isArray(cur)) {
+            json(res, 400, { error: 'aiCurrent must be object' }); return
+          }
+          patch.aiCurrent = cur
+        }
+        if (!Object.keys(patch).length) { json(res, 400, { error: 'nothing to write (need model or aiCurrent)' }); return }
+        const st = await aiStore.update((s) => ({ ...s, ...patch }))
+        json(res, 200, { ok: true, model: st.aiModel || null, aiCurrent: st.aiCurrent || null })
         return
       }
-      json(res, 200, { model: (await aiStore.load()).aiModel || null })
+      const st = await aiStore.load()
+      json(res, 200, { model: st.aiModel || null, aiCurrent: st.aiCurrent || null })
     }), 'ai-state')
 
     /** AI 问答：GET（query 参数）/ POST（JSON body）都支持。 */
@@ -1060,21 +1079,30 @@ export function apply(ctx, config = {}) {
         json(res, 503, { ok: false, reason: 'llm-service-missing' }); return
       }
       const sources = collectSources(engine, input.question)
+      if (!sources.length) {
+        json(res, 200, { ok: false, reason: 'no-context', detail: '这套数据里没有与问题相关的记录' }); return
+      }
+      const st0 = await aiStore.load()
+      const prev = (st0.aiHistory || []).filter((x) => x.work === engine.workId).slice(-3)
       const r = await askOnce({
         question: input.question, bookTitle: engine.workId, sources,
         selection: resolved, streamFn: (o) => llm.stream(o),
+        history: prev.map((x) => ({ q: x.question, a: x.answer })),
       })
       if (!r.ok) { json(res, 400, { ok: false, ...r }); return }
       try {
         await aiStore.update((st) => appendRecord(st, buildRecord({
           work: engine.workId, question: input.question, selection: resolved,
           citedIds: r.citedIds, sources: sources.slice(0, 6),
-          answer: r.answer, engineVersion: '1',
+          answer: r.answer, engineVersion: AI_PLUGIN_VERSION,
         })))
       } catch { /* 记录失败不影响回答 */ }
+      const stNow = await aiStore.load()
       json(res, 200, {
         ok: true, answer: r.answer, citedIds: r.citedIds,
         questionHash: questionHash(engine.workId, input.question),
+        usage: r.usage ?? null,
+        turn: ((stNow.aiHistory || []).filter((x) => x.work === engine.workId).length) + 1,
         provider: resolved.provider, model: resolved.model,
         sources: sources.slice(0, 6).map((x) => ({ id: x.id, kind: x.kind, chapter: x.chapter || '', preview: x.text.slice(0, 80) })),
       })
