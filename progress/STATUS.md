@@ -111,6 +111,30 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
+## 2026-12-07 · P3 本地笔记落盘
+
+**核心差异**：笔记锚定**实体 id**（`character:guan-yu`），不是页码——
+跟着实体走，换版本不丢。这是相对微信读书笔记的结构性优势。
+
+**实现**：`jcp:notes` 存 localStorage，复用 readPrefJSON/writePrefJSON；
+空内容=删除；人物抽屉加 NoteBox（textarea + 保存/删除）；
+Reader 顶部「导出笔记 (N)」按钮 → Blob + detached anchor → JSON 下载。
+不做云同步/账号/社交（边界27）。
+
+**踩坑**：① G12 FAIL×3——模块级 exportNotes 没有 t，中文说明改由调用方传参；
+② selfcheck/probe 抓到写 DOM——改 detached anchor 后**注释里的 document.body 仍命中**
+字面量检查（边界57）；③ 边界52 第三次复发——charDetail 加 workId，三个旧探针假失败。
+
+**验证**：门禁26条 PASS、自证92、selfcheck694、probe44、compute 全绿；
+新增 `_verify-p3-notes.mjs`（33项，含存储逻辑实测）；全部专项探针绿；边界 1–57 连续。
+
+**限制**：只有人物抽屉有笔记入口（差异卡/关卡卡未接）；只存本机；
+手动保存非自动；视觉仍未验证（边界23）。详见 ADR-0036。
+
+**P4 ask 接 LLM 已明确暂缓**：触碰「不做开放式 LLM 生成」红线，
+且「强制带出处」无法机检——详见审核报告。
+
+---
 ## 2026-12-07 · P1 缺陷修复 + P2 原文段落锚点
 
 **来源**：功能审核报告 AUDIT-plugin-functionality-2026-12-07。

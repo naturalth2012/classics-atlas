@@ -67,10 +67,10 @@ check('工具标注未核对', r.text.includes('未逐字核对'))
 
 console.log('\n【5】面板接线')
 const cl=fs.readFileSync('D:/DeepSeekBook/plugins/classics/client.js','utf8')
-check('charDetail 接受 passages 参数', /function charDetail\(c, t, factionColor, chars, passages\)/.test(cl))
+check('charDetail 接受 passages 参数', /function charDetail\(c, t, factionColor, chars, passages, workId\)/.test(cl))
 check('charDetail 过滤 entities', /mine = \(passages \|\| \[\]\)\.filter/.test(cl))
 check('原文块渲染', /jcp-passages-head/.test(cl) && /jcp-passage-text/.test(cl))
-check('Reader 传 data.passages', /charDetail\(drawerChar, t, factionColor, chars, data\.passages\)/.test(cl))
+check('Reader 传 data.passages', /charDetail\(drawerChar, t, factionColor, chars, data\.passages, workId\)/.test(cl))
 for(const k of ['passageOf','passageUnverified']){
   check(`${k} 中英各一处`, (cl.match(new RegExp(k+':','g'))||[]).length===2)
 }

@@ -35,7 +35,7 @@ console.log('\n【2】Bug2 回归：charDetail 必须在 factory 顶层（不在
 const cdDef=s.search(/^    function charDetail\(/m)
 const readerDef=s.search(/^    function Reader\(/m)
 check('charDetail 定义在 Reader 之前（顶层）', cdDef>=0 && readerDef>=0 && cdDef<readerDef, `charDetail@${cdDef} Reader@${readerDef}`)
-check('charDetail 接受 chars 参数', /function charDetail\(c, t, factionColor, chars, passages\)/.test(s))
+check('charDetail 接受 chars 参数', /function charDetail\(c, t, factionColor, chars, passages, workId\)/.test(s))
 check('charDetail 内部构造 charName', /function charDetail[\s\S]{0,200}const charName = new Map/.test(s))
 // 两个调用方都必须有 chars + factionColor
 for(const [comp,call] of [['Reader','charDetail(drawerChar'],['GraphView','charDetail(openChar']]){

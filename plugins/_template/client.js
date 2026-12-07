@@ -338,6 +338,33 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 本地笔记（2026-12-07 P3）──────────────────────────────── */
+    .jcp-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-note-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .jcp-note-count { font-weight: 400; opacity: .6; font-size: 11px; }
+    .jcp-note-input {
+      width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12.5px;
+      padding: 8px 10px; border-radius: 6px; color: inherit; line-height: 1.6;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+    }
+    .jcp-note-input:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+    .jcp-note-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .jcp-note-actions button {
+      appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
+      padding: 4px 11px; border-radius: 6px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+    }
+    .jcp-note-save { border-color: #c8843c !important; color: #c8843c !important; }
+    .jcp-note-export {
+      appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
+      padding: 4px 10px; border-radius: 6px; color: inherit;
+      background: var(--dsw-alias-bg-layer-2);
+      border: 1px solid var(--dsw-alias-border-l1);
+    }
+    .jcp-note-export:focus-visible, .jcp-note-actions button:focus-visible { outline: 2px solid currentColor; }
+
     /* ── 原文段落锚点（2026-12-07 P2）──────────────────────────── */
     .jcp-passages { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-passages-head { font-size: 12px; font-weight: 600; opacity: .75; margin-bottom: 8px; }
@@ -657,6 +684,68 @@ function writePrefJSON(key, value) {
   writePref(key, JSON.stringify(value))
 }
 
+/* ── 本地笔记（2026-12-07 P3）─────────────────────────────────
+ * 锚定实体 id 而非页码 —— 这是本项目做笔记比微信读书更自然的地方：
+ * 笔记跟着实体走（character:sun-wukong / difference:d-xxx / level:lv1），
+ * 换版本、换排版都不会丢。
+ * 只存本机 localStorage，不做云同步（边界27：无账号体系）。
+ * 结构：{ [workId]: { [entityKey]: { text, updatedAt } } }
+ */
+const PREF_NOTES = 'jcp:notes'
+
+function readNotes() {
+  const raw = readPrefJSON(PREF_NOTES, {})
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+}
+
+function getNote(workId, entityKey) {
+  const all = readNotes()
+  const note = all[workId] && all[workId][entityKey]
+  return note && typeof note.text === 'string' ? note.text : ''
+}
+
+function setNote(workId, entityKey, text) {
+  const all = readNotes()
+  const work = all[workId] && typeof all[workId] === 'object' ? all[workId] : {}
+  const clean = String(text || '').trim()
+  if (clean) {
+    work[entityKey] = { text: clean, updatedAt: Date.now() }
+  } else {
+    delete work[entityKey] // 空内容 = 删除
+  }
+  all[workId] = work
+  writePrefJSON(PREF_NOTES, all)
+}
+
+function countNotes(workId) {
+  const all = readNotes()
+  const work = all[workId]
+  return work && typeof work === 'object' ? Object.keys(work).length : 0
+}
+
+/** 导出笔记为 JSON 下载（P3）。纯前端，不经 Host。 */
+function exportNotes(workId, bookTitle, desc) {
+  const all = readNotes()
+  const work = all[workId] || {}
+  const payload = {
+    _note: desc || 'Classics Atlas local notes export. Anchored by entity id.',
+    work: workId,
+    title: bookTitle || workId,
+    exportedAt: new Date().toISOString(),
+    notes: work,
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  // 2026-12-07 修：不把锚点挂到页面根节点 —— DSH UI 插件禁止写 DOM
+  // （selfcheck/probe 有对应硬约束，当场抓到）。
+  // detached anchor 的 click() 在现代浏览器仍能触发下载。
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'jcp-notes-' + workId + '.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /** 收藏：作品 id 数组。 */
 const PREF_FAV = 'jcp:fav'
 /** 阅读进度：{ [workId]: { lastTab, visited } } */
@@ -792,6 +881,15 @@ const PREF_PROGRESS = 'jcp:progress'
         allFactions: '全部势力',
         allKinds: '全部类型',
         clearFilters: '清空筛选',
+        noteLabel: '我的笔记',
+        notePlaceholder: '写下你对这个人物/这段内容的想法……（只存本机）',
+        noteSave: '保存',
+        noteSaved: '✓ 已保存',
+        noteClear: '删除',
+        noteChars: '字',
+        noteExportDesc: '名著图鉴 · 本地笔记导出。锚定实体 id，不依赖排版。',
+        noteExport: '导出笔记',
+        noteEmpty: '还没有笔记',
         passageOf: '原文出处',
         passageUnverified: '（未逐字核对）',
         noMatch: '没有匹配的人物',
@@ -1021,6 +1119,15 @@ const PREF_PROGRESS = 'jcp:progress'
         allFactions: 'All factions',
         allKinds: 'All kinds',
         clearFilters: 'Clear filters',
+        noteLabel: 'My note',
+        notePlaceholder: 'Write your thoughts… (stored locally only)',
+        noteSave: 'Save',
+        noteSaved: '✓ Saved',
+        noteClear: 'Delete',
+        noteChars: ' chars',
+        noteExportDesc: 'Classics Atlas local notes export. Anchored by entity id.',
+        noteExport: 'Export notes',
+        noteEmpty: 'No notes yet',
         passageOf: 'In the original',
         passageUnverified: '(not verified word by word)',
         noMatch: 'No matching characters',
@@ -1172,6 +1279,47 @@ const PREF_PROGRESS = 'jcp:progress'
       const list = props.list
       if (!Array.isArray(list) || !list.length) return null
       return h('span', { className: 'jcp-canon' }, list.join(' / '))
+    }
+
+    /**
+     * 笔记输入框（2026-12-07 P3）。
+     * 每个实体一个：文本存在 localStorage 的 jcp:notes 里，锚定实体 id。
+     */
+    function NoteBox(props) {
+      const { t, workId, entityKey } = props
+      const [text, setText] = React.useState(() => getNote(workId, entityKey))
+      const [saved, setSaved] = React.useState(false)
+
+      // 换实体时重载（组件复用场景）
+      React.useEffect(() => {
+        setText(getNote(workId, entityKey))
+        setSaved(false)
+      }, [workId, entityKey])
+
+      const save = () => {
+        setNote(workId, entityKey, text)
+        setSaved(true)
+        setTimeout(() => setSaved(false), 1500)
+      }
+
+      return h('div', { className: 'jcp-note' },
+        h('div', { className: 'jcp-note-head' },
+          h('span', null, '✎ ' + t('noteLabel')),
+          text ? h('span', { className: 'jcp-note-count' }, text.length + ' ' + t('noteChars')) : null),
+        h('textarea', {
+          className: 'jcp-note-input',
+          value: text,
+          rows: 3,
+          placeholder: t('notePlaceholder'),
+          'aria-label': t('noteLabel'),
+          onChange: (e) => setText(e.target.value),
+        }),
+        h('div', { className: 'jcp-note-actions' },
+          h('button', { className: 'jcp-note-save', onClick: save }, saved ? t('noteSaved') : t('noteSave')),
+          text ? h('button', {
+            className: 'jcp-note-clear',
+            onClick: () => { setText(''); setNote(workId, entityKey, ''); setSaved(false) },
+          }, t('noteClear')) : null))
     }
 
     /** 阵营徽章（用数据里的 color 着色）。 */
@@ -1385,7 +1533,7 @@ const PREF_PROGRESS = 'jcp:progress'
     /** 人物详情：把记录里 17 个字段真正用起来。
      *  2026-12-07 修：原定义在 Reader 内部，GraphView（兄弟组件）越界调用
      *  -> ReferenceError。提升为 factory 顶层，依赖改由参数传入。 */
-    function charDetail(c, t, factionColor, chars, passages) {
+    function charDetail(c, t, factionColor, chars, passages, workId) {
       const charName = new Map((chars || []).map((x) => [x.id, x.name || x.id]))
       const rel = c.relations || []
       // 2026-12-07 P2：这个人物在原著里从哪几段进入故事。
@@ -1427,7 +1575,9 @@ const PREF_PROGRESS = 'jcp:progress'
                   p.verified === false ? h('span', { className: 'jcp-passage-unverified' }, ' ' + t('passageUnverified')) : null),
                 h('p', { className: 'jcp-passage-text' }, p.text || ''),
                 p.note ? h('p', { className: 'jcp-passage-note' }, p.note) : null)))
-          : null)
+          : null,
+        // 2026-12-07 P3：笔记锚定实体 id，跟着人物走，不跟排版走
+        workId ? h(NoteBox, { t, workId, entityKey: 'character:' + (c.id || '') }) : null)
     }
 
 
@@ -1511,13 +1661,22 @@ const PREF_PROGRESS = 'jcp:progress'
       }, [workId])
 
       const back = h('button', { className: 'jcp-back', onClick: onBack }, t('backToShelf'))
+      // 2026-12-07 P3：导出笔记。只在有笔记时显示。
+      const noteCount = countNotes(workId)
+      const exportBtn = noteCount
+        ? h('button', {
+            className: 'jcp-note-export',
+            onClick: () => exportNotes(workId, book && book.title, t('noteExportDesc')),
+            title: t('noteExport'),
+          }, '📓 ' + t('noteExport') + ' (' + noteCount + ')')
+        : null
 
       // 骨架屏：三体/中土都有，我们之前只有一个居中的「加载中」。
       // 骨架让读者知道「正在加载什么形状的东西」，而不是盯着一行字。
       if (!data && !error) {
         return h('div', { className: 'jcp-page' },
           h('style', null, CSS),
-          back,
+          h('div', { className: 'jcp-row', style: { gap: 10, alignItems: 'center' } }, back, exportBtn),
           h('div', { className: 'jcp-skel-head' }),
           h('div', { className: 'jcp-grid' },
             ...Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'jcp-skel-card' },
@@ -1529,7 +1688,7 @@ const PREF_PROGRESS = 'jcp:progress'
       if (error) {
         return h('div', { className: 'jcp-page' },
           h('style', null, CSS),
-          back,
+          h('div', { className: 'jcp-row', style: { gap: 10, alignItems: 'center' } }, back, exportBtn),
           h('div', { className: 'jcp-empty' },
             h('div', null, `${t('loadFailed')}：${error}`),
             h('button', {
@@ -2497,7 +2656,7 @@ const PREF_PROGRESS = 'jcp:progress'
         : null
       return h('div', { className: 'jcp-page' },
         h('style', null, CSS),
-        back,
+        h('div', { className: 'jcp-row', style: { gap: 10, alignItems: 'center' } }, back, exportBtn),
         h('div', { className: 'jcp-head' },
           // 标题显示**当前这本书的书名**，不是插件名。
           // 2026-12-03 修：原来写 t('title')，打开哪本书都显示插件名，
@@ -2532,7 +2691,7 @@ const PREF_PROGRESS = 'jcp:progress'
                 onClick: () => setDrawer(null),
                 'aria-label': t('close'),
               }, '✕')),
-            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars, data.passages))))
+            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars, data.passages, workId))))
         : null)
     }
 
@@ -3141,7 +3300,7 @@ const PREF_PROGRESS = 'jcp:progress'
                   onClick: () => setOnOpen(null),
                   'aria-label': t('close'),
                 }, '✕')),
-              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar, t, factionColor, chars, undefined))))
+              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar, t, factionColor, chars, undefined, workId))))
         : null
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -3745,3 +3904,4 @@ const PREF_PROGRESS = 'jcp:progress'
     }
   },
 })
+

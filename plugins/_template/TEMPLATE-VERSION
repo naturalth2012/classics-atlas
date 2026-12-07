@@ -1,7 +1,7 @@
 {
   "_note": "由 node OS/tools/stamp-template.mjs 生成，勿手改。改母版后必须重新盖章，否则 G1 报错。",
   "version": "1.0.0",
-  "stampedAt": "2026-12-07T08:03:25.370Z",
+  "stampedAt": "2026-12-07T08:21:19.930Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -18,13 +18,13 @@
     "scripts/probe.mjs",
     "scripts/verify-compute.mjs"
   ],
-  "aggregate": "a98a5044085d15b8",
+  "aggregate": "b005a3aca366bb97",
   "files": {
     "engine.js": "4f57d290d54372db",
     "engines.js": "a87370e66845c505",
     "compute.js": "a0457a83ef554b61",
     "index.js": "c794be307ac96008",
-    "client.js": "b7c63fdc37782bb1",
+    "client.js": "62bdcb3a90fd827b",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "d517176749881e5c",
