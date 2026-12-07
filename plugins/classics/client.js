@@ -348,6 +348,11 @@ window.__ModuleLoader__.load({
     .jcp-ai-provider { font-size: 12px; font-weight: 600; opacity: .8; margin: 6px 0 4px; }
     .jcp-ai-model-item { appearance: none; font: inherit; cursor: pointer; font-size: 12px; display: inline-block; margin: 3px; padding: 4px 9px; border-radius: 6px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-model-item.selected { border-color: currentColor; font-weight: 600; }
+    /* P6 检索范围切换 */
+    .jcp-ai-scope { flex: 0 0 auto; display: inline-flex; gap: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; overflow: hidden; }
+    .jcp-ai-scope-btn { appearance: none; font: inherit; cursor: pointer; font-size: 12px; padding: 7px 11px; color: inherit; background: transparent; border: 0; }
+    .jcp-ai-scope-btn + .jcp-ai-scope-btn { border-left: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-scope-btn.selected { background: var(--dsw-alias-bg-layer-2); font-weight: 600; box-shadow: inset 0 -2px 0 #c8843c; }
     .jcp-ai-input-row { flex: 1 1 280px; display: flex; gap: 8px; align-items: flex-start; margin-top: 0; }
     .jcp-ai-input { flex: 1; font: inherit; font-size: 13px; resize: vertical; padding: 8px 10px; border-radius: 6px; color: inherit; line-height: 1.6; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-go { appearance: none; font: inherit; cursor: pointer; font-size: 12.5px; padding: 8px 14px; border-radius: 6px; color: inherit; background: var(--dsw-alias-bg-layer-2); border: 1px solid #c8843c; }
@@ -1059,6 +1064,9 @@ aiTab: '对比阅读',
         aiStateWarn: '模型选择/草稿保存失败 —— 可能是本机状态文件不可写，历史记录不受影响。',
         aiNoContext: '这套数据里没有与问题相关的记录，无法基于原文回答。换个问法，或问这本书里有的内容。',
         aiTurn: '第{n}轮',
+        aiScopeLabel: '检索范围',
+        aiScopeBook: '仅当前书',
+        aiScopeAll: '全部作品',
         aiHistory: '问答历史',
                 quiz: '测验',
         quizType_faction: '势力归属',
@@ -1314,6 +1322,9 @@ aiTab: 'Compare Read',
         aiStateWarn: 'Could not save model choice / draft — local state file may be unwritable. History is unaffected.',
         aiNoContext: 'No relevant records in this dataset. Try a different question, or ask about this book.',
         aiTurn: 'Turn {n}',
+        aiScopeLabel: 'Search scope',
+        aiScopeBook: 'This book',
+        aiScopeAll: 'All works',
         aiHistory: 'History',
                 quiz: 'Quiz',
         quizType_faction: 'Allegiance',
@@ -3039,6 +3050,8 @@ aiTab: 'Compare Read',
       const [compare, setCompare] = React.useState(null)
       const [openSource, setOpenSource] = React.useState(null)
       const [modelOpen, setModelOpen] = React.useState(false)
+      // P6 跨书检索范围：book（仅当前书，默认）/ all（本插件全部作品）。持久化到插件 state。
+      const [scope, setScope] = React.useState('book')
 
       const loadHistory = React.useCallback(() => {
         getJSON('/ai-history/' + encodeURIComponent(workId) + '?limit=30')
@@ -3054,6 +3067,7 @@ aiTab: 'Compare Read',
             if (cancelled) return
             const cur = st && st.aiCurrent && st.aiCurrent[workId]
             if (cur && cur.answer) { setAnswer(cur); setQuestion(cur.question || '') }
+            if (st && st.aiScope === 'all') setScope('all')
             if (st && st.__stateWarn) setStateWarn(st.__stateWarn)
           })
           .catch(() => {})
@@ -3092,13 +3106,19 @@ aiTab: 'Compare Read',
         postJSON('/ai-state/' + encodeURIComponent(workId), { model: next }).catch(() => {})
       }
 
+      const pickScope = (next) => {
+        setScope(next)
+        postJSON('/ai-state/' + encodeURIComponent(workId), { aiScope: next })
+          .catch(() => setStateWarn(t('aiStateWarn')))
+      }
+
       const ask = async () => {
         const q = question.trim()
         if (!q || busy) return
         setBusy(true); setError(''); setAnswer(null); setCompare(null)
         try {
           const askResp = await postJSON('/ask-ai/' + encodeURIComponent(workId), {
-            question: q, model: picked || undefined,
+            question: q, model: picked || undefined, scope,
           })
           if (!askResp || !askResp.ok) {
             setError(askResp && askResp.reason === 'llm-unavailable' ? t('aiNoModel')
@@ -3108,7 +3128,7 @@ aiTab: 'Compare Read',
             setAnswer(askResp)
             saveCurrent({ question: q, answer: askResp.answer, citedIds: askResp.citedIds,
               questionHash: askResp.questionHash, provider: askResp.provider, model: askResp.model,
-              sources: askResp.sources, turn: askResp.turn, usage: askResp.usage })
+              sources: askResp.sources, turn: askResp.turn, usage: askResp.usage, scope: askResp.scope })
             loadHistory()
           }
         } catch (e) {
@@ -3133,11 +3153,13 @@ aiTab: 'Compare Read',
           if (match.index > last) parts.push(h('span', { key: 'x' + k++ }, text.slice(last, match.index)))
           const id = match[1].trim()
           const src = (answer && answer.sources || []).find((x) => x.id === id)
+          // P6：跨书时 chip 上带书名，避免「同一问题引了两本书却看不出出处」。
+          const bookTag = src && src.bookTitle ? '（' + src.bookTitle + '）' : ''
           parts.push(h('button', {
             key: 'c' + k++, className: 'jcp-ai-cite',
-            title: src ? (src.chapter + ' ' + src.preview) : id,
+            title: src ? ([src.bookTitle, src.chapter, src.preview].filter(Boolean).join(' ')) : id,
             onClick: () => setOpenSource(src || { id, preview: '' }),
-          }, t('aiCiteLabel') + id + ']'))
+          }, t('aiCiteLabel') + bookTag + id + ']'))
           last = match.index + match[0].length
         }
         if (last < text.length) parts.push(h('span', { key: 'x' + k++ }, text.slice(last)))
@@ -3182,6 +3204,18 @@ aiTab: 'Compare Read',
                         }, modelItem.name || modelItem.id))))
                 )
               : null),
+          // P6 检索范围：当前书 / 本插件全部作品（跨书对比）
+          h('div', { className: 'jcp-ai-scope', role: 'group', 'aria-label': t('aiScopeLabel') },
+            h('button', {
+              className: 'jcp-ai-scope-btn' + (scope === 'book' ? ' selected' : ''),
+              'aria-pressed': scope === 'book',
+              onClick: () => pickScope('book'),
+            }, t('aiScopeBook')),
+            h('button', {
+              className: 'jcp-ai-scope-btn' + (scope === 'all' ? ' selected' : ''),
+              'aria-pressed': scope === 'all',
+              onClick: () => pickScope('all'),
+            }, t('aiScopeAll'))),
           h('div', { className: 'jcp-ai-input-row' },
             h('textarea', {
               className: 'jcp-ai-input', rows: 2, value: question,
@@ -3247,7 +3281,7 @@ aiTab: 'Compare Read',
         // 原文抽屉（fixed 全屏，放 body 外）
         openSource ? h('div', { className: 'jcp-ai-src', onClick: () => setOpenSource(null) },
           h('div', { className: 'jcp-ai-src-body', onClick: (e) => e.stopPropagation() },
-            h('h3', null, openSource.id),
+            h('h3', null, openSource.id + (openSource.bookTitle ? '（' + openSource.bookTitle + '）' : '')),
             openSource.chapter ? h('div', { className: 'jcp-muted' }, openSource.chapter) : null,
             h('p', null, openSource.preview || openSource.text || ''),
             h('button', { onClick: () => setOpenSource(null) }, t('close'))))

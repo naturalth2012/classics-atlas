@@ -91,9 +91,14 @@ export function renderContext(sources) {
     if (total >= CONTEXT_LIMIT) break
     const label = s.id || s.ref || '?'
     const kind = s.kind || '原文'
+    // 跨书检索（P6）：片段自带书名，渲染进方括号标签后的括号里，
+    // 让模型与读者都能判断「这句话出自哪部作品」。单书时 bookTitle 为空，
+    // 输出格式与旧版完全一致（探针对 [x1]/第一回 的断言不受影响）。
+    const book = s.bookTitle || ''
     const where = s.chapter || s.year || ''
+    const tag = [book, kind, where].filter(Boolean).join('·')
     const body = String(s.text || s.desc || '').slice(0, 800)
-    const block = `[${label}]（${kind}${where ? '·' + where : ''}）${body}`
+    const block = `[${label}]（${tag}）${body}`
     parts.push(block)
     total += block.length
   }
@@ -101,17 +106,21 @@ export function renderContext(sources) {
 }
 
 /** system prompt：强制引用格式 + 无出处承认不知道。 */
-export function systemPrompt(bookTitle) {
+export function systemPrompt(bookTitle, scope) {
+  const cross = scope === 'all'
   return [
     '你是古典名著阅读助手。回答必须严格基于下面提供的「资料片段」，不得使用片段之外的知识编造。',
-    `当前书籍：${bookTitle || '（未指定）'}。`,
+    cross
+      ? `检索范围：本插件全部已录入作品（当前所在书籍：${bookTitle || '（未指定）'}）。片段标签的括号里会写明出自哪部作品。`
+      : `当前书籍：${bookTitle || '（未指定）'}。`,
     '',
     '规则：',
     '1. 每条关键断言后必须标注来源，格式：[来源: 片段id]。片段id 就是资料前的方括号标签。',
     '2. 可以引用多个片段；不要引用不存在的 id。',
     '3. 如果资料片段不足以回答，明确说「这套数据里没有相关记录」，不要用常识补全。',
     '4. 不要写资料之外的情节、评价或推断。',
-    '5. 回答简洁，不超过 1200 字。',
+    ...(cross ? ['5. 若答案涉及多部作品，请分别注明每部作品的片段，做对照时说清哪句出自哪部。'] : []),
+    '6. 回答简洁，不超过 1200 字。',
   ].join('\n')
 }
 
@@ -126,7 +135,7 @@ export function systemPrompt(bookTitle) {
  * @param {function} p.streamFn llm.stream
  * @returns {Promise<{ok:true, answer, citedIds}|{ok:false, reason, detail?}>}
  */
-export async function askOnce({ question, bookTitle, sources, selection, streamFn, history }) {
+export async function askOnce({ question, bookTitle, sources, selection, streamFn, history, scope }) {
   const q = String(question || '').trim()
   if (!q) return { ok: false, reason: 'empty-question' }
   if (q.length > QUESTION_LIMIT) return { ok: false, reason: 'question-too-long' }
@@ -157,7 +166,7 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
     model: selection.model,
     ...(selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {}),
     messages: [{ role: 'user', content: [{ type: 'text', text: userText }] }],
-    system: systemPrompt(bookTitle),
+    system: systemPrompt(bookTitle, scope),
     temperature: 0.2,
     maxTokens: 2000,
     purpose: 'plugin.classics-atlas.ask-ai',

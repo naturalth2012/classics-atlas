@@ -212,45 +212,162 @@ async function listModels(webCtx) {
   return result
 }
 
-function collectSources(engine, question) {
-  const q = String(question || '').trim()
-  const out = []
-  const seen = new Set()
-  const push = (id, kind, where, text) => {
-    if (!id || seen.has(id) || !text) return
-    seen.add(id)
-    out.push({ id, kind, ...(where ? { chapter: where } : {}), text: String(text).slice(0, 800) })
-  }
-
+/**
+ * 从单个 engine 收集片段（P6 抽出，供单书/跨书两种范围复用）。
+ * @param {object} engine 目标书的引擎
+ * @param {string} q 问题
+ * @param {object} sink {out, seen, push} 共享收集器
+ * @param {string} [scope] 'all' 时 push 带 bookTitle
+ */
+function collectFromEngine(engine, q, sink) {
+  const { push } = sink
   // ① 全库检索：命中各类实体
+  // P6：searchAll 用整句子串匹配，「关羽和孙悟空谁更厉害」这类跨书对比问法
+  // 命中不了。先按连接词/标点拆成片段，逐片段检索；整句检索仍优先（结果排前）。
+  const parts = [q]
+  const split = q.split(/[和与跟及、，,。？?！!\s]+/).map((x) => x.trim()).filter((x) => x.length >= 2)
+  for (const x of split) if (!parts.includes(x)) parts.push(x)
   try {
-    const r = engine.searchAny(q, {})
-    for (const g of (r.groups || [])) {
-      for (const x of (g.list || []).slice(0, 4)) {
-        push(x.id, g.kind, x.chapter || x.year || '', x.summary || x.definition || x.desc || x.title || x.name || x.term || '')
+    const seenHits = new Set()
+    for (const part of parts) {
+      if (sink.out.length >= sink.limit) break
+      const r = engine.searchAny(part, {})
+      for (const g of (r.groups || [])) {
+        for (const x of (g.list || []).slice(0, 4)) {
+          if (seenHits.has(x.id)) continue
+          seenHits.add(x.id)
+          push(x.id, g.kind, x.chapter || x.year || '', x.summary || x.definition || x.desc || x.title || x.name || x.term || '')
+        }
+      }
+      for (const c of (r.characters || []).slice(0, 4)) {
+        if (seenHits.has(c.id)) continue
+        seenHits.add(c.id)
+        push(c.id, 'character', '', c.summary || c.details || '')
       }
     }
-    for (const c of (r.characters || []).slice(0, 4)) {
-      push(c.id, 'character', '', c.summary || c.details || '')
-    }
   } catch { /* 检索失败不阻断问答，用其它来源 */ }
+
+  // ①b 反向匹配（P6）：中文问句无空格，「孙悟空谁更厉害」这类复合问法
+  // 用「实体名 ⊂ 问题」反查，而不是「问题 ⊂ 实体名」（searchAll 的方向）。
+  // 只对 ≥2 字的名字反查，避免「一/人」等虚词误命中。
+  try {
+    const b = engine.bundle()
+    const pools = [
+      ['character', b.characters || [], 'name', 'alias', 'summary'],
+      ['place', b.places || [], 'name', 'summary'],
+      ['artifact', b.artifacts || [], 'name', 'summary'],
+      ['glossary', b.glossary || [], 'term', 'definition'],
+    ]
+    for (const [kind, list, nameKey, aliasKey, descKey] of pools) {
+      for (const item of list) {
+        if (sink.out.length >= sink.limit) break
+        const names = [item[nameKey], ...(Array.isArray(item[aliasKey]) ? item[aliasKey] : [])]
+          .filter((x) => typeof x === 'string' && x.length >= 2)
+        if (!names.some((nm) => q.includes(nm))) continue
+        push(item.id, kind, '', item[descKey] || item.summary || '')
+      }
+    }
+  } catch { /* 反向匹配失败不影响其它来源 */ }
 
   // ② 原文段落：按问题里出现的人名筛（粗略但确定）
   try {
     const passages = engine.passages({}) || []
     for (const p of passages) {
-      if (out.length >= 12) break
-      // 问题里提到的实体名若出现在段落 entities 对应的段落里
+      if (sink.out.length >= sink.limit) break
       const hit = (p.entities || []).some((eid) => q.includes(eid)) ||
         (p.text || '').includes(q)
       if (hit) push(p.id, 'passage', p.chapter, p.text)
     }
   } catch { /* 同上 */ }
+}
 
-  // ③ 兜底已删除（P4-d）：无相关片段就返回空，askOnce 报 no-context，
-  //   UI 明示「这套数据里没有相关记录」。硬塞无关段落会让模型被迫引用错位出处
-  //   （实测：问「三国有哪些游戏」被塞了 5 段原文还"引用"了 sg-p01/03/05）。
+/**
+ * P4 原始：单书检索（保留给工具/兼容路径）。
+ */
+function collectSources(engine, question) {
+  const q = String(question || '').trim()
+  const out = []
+  const seen = new Set()
+  const sink = {
+    out, seen, limit: 12,
+    push: (id, kind, where, text) => {
+      if (!id || seen.has(id) || !text || out.length >= sink.limit) return
+      seen.add(id)
+      out.push({ id, kind, ...(where ? { chapter: where } : {}), text: String(text).slice(0, 800) })
+    },
+  }
+  collectFromEngine(engine, q, sink)
+  // 兜底已删除（P4-d）：无相关片段就返回空，askOnce 报 no-context。
   return out.slice(0, 12)
+}
+
+/**
+ * P6 跨书检索：遍历插件内全部 ready 作品，片段带 bookTitle 标注出处。
+ * 每本书取前 4 条，上限 12；当前书优先（先检索它，占满就不再查其他书）。
+ * @param {object} engine 当前书的引擎（优先检索）
+ * @param {string} question 问题
+ * @returns {Promise<{out:Array, books:Array, failed:Array}>}
+ */
+async function collectSourcesAll(engine, question) {
+  const q = String(question || '').trim()
+  const books = []
+  const failed = []
+  const LIMIT = 12
+  const PER_BOOK = 4
+  const globalSeen = new Set()
+
+  // 每本书独立配额：绝不让当前书占满 12 条而把其他书挤出去
+  // （实测「关羽和孙悟空谁更厉害」若当前书优先填满，西游记片段一条都进不来，
+  //  跨书对比就退化成单书问答）。
+  const collectOne = (eng, title) => {
+    const local = []
+    const sink = {
+      out: local,
+      seen: new Set(),
+      limit: PER_BOOK,
+      push: (id, kind, where, text) => {
+        if (!id || !text || globalSeen.has(id) || sink.seen.has(id) || local.length >= PER_BOOK) return
+        sink.seen.add(id)
+        local.push({ id, kind, ...(where ? { chapter: where } : {}), bookTitle: title, text: String(text).slice(0, 800) })
+      },
+    }
+    collectFromEngine(eng, q, sink)
+    for (const s of local) globalSeen.add(s.id)
+    return local
+  }
+
+  const current = collectOne(engine, getBookName(engine.workId))
+  const others = BOOKS.filter((b) => b.status === 'ready' && b.id !== engine.workId)
+  const rest = await Promise.all(others.map(async (b) => {
+    try {
+      const eng = await engineFor(b.id)
+      if (!eng) { failed.push(b.id); return [] }
+      const list = collectOne(eng, b.title)
+      if (list.length) books.push(b.id)
+      return list
+    } catch { failed.push(b.id); return [] }
+  }))
+
+  // 交错合并：轮流从每本书取一条，保证多书对比时各书都在场
+  const pools = [current, ...rest].filter((p) => p.length)
+  const out = []
+  for (let i = 0; out.length < LIMIT; i++) {
+    let added = false
+    for (const pool of pools) {
+      if (i < pool.length) {
+        out.push(pool[i]); added = true
+        if (out.length >= LIMIT) break
+      }
+    }
+    if (!added) break
+  }
+  return { out, books, failed }
+}
+
+/** 书名（从 catalog 查，未登记的回退 workId）。 */
+function getBookName(workId) {
+  const b = BOOKS.find((x) => x.id === workId)
+  return (b && b.title) || workId || ''
 }
 
 /**
@@ -823,12 +940,13 @@ export function apply(ctx, config = {}) {
     // ⚠ 工具名不被 G8 识别为「同源」解法；真正保证同源的是它与路由共用 askOnce/collectSources。
     register({
       name: '__PREFIX___ask_ai',
-      description: '带原文出处的 AI 问答：先检索本书原文片段，再让模型基于这些片段作答，每条断言带 [来源: 片段id]。同一问题换模型可对比引用差异。',
+      description: '带原文出处的 AI 问答：先检索原文片段，再让模型基于这些片段作答，每条断言带 [来源: 片段id]。scope=all 可跨本插件全部作品检索（片段带书名）。',
       parameters: {
         type: 'object',
         properties: {
           question: { type: 'string', description: '要问的问题' },
           work: WORK_PROP,
+          scope: { type: 'string', description: "可选 'book'（默认，仅当前书）或 'all'（跨书检索）", enum: ['book', 'all'] },
           model: {
             type: 'object',
             description: '可选 {provider, model}；省略则用 DSH 当前默认模型',
@@ -851,7 +969,11 @@ export function apply(ctx, config = {}) {
         if (!resolved.ok) return { text: '没有可用的模型：请先在 DSH 设置里配置默认模型，或传入 model 参数。' }
         const llm = exec?.agent?.ctx?.llm
         if (!llm || typeof llm.stream !== 'function') return { text: 'llm 服务不可用。' }
-        const sources = collectSources(got.engine, args.question)
+        const scope = args.scope === 'all' ? 'all' : 'book'
+        const gathered = scope === 'all'
+          ? await collectSourcesAll(got.engine, args.question)
+          : { out: collectSources(got.engine, args.question) }
+        const sources = gathered.out
         if (!sources.length) return { text: '这套数据里没有与问题相关的记录。' }
         const st0 = await aiStore.load()
         const prev = (st0.aiHistory || []).filter((x) => x.work === got.engine.workId).slice(-3)
@@ -859,6 +981,7 @@ export function apply(ctx, config = {}) {
           question: args.question,
           bookTitle: got.engine.workId,
           sources,
+          scope,
           selection: resolved,
           streamFn: (o) => llm.stream(o),
           history: prev.map((x) => ({ q: x.question, a: x.answer })),
@@ -873,6 +996,7 @@ export function apply(ctx, config = {}) {
             sources: sources.slice(0, 6),
             answer: r.answer,
             engineVersion: AI_PLUGIN_VERSION,
+            scope,
           })))
         } catch { /* 记录失败不影响回答 */ }
         return { text: r.answer + '\n\n（引用：' + (r.citedIds.join('、') || '无') + '）' }
@@ -1034,8 +1158,8 @@ export function apply(ctx, config = {}) {
     prefix(AI_STATE_PATH, wrapJson('ai-state', async (req, res, { payload, method }) => {
       if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
       if (method === 'POST') {
-        // 两种写：{ model }（模型选择）/ { aiCurrent }（当前回答草稿，P4-d）
-        // 兼容一次同时写两种（客户端 saveCurrent 与 pickModel 分开调用，但路由不设限）。
+        // 三种写：{ model }（模型选择）/ { aiCurrent }（草稿，P4-d）/ { aiScope }（检索范围，P6）
+        // 允许一次同时写多种（客户端分次调用，路由不设限）。
         const patch = {}
         const m = payload && payload.model
         if (m !== undefined) {
@@ -1053,13 +1177,20 @@ export function apply(ctx, config = {}) {
           }
           patch.aiCurrent = cur
         }
-        if (!Object.keys(patch).length) { json(res, 400, { error: 'nothing to write (need model or aiCurrent)' }); return }
+        const scope = payload && payload.aiScope
+        if (scope !== undefined) {
+          if (scope !== 'book' && scope !== 'all') {
+            json(res, 400, { error: 'aiScope must be book|all' }); return
+          }
+          patch.aiScope = scope
+        }
+        if (!Object.keys(patch).length) { json(res, 400, { error: 'nothing to write (need model/aiCurrent/aiScope)' }); return }
         const st = await aiStore.update((s) => ({ ...s, ...patch }))
-        json(res, 200, { ok: true, model: st.aiModel || null, aiCurrent: st.aiCurrent || null })
+        json(res, 200, { ok: true, model: st.aiModel || null, aiCurrent: st.aiCurrent || null, aiScope: st.aiScope || 'book' })
         return
       }
       const st = await aiStore.load()
-      json(res, 200, { model: st.aiModel || null, aiCurrent: st.aiCurrent || null })
+      json(res, 200, { model: st.aiModel || null, aiCurrent: st.aiCurrent || null, aiScope: st.aiScope || 'book' })
     }), 'ai-state')
 
     /** AI 问答：GET（query 参数）/ POST（JSON body）都支持。 */
@@ -1068,7 +1199,10 @@ export function apply(ctx, config = {}) {
       const workId = workFromOpPath(req, ASK_AI_PATH, BASE)
       const engine = await engineFor(workId)
       if (!engine) { json(res, 404, { error: 'unknown work', work: workId ?? null }); return }
-      const input = method === 'POST' ? (payload || {}) : { question: params.get('question') }
+      const input = method === 'POST' ? (payload || {}) : {
+        question: params.get('question'), scope: params.get('scope'),
+      }
+      const scope = input.scope === 'all' ? 'all' : 'book'
       const resolved = resolveSelection({
         explicit: input.model || (await aiStore.load()).aiModel,
         fromDefault: () => webCtx.get?.('agentDefaultModel')?.currentSelection?.(),
@@ -1078,14 +1212,17 @@ export function apply(ctx, config = {}) {
       if (!llm || typeof llm.stream !== 'function') {
         json(res, 503, { ok: false, reason: 'llm-service-missing' }); return
       }
-      const sources = collectSources(engine, input.question)
+      const gathered = scope === 'all'
+        ? await collectSourcesAll(engine, input.question)
+        : { out: collectSources(engine, input.question), books: [], failed: [] }
+      const sources = gathered.out
       if (!sources.length) {
         json(res, 200, { ok: false, reason: 'no-context', detail: '这套数据里没有与问题相关的记录' }); return
       }
       const st0 = await aiStore.load()
       const prev = (st0.aiHistory || []).filter((x) => x.work === engine.workId).slice(-3)
       const r = await askOnce({
-        question: input.question, bookTitle: engine.workId, sources,
+        question: input.question, bookTitle: engine.workId, sources, scope,
         selection: resolved, streamFn: (o) => llm.stream(o),
         history: prev.map((x) => ({ q: x.question, a: x.answer })),
       })
@@ -1094,17 +1231,18 @@ export function apply(ctx, config = {}) {
         await aiStore.update((st) => appendRecord(st, buildRecord({
           work: engine.workId, question: input.question, selection: resolved,
           citedIds: r.citedIds, sources: sources.slice(0, 6),
-          answer: r.answer, engineVersion: AI_PLUGIN_VERSION,
+          answer: r.answer, engineVersion: AI_PLUGIN_VERSION, scope,
         })))
       } catch { /* 记录失败不影响回答 */ }
       const stNow = await aiStore.load()
       json(res, 200, {
         ok: true, answer: r.answer, citedIds: r.citedIds,
         questionHash: questionHash(engine.workId, input.question),
-        usage: r.usage ?? null,
+        usage: r.usage ?? null, scope,
+        searchedBooks: gathered.books, failedBooks: gathered.failed,
         turn: ((stNow.aiHistory || []).filter((x) => x.work === engine.workId).length) + 1,
         provider: resolved.provider, model: resolved.model,
-        sources: sources.slice(0, 6).map((x) => ({ id: x.id, kind: x.kind, chapter: x.chapter || '', preview: x.text.slice(0, 80) })),
+        sources: sources.slice(0, 6).map((x) => ({ id: x.id, kind: x.kind, chapter: x.chapter || '', bookTitle: x.bookTitle || '', preview: x.text.slice(0, 80) })),
       })
     }), 'ask-ai')
 

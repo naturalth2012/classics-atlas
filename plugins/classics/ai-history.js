@@ -27,7 +27,7 @@ export function questionHash(work, question) {
 }
 
 /** 构造一条记录（纯函数）。 */
-export function buildRecord({ work, question, selection, citedIds, sources, answer, engineVersion, usage, turn }) {
+export function buildRecord({ work, question, selection, citedIds, sources, answer, engineVersion, usage, turn, scope }) {
   return {
     id: 'ai-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
     at: new Date().toISOString(),
@@ -42,6 +42,7 @@ export function buildRecord({ work, question, selection, citedIds, sources, answ
     engineVersion: engineVersion || '1',
     ...(usage ? { usage } : {}),
     ...(Number.isFinite(turn) ? { turn } : {}),
+    ...(scope === 'all' ? { scope: 'all' } : {}),
   }
 }
 
