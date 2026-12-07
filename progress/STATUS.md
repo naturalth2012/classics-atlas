@@ -111,6 +111,30 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
+## 2026-12-07 · 未解决：Reader 点书白屏（待用户提供控制台错误）
+
+**症状**：书架正常显示，点书进入阅读器白屏。用户确认在昨晚 P0a/P1/P2 改动后出现。
+
+**已排除（有证据）**：工作树干净、安装副本 MD5 == 工作目录；26 门禁 / 92 自证 /
+694 selfcheck / 44 probe 全绿；client.js 模块外壳+factory 加载正常；Host 14 工具、24 路由
+实际调用正常；/catalog、/bundle 真实 handler 正常；书架正常本身证明 client 加载链路好的。
+
+**唯一运行时异常信号**：live 检查中 main slot 里 classics-atlas 是唯一 active:false
+（其余 12 个面板全 true），sidebar 图标 active:true。但 active 语义未确认，不能当结论。
+
+**关键局限**：DSH 官方验证文档明确禁止用模拟 React/DOM 替代真实浏览器验证。
+本轮做的所有渲染模拟（含 hook 顺序、真实 bundle/graph 数据）全过——恰恰说明模拟
+覆盖不到真实故障点。无法在此环境打开浏览器看控制台。
+
+**下一步（必须）**：请用户在 GUI 按 F12 看 Console，点书复现，提供红色报错
+（找 `slot entry crashed in 'main'` / `Rendered more hooks...` / `Cannot read properties...`
+/ 指向 TimelineView/GraphView/Reader 的堆栈），拿到后可直接定位。
+备选：给 Reader 加 ErrorBoundary（崩溃时显示具体错误而非整页白屏）；
+或按提交 e265636/d8d1c8a/421452b 二分回滚定位。两者都是改代码，未拿到错误前不动手。
+
+**关机前状态**：工作树干净、全部门禁与探针绿；白屏缺陷未修复，等待用户控制台证据。
+
+---
 ## 2026-12-06 · 对比三体补齐：时间线 / 图谱 / 因果链
 
 **触发**：用户要求「继续审核 OS；对比三体宇宙，分析时间线、人物关系、故事逻辑的改进点」。
