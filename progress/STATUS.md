@@ -111,6 +111,27 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
+## 2026-12-07 · P4-a AI 问答 Host 层（进行中）
+
+**用户接受两条边界后启动**：带原文出处的问答 + 引用无法 100% 机检。
+核心价值是**跨模型对比阅读**：同一问题换模型，对比各自引用了哪些原文。
+
+**已做**：三模块（ai-store/ai-history/ai-llm）+ 5 路由 + classics_ask_ai 工具。
+模块级共享 store（观妄双实例坑）；wrapJson 支持 POST（wrapHandler 只 GET/HEAD）；
+工具与路由共用 askOnce/collectSources（G8 同源）。
+
+**subagent 复核纠正了我 5 处接入错误**：tools 块不能分两个、wrapHandler 不收 POST、
+webCtx.get 必须 ?.、不新增 engine 导出（G8）、不申请豁免而是加工具。
+另更正前一份分析的错误——观妄**确实有**插件内模型选择器（我误读了早期注释）。
+
+**踩坑**：新模块没进 SKELETON → refresh 不复制 → G20 报模块找不到（边界58）。
+
+**验证**：门禁26条 PASS、自证92、selfcheck694、probe44、compute 全绿；
+apply() 实测工具16/路由30/schema 正确；边界 1–58。
+
+**下一步**：P4-b Client AI tab（模型选择 + 问答 + 历史 + 跨模型对比视图）。
+
+---
 ## 2026-12-07 · P3 本地笔记落盘
 
 **核心差异**：笔记锚定**实体 id**（`character:guan-yu`），不是页码——
