@@ -28,6 +28,14 @@
  */
 
 import { engineFor, BOOKS, DEFAULT_BOOK_ID, resolveWorkId, loadBook } from './engines.js'
+// 2026-12-07 P4：AI 问答三模块 + 模块级共享 store。
+// ⚠ store 必须是模块级单例：工具与路由共用，否则两份内存态写同一文件互相覆盖
+//   （观妄 P2-7 的 D5 双实例坑）。
+import { createStore } from './ai-store.js'
+import { askOnce, resolveSelection } from './ai-llm.js'
+import { buildRecord, appendRecord, listHistory, compareHistory, questionHash } from './ai-history.js'
+
+const aiStore = createStore()
 
 const BASE = '/plugins/classics-atlas'
 
@@ -66,6 +74,13 @@ export const CATALOG_PATH = BASE + '/catalog'
  *   已由 G20 与 selfcheck 双重锁住。
  */
 export const opPath = (op) => BASE + '/' + op
+
+// 2026-12-07 P4：AI 问答相关路由（全部 prefix，不带尾部斜杠）
+export const MODELS_PATH      = opPath('models')
+export const AI_STATE_PATH    = opPath('ai-state')
+export const ASK_AI_PATH      = opPath('ask-ai')
+export const AI_HISTORY_PATH  = opPath('ai-history')
+export const AI_COMPARE_PATH  = opPath('ai-compare')
 
 /** 兼容旧常量名（面板与自检按名字引用）。值指向各自的操作前缀。 */
 export const BUNDLE_PATH = opPath('bundle')
@@ -125,6 +140,117 @@ function readQuery(req, fallbackPath) {
   } catch {
     return new URLSearchParams()
   }
+}
+
+/**
+ * 读 POST JSON body（P4 AI 问答，仿观妄 readBody）。
+ * 1 MiB 上限，坏 JSON 返回 undefined（由调用方回 400），不抛裸堆栈。
+ */
+const AI_BODY_LIMIT = 1024 * 1024
+function readBody(req, limit = AI_BODY_LIMIT) {
+  return new Promise((resolve) => {
+    const chunks = []
+    let size = 0
+    let aborted = false
+    req.on('data', (chunk) => {
+      if (aborted) return
+      size += chunk.length
+      if (size > limit) { aborted = true; resolve(null); req.destroy(); return }
+      chunks.push(chunk)
+    })
+    req.on('end', () => { if (!aborted) resolve(Buffer.concat(chunks).toString('utf8')) })
+    req.on('error', () => { if (!aborted) { aborted = true; resolve(null) } })
+  })
+}
+async function readJsonBody(req) {
+  const raw = await readBody(req)
+  if (raw === null || raw.trim() === '') return undefined
+  try { return JSON.parse(raw) } catch { return undefined }
+}
+
+/**
+ * 从 engine 检索带 id 的资料片段（P4）。
+ * 复用现有 searchAny / passages / differences 入口——它们已有对应工具，
+ * 不新增 engine 导出（G8 同源约束）。
+ *
+ * @returns {Array<{id, kind, chapter?, text}>}
+ */
+/**
+ * 构造模型清单（P4，仿观妄 /models 路由）。
+ * 用 llm.listProviders() + listModels()，当前默认来自 agentDefaultModel。
+ * 失败不抛——返回诊断字段，面板能显示「为什么没有模型」。
+ */
+async function listModels(webCtx) {
+  const llm = webCtx.get?.('llm')
+  const svc = webCtx.get?.('agentDefaultModel')
+  const current = svc?.currentSelection?.() ?? null
+  const result = { ok: true, current, providers: [], diagnostic: {} }
+  if (!llm) {
+    return { ok: false, current, providers: [], diagnostic: { error: 'llm-service-missing' } }
+  }
+  try {
+    const entries = typeof llm.listProviders === 'function' ? llm.listProviders() : []
+    result.diagnostic.listProvidersCount = entries.length
+    for (const entry of entries) {
+      const item = { id: entry.id || entry.provider, name: entry.name || entry.id, models: [] }
+      try {
+        const models = await llm.listModels(item.id)
+        item.models = models.map((m) => ({ id: m.id, name: m.name || m.id }))
+      } catch (error) {
+        item.error = String(error?.message || error).slice(0, 120)
+      }
+      result.providers.push(item)
+    }
+  } catch (error) {
+    result.diagnostic.listProvidersError = String(error?.message || error).slice(0, 200)
+  }
+  return result
+}
+
+function collectSources(engine, question) {
+  const q = String(question || '').trim()
+  const out = []
+  const seen = new Set()
+  const push = (id, kind, where, text) => {
+    if (!id || seen.has(id) || !text) return
+    seen.add(id)
+    out.push({ id, kind, ...(where ? { chapter: where } : {}), text: String(text).slice(0, 800) })
+  }
+
+  // ① 全库检索：命中各类实体
+  try {
+    const r = engine.searchAny(q, {})
+    for (const g of (r.groups || [])) {
+      for (const x of (g.list || []).slice(0, 4)) {
+        push(x.id, g.kind, x.chapter || x.year || '', x.summary || x.definition || x.desc || x.title || x.name || x.term || '')
+      }
+    }
+    for (const c of (r.characters || []).slice(0, 4)) {
+      push(c.id, 'character', '', c.summary || c.details || '')
+    }
+  } catch { /* 检索失败不阻断问答，用其它来源 */ }
+
+  // ② 原文段落：按问题里出现的人名筛（粗略但确定）
+  try {
+    const passages = engine.passages({}) || []
+    for (const p of passages) {
+      if (out.length >= 12) break
+      // 问题里提到的实体名若出现在段落 entities 对应的段落里
+      const hit = (p.entities || []).some((eid) => q.includes(eid)) ||
+        (p.text || '').includes(q)
+      if (hit) push(p.id, 'passage', p.chapter, p.text)
+    }
+  } catch { /* 同上 */ }
+
+  // ③ 兜底：若还没片段，取前几条原文段落，保证有可引用的内容
+  if (!out.length) {
+    try {
+      for (const p of (engine.passages({}) || []).slice(0, 5)) {
+        push(p.id, 'passage', p.chapter, p.text)
+      }
+    } catch { /* 空 */ }
+  }
+  return out.slice(0, 12)
 }
 
 /**
@@ -691,6 +817,63 @@ export function apply(ctx, config = {}) {
         return { text: lines.join('\n') }
       },
     }, 'faction')
+
+    // 2026-12-07 P4：带原文出处的 AI 问答。
+    // ⚠ 必须放在同一个 tools inject 块内——G8 按第一次 ctx.inject(['tools']) 切块。
+    // ⚠ 工具名不被 G8 识别为「同源」解法；真正保证同源的是它与路由共用 askOnce/collectSources。
+    register({
+      name: 'classics_ask_ai',
+      description: '带原文出处的 AI 问答：先检索本书原文片段，再让模型基于这些片段作答，每条断言带 [来源: 片段id]。同一问题换模型可对比引用差异。',
+      parameters: {
+        type: 'object',
+        properties: {
+          question: { type: 'string', description: '要问的问题' },
+          work: WORK_PROP,
+          model: {
+            type: 'object',
+            description: '可选 {provider, model}；省略则用 DSH 当前默认模型',
+            properties: {
+              provider: { type: 'string' },
+              model: { type: 'string' },
+            },
+          },
+        },
+        required: ['question'],
+      },
+      output: textOutput,
+      async execute(args, exec) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const resolved = resolveSelection({
+          explicit: args.model,
+          fromDefault: () => exec?.agent?.ctx?.get?.('agentDefaultModel')?.currentSelection?.(),
+        })
+        if (!resolved.ok) return { text: '没有可用的模型：请先在 DSH 设置里配置默认模型，或传入 model 参数。' }
+        const llm = exec?.agent?.ctx?.llm
+        if (!llm || typeof llm.stream !== 'function') return { text: 'llm 服务不可用。' }
+        const sources = collectSources(got.engine, args.question)
+        const r = await askOnce({
+          question: args.question,
+          bookTitle: got.engine.workId,
+          sources,
+          selection: resolved,
+          streamFn: (o) => llm.stream(o),
+        })
+        if (!r.ok) return { text: '问答失败：' + r.reason + (r.detail ? '（' + r.detail + '）' : '') }
+        try {
+          await aiStore.update((st) => appendRecord(st, buildRecord({
+            work: got.engine.workId,
+            question: args.question,
+            selection: resolved,
+            citedIds: r.citedIds,
+            sources: sources.slice(0, 6),
+            answer: r.answer,
+            engineVersion: '1',
+          })))
+        } catch { /* 记录失败不影响回答 */ }
+        return { text: r.answer + '\n\n（引用：' + (r.citedIds.join('、') || '无') + '）' }
+      },
+    }, 'ask-ai')
   })
 
   // ── 同源路由（恒定 18 条 + 1 条书架，全部带 work 段）──────────
@@ -812,6 +995,114 @@ export function apply(ctx, config = {}) {
         json(res, 200, result)
       }, reject), 'op-' + op)
     }
+
+    // ── 2026-12-07 P4：AI 问答路由（GET/POST 同注册内分支）─────────
+    // ⚠ WebRoute 没有 method 字段；同一路径的 GET/POST 必须在一个注册内分派。
+    // ⚠ 不要走 wrapHandler——它只放行 GET/HEAD，POST 会 405。
+    const wrapJson = (label, body) => async (req, res) => {
+      const rejection = reject(req)
+      if (rejection) { json(res, rejection.status ?? 403, { error: rejection.message ?? 'forbidden' }); return }
+      const method = req.method || 'GET'
+      let payload = null
+      if (method === 'POST') {
+        payload = await readJsonBody(req)
+        if (payload === undefined) {
+          json(res, 400, { error: 'invalid or empty JSON body' }); return
+        }
+      } else if (method !== 'GET' && method !== 'HEAD') {
+        json(res, 405, { error: 'method not allowed' }); return
+      }
+      try {
+        await body(req, res, { params: readQuery(req, BASE), payload, method })
+      } catch (error) {
+        json(res, 500, { error: 'internal error: ' + String(error?.message || error).slice(0, 200) })
+      }
+    }
+
+    /** 可用模型清单（面板模型选择器用）。 */
+    prefix(MODELS_PATH, wrapJson('models', async (req, res, { method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const result = await listModels(webCtx)
+      json(res, 200, result)
+    }), 'models')
+
+    /** 模型选择持久化：GET 读 / POST 写（不改 DSH 全局默认）。 */
+    prefix(AI_STATE_PATH, wrapJson('ai-state', async (req, res, { payload, method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      if (method === 'POST') {
+        const m = payload && payload.model
+        if (!m || typeof m.provider !== 'string' || typeof m.model !== 'string') {
+          json(res, 400, { error: 'model must be {provider, model}' }); return
+        }
+        const clean = { provider: m.provider.trim(), model: m.model.trim() }
+        if (!clean.provider || !clean.model) { json(res, 400, { error: 'empty provider/model' }); return }
+        const st = await aiStore.update((s) => ({ ...s, aiModel: clean }))
+        json(res, 200, { ok: true, model: st.aiModel })
+        return
+      }
+      json(res, 200, { model: (await aiStore.load()).aiModel || null })
+    }), 'ai-state')
+
+    /** AI 问答：GET（query 参数）/ POST（JSON body）都支持。 */
+    prefix(ASK_AI_PATH, wrapJson('ask-ai', async (req, res, { params, payload, method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const workId = workFromOpPath(req, ASK_AI_PATH, BASE)
+      const engine = await engineFor(workId)
+      if (!engine) { json(res, 404, { error: 'unknown work', work: workId ?? null }); return }
+      const input = method === 'POST' ? (payload || {}) : { question: params.get('question') }
+      const resolved = resolveSelection({
+        explicit: input.model || (await aiStore.load()).aiModel,
+        fromDefault: () => webCtx.get?.('agentDefaultModel')?.currentSelection?.(),
+      })
+      if (!resolved.ok) { json(res, 503, { ok: false, reason: resolved.reason }); return }
+      const llm = webCtx.get?.('llm')
+      if (!llm || typeof llm.stream !== 'function') {
+        json(res, 503, { ok: false, reason: 'llm-service-missing' }); return
+      }
+      const sources = collectSources(engine, input.question)
+      const r = await askOnce({
+        question: input.question, bookTitle: engine.workId, sources,
+        selection: resolved, streamFn: (o) => llm.stream(o),
+      })
+      if (!r.ok) { json(res, 400, { ok: false, ...r }); return }
+      try {
+        await aiStore.update((st) => appendRecord(st, buildRecord({
+          work: engine.workId, question: input.question, selection: resolved,
+          citedIds: r.citedIds, sources: sources.slice(0, 6),
+          answer: r.answer, engineVersion: '1',
+        })))
+      } catch { /* 记录失败不影响回答 */ }
+      json(res, 200, {
+        ok: true, answer: r.answer, citedIds: r.citedIds,
+        provider: resolved.provider, model: resolved.model,
+        sources: sources.slice(0, 6).map((x) => ({ id: x.id, kind: x.kind, chapter: x.chapter || '', preview: x.text.slice(0, 80) })),
+      })
+    }), 'ask-ai')
+
+    /** 历史列表（新→旧）。 */
+    prefix(AI_HISTORY_PATH, wrapJson('ai-history', async (req, res, { params, method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const workId = workFromOpPath(req, AI_HISTORY_PATH, BASE)
+      const all = await aiStore.load()
+      const items = listHistory(all, {
+        work: workId,
+        model: params.get('model') || undefined,
+        limit: Number(params.get('limit')) || 20,
+      })
+      json(res, 200, { ok: true, total: (all.aiHistory || []).length, items })
+    }), 'ai-history')
+
+    /** 跨模型对比：?hash=<questionHash>。 */
+    prefix(AI_COMPARE_PATH, wrapJson('ai-compare', async (req, res, { params, method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const hash = params.get('hash')
+      if (!hash || !/^[0-9a-f]{16}$/.test(hash)) { json(res, 400, { error: 'hash must be 16 hex chars' }); return }
+      const result = compareHistory(await aiStore.load(), hash)
+      json(res, 200, { ok: true, ...result })
+    }), 'ai-compare')
+
+    // 卸载时等 store 队列清空（观妄同款）
+    webCtx.effect(() => aiStore.disposer, 'ai-store-disposer')
   })
 }
 

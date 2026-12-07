@@ -56,6 +56,11 @@ export const SKELETON = [
   // 结果是母版有 24 项断言、实例一项都没跑过 —— 骨架清单漏一项，
   // 该文件在实例里就等于不存在。
   'scripts/verify-compute.mjs',
+  // 2026-12-07 P4：AI 问答三模块。不进 SKELETON 则 refresh 不复制到实例，
+  // index.js 的 import 当场 ERR_MODULE_NOT_FOUND（G20 抓到）。
+  'ai-store.js',
+  'ai-history.js',
+  'ai-llm.js',
 ]
 
 function sha(file) {

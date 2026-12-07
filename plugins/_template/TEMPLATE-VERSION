@@ -1,7 +1,7 @@
 {
   "_note": "由 node OS/tools/stamp-template.mjs 生成，勿手改。改母版后必须重新盖章，否则 G1 报错。",
   "version": "1.0.0",
-  "stampedAt": "2026-12-07T08:21:19.930Z",
+  "stampedAt": "2026-12-07T09:11:46.177Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -16,14 +16,17 @@
     "locale/en.json",
     "scripts/selfcheck.mjs",
     "scripts/probe.mjs",
-    "scripts/verify-compute.mjs"
+    "scripts/verify-compute.mjs",
+    "ai-store.js",
+    "ai-history.js",
+    "ai-llm.js"
   ],
-  "aggregate": "b005a3aca366bb97",
+  "aggregate": "911ebbe3548176e4",
   "files": {
     "engine.js": "4f57d290d54372db",
     "engines.js": "a87370e66845c505",
     "compute.js": "a0457a83ef554b61",
-    "index.js": "c794be307ac96008",
+    "index.js": "426c4a7a8bf9d005",
     "client.js": "62bdcb3a90fd827b",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
@@ -33,6 +36,9 @@
     "locale/en.json": "8fb0b5e2918c8fd6",
     "scripts/selfcheck.mjs": "ecaf6d657f23a00b",
     "scripts/probe.mjs": "f58058e478cdf955",
-    "scripts/verify-compute.mjs": "ba04eb9cd23b0057"
+    "scripts/verify-compute.mjs": "ba04eb9cd23b0057",
+    "ai-store.js": "36ce5ec5b1a88416",
+    "ai-history.js": "3d1ba46f85c3f977",
+    "ai-llm.js": "6255cd21c6441100"
   }
 }
