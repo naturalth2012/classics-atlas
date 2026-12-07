@@ -452,15 +452,25 @@ function characterDetail(query, { maxTier } = {}) {
       return s.length <= n ? s : s.slice(0, n) + '…'
     }
 
-    // 干扰项：按与正确答案的长度差排序，取最近的 3 个
+    // 所有题型的选项统一长度上限。28 字足以区分不同术语/史源说法，
+    // 又短到不会让「最长的是答案」成为线索。
+    const OPTION_MAX = 28
+
+    // 干扰项：按与正确答案的长度差排序，取最近的 3 个。
+    // 2026-12-07 修：比较必须在 **clip 之后** 的长度上做 —— 否则 glossary 题的
+    // 答案（整段定义，往往最长）会成为「选最长的那个」的免费线索。
+    // 实测修前：西游 9/12、三国 9/12、红楼 11/12 的答案是四个选项里最长的。
     const distract = (correctText, pool, n) => {
-      const target = String(correctText || '').length
+      const target = clip(correctText, OPTION_MAX).length
       const scored = pool
-        .map((x) => ({ x, d: Math.abs(String(x.text || '').length - target) }))
-        .filter((o) => o.x.text && o.x.text !== correctText && o.x.id)
+        .map((x) => {
+          const t = clip(x.text, OPTION_MAX)
+          return { x: { ...x, text: t }, d: Math.abs(t.length - target) }
+        })
+        .filter((o) => o.x.text && o.x.text !== clip(correctText, OPTION_MAX) && o.x.id)
         .sort((a, b) => a.d - b.d || String(a.x.id).localeCompare(String(b.x.id)))
       const picked = []
-      const seen = new Set([correctText])
+      const seen = new Set([clip(correctText, OPTION_MAX)])
       for (const o of scored) {
         if (seen.has(o.x.text)) continue
         seen.add(o.x.text)
@@ -477,7 +487,10 @@ function characterDetail(query, { maxTier } = {}) {
       const opts = distract(answerText, pool, 3)
       if (opts.length < 3) return null // 干扰项不足 3 个就不出题（宁缺毋滥）
       const at = out.length % 4
-      const all = [...opts.slice(0, at), { id: 'ans', text: answerText }, ...opts.slice(at)]
+      // 答案同样按 OPTION_MAX 截断 —— 与干扰项同一标尺，长度不再泄露答案。
+      // evidence 里保留完整原文（下面各题型的 evidence 参数用的仍是原值）。
+      const answerShown = clip(answerText, OPTION_MAX)
+      const all = [...opts.slice(0, at), { id: 'ans', text: answerShown }, ...opts.slice(at)]
       return { id, type, question, options: all, answerId: 'ans', evidence }
     }
 
@@ -536,9 +549,9 @@ function characterDetail(query, { maxTier } = {}) {
         const label = useA ? d.labelA : d.labelB
         const q = mk('q-diff-' + d.id + '-' + (useA ? 'a' : 'b'), 'source',
           '关于「' + d.topic + '」，' + label + '这一侧是怎么说的？',
-          // 史源题选项统一截断到 28 字 —— 原文长短不一，不截断会让「最长的那个是答案」成为线索。
+          // 选项统一由 mk() 按 OPTION_MAX 截断，这里传原值即可。
           // evidence 里保留完整原文，截断只影响选项展示。
-          clip(answerText, 28), poolAll.map((o) => ({ ...o, text: clip(o.text, 28) })),
+          answerText, poolAll,
           d.topic + '｜' + d.labelA + '：' + d.versionA + '｜' + d.labelB + '：' + d.versionB +
             (d.impact ? '｜影响：' + d.impact : ''))
         if (q) { out.push(q); n4++ }
@@ -800,6 +813,10 @@ export const searchAny = (...a) => defaultEngine.searchAny(...a)
 export const timeline = (...a) => defaultEngine.timeline(...a)
 export const plot = (...a) => defaultEngine.plot(...a)
 export const paths = (...a) => defaultEngine.paths(...a)
+// 2026-12-07 补：compute 早已在 createEngine 的返回对象里（L786），但底部导出漏了。
+// Host 走 createEngine 不受影响，但默认实例 `import * as e` 拿不到 compute ——
+// 这是边界 49「建了能力但取不到」的第 8 次。
+export const compute = (...a) => defaultEngine.compute(...a)
 export const quiz = (...a) => defaultEngine.quiz(...a)
 export const levels = (...a) => defaultEngine.levels(...a)
 export const themes = (...a) => defaultEngine.themes(...a)

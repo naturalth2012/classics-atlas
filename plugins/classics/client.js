@@ -780,6 +780,9 @@ const PREF_PROGRESS = 'jcp:progress'
         allKinds: '全部类型',
         clearFilters: '清空筛选',
         noMatch: '没有匹配的人物',
+        noMatchKind: '没有匹配的{kind}',
+        kindRelations: '人际关系',
+        kindLore: '地点/器物/术语',
         close: '关闭',
         retry: '重试',
         // T7 扩展（2026-12-03）
@@ -1004,6 +1007,9 @@ const PREF_PROGRESS = 'jcp:progress'
         allKinds: 'All kinds',
         clearFilters: 'Clear filters',
         noMatch: 'No matching characters',
+        noMatchKind: 'No matching {kind}',
+        kindRelations: 'relations',
+        kindLore: 'places, artifacts, or terms',
         close: 'Close',
         retry: 'Retry',
         // T7 extension (2026-12-03)
@@ -1554,9 +1560,14 @@ const PREF_PROGRESS = 'jcp:progress'
         return fields.filter(Boolean).join(' ').toLowerCase().includes(q)
       }
 
-      /** 筛选后为空时的出口：区分「无数据」与「筛选未命中」。 */
-      const noMatch = () => h('div', { className: 'jcp-empty' },
-        h('div', null, t('noMatch')),
+      /** 筛选后为空时的出口：区分「无数据」与「筛选未命中」。
+       *  2026-12-07 修：原来所有页面共用「没有匹配的人物」，于是名物页搜地名
+       *  也会显示「没有匹配的人物」——文案与所在页面不符。
+       *  now 加可选 kind：传了就用该类别专属文案，不传仍用原 noMatch（兼容旧调用）。 */
+      const noMatch = (kind) => h('div', { className: 'jcp-empty' },
+        h('div', null, kind
+          ? String(t('noMatchKind')).replace('{kind}', kind)
+          : t('noMatch')),
         h('button', { className: 'jcp-retry', onClick: clearPageQuery }, t('clearFilters')))
 
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
@@ -1888,7 +1899,7 @@ const PREF_PROGRESS = 'jcp:progress'
           }
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             searchBar(t('searchRelations'), hit.length, withRel.length),
-            !hit.length ? noMatch() : null,
+            !hit.length ? noMatch(t('kindRelations')) : null,
             ...[...byFaction.entries()].map(([fid, list]) => {
               const f = factions.find((x) => x.id === fid)
               return h('div', { className: 'jcp-card', key: fid },
@@ -1932,7 +1943,7 @@ const PREF_PROGRESS = 'jcp:progress'
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             h('div', { className: 'jcp-diff-note' }, t('diffHint')),
             searchBar(t('searchDifferences'), hit.length, differences.length),
-            !hit.length ? noMatch() : null,
+            !hit.length ? noMatch(t('differences')) : null,
             ...hit.map((d) => {
               const pick = diffPick[d.id]
               return h('div', { className: 'jcp-card jcp-diffcard', key: d.id },
@@ -2057,7 +2068,7 @@ const PREF_PROGRESS = 'jcp:progress'
           }
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             searchBar(t('searchThemes'), hit.length, themes.length),
-            !hit.length ? noMatch() : null,
+            !hit.length ? noMatch(t('themes')) : null,
             ...hit.map(themeCard))
         }
 
@@ -2136,7 +2147,7 @@ const PREF_PROGRESS = 'jcp:progress'
                   }, `${t('quotePlain')} ${quotes.length}`))
               : null,
             searchBar(t('searchQuotes'), hit.length, pool.length),
-            !hit.length ? noMatch() : null,
+            !hit.length ? noMatch(t('quotes')) : null,
             h('div', { className: 'jcp-grid' },
               ...hit.map((q) => (mode === 'structured' ? structuredCard(q) : plainCard(q)))))
         }
@@ -2170,7 +2181,7 @@ const PREF_PROGRESS = 'jcp:progress'
                 : null))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
             searchBar(t('searchPlot'), hitPlot.length, plots.length),
-            !hitPlot.length ? noMatch() : null,
+            !hitPlot.length ? noMatch(t('plot')) : null,
             // PLOT 段可能没有 id（西游实测 id 为 undefined），用 name 兜底
             ...hitPlot.map((p, pi) => h('div', { key: p.id || p.name || pi, className: 'jcp-plot-block' },
               h('div', { className: 'jcp-h3' }, p.name || p.id),
@@ -2256,7 +2267,7 @@ const PREF_PROGRESS = 'jcp:progress'
           const sorted = [...hit].sort((a, b) => rank(a) - rank(b))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             searchBar(t('searchWorks'), hit.length, works.length),
-            !hit.length ? noMatch() : null,
+            !hit.length ? noMatch(t('works')) : null,
             h('div', { className: 'jcp-grid' },
               ...sorted.map((w) => h('div', { className: 'jcp-card', key: w.id },
                 h('h3', null, w.title || w.id),
@@ -2363,12 +2374,13 @@ const PREF_PROGRESS = 'jcp:progress'
               typeBar(t('loreType'), list, filterKey, filterVal, setFilter),
               filtered.length
                 ? h('div', { className: 'jcp-grid' }, ...filtered.map(renderCard))
-                : h('div', { className: 'jcp-empty', style: { marginTop: 8 } }, t('noMatch')))
+                : h('div', { className: 'jcp-empty', style: { marginTop: 8 } },
+                String(t('noMatchKind')).replace('{kind}', t('kindLore'))))
           }
 
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
             searchBar(t('searchLore'), shown, total),
-            shown ? null : noMatch(),
+            shown ? null : noMatch(t('kindLore')),
 
             // ── 地点：谁在这里 ──
             section(t('statPlaces'), fPlaces, 'type', lorePlaceType, setLorePlaceType,
@@ -2686,7 +2698,7 @@ const PREF_PROGRESS = 'jcp:progress'
               h('span', null, t('causeFocus') + '：' + (byId.get(focusEvent).title || focusEvent)),
               h('button', { onClick: () => setFocusEvent('') }, t('causeClear')))
           : null,
-        !hit.length ? noMatch() : null,
+        !hit.length ? noMatch(t('timeline')) : null,
         ...hit.map((e) => {
           const cause = e.cause ? byId.get(e.cause) : null
           return h('div', {

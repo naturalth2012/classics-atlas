@@ -769,7 +769,9 @@ export function canonDivergence(bundle) {
     })
   }
 
-  // 演义 vs 史书的对照：differences 里 media 含「史书」的条数
+  // 演义 vs 史书的对照：differences 里同时标了「史书」与「底本」的条数。
+  // 2026-12-07 修注释：原文写「media 含史书」，但 `media` 字段在边界 50 就删掉了，
+  // 实现一直判的是 canon 同时含两类。注释与实现不符是最难发现的缺陷类型（边界 35）。
   const diffs = Array.isArray(bundle.differences) ? bundle.differences : []
   const crossCheck = diffs.filter((d) => {
     const c = Array.isArray(d.canon) ? d.canon : [d.canon]
