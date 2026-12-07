@@ -340,13 +340,15 @@ window.__ModuleLoader__.load({
 
     /* ── 对比阅读 AI 问答（2026-12-07 P4）───────────────────────── */
     .jcp-ai-disclaimer { font-size: 12px; line-height: 1.7; opacity: .75; padding: 9px 12px; border-radius: 7px; background: var(--dsw-alias-bg-layer-2); margin-top: 0; }
-    .jcp-ai-models { margin: 12px 0; }
+    /* 顶栏：模型 chip + 输入同行（P5 布局，PC 优先） */
+    .jcp-ai-top { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin: 10px 0 14px; }
+    .jcp-ai-models { flex: 0 0 auto; min-width: 200px; }
     .jcp-ai-model-toggle { appearance: none; font: inherit; cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 6px; color: inherit; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-model-list { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); max-height: 220px; overflow-y: auto; }
     .jcp-ai-provider { font-size: 12px; font-weight: 600; opacity: .8; margin: 6px 0 4px; }
     .jcp-ai-model-item { appearance: none; font: inherit; cursor: pointer; font-size: 12px; display: inline-block; margin: 3px; padding: 4px 9px; border-radius: 6px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-model-item.selected { border-color: currentColor; font-weight: 600; }
-    .jcp-ai-input-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+    .jcp-ai-input-row { flex: 1 1 280px; display: flex; gap: 8px; align-items: flex-start; margin-top: 0; }
     .jcp-ai-input { flex: 1; font: inherit; font-size: 13px; resize: vertical; padding: 8px 10px; border-radius: 6px; color: inherit; line-height: 1.6; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-go { appearance: none; font: inherit; cursor: pointer; font-size: 12.5px; padding: 8px 14px; border-radius: 6px; color: inherit; background: var(--dsw-alias-bg-layer-2); border: 1px solid #c8843c; }
     .jcp-ai-go:disabled { opacity: .5; cursor: not-allowed; }
@@ -362,12 +364,28 @@ window.__ModuleLoader__.load({
     .jcp-ai-compare-card { padding: 10px; margin-bottom: 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
     .jcp-ai-compare-card p { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; margin: 0; }
     .jcp-ai-state-warn { font-size: 11.5px; opacity: .75; padding: 7px 10px; margin-top: 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); border-left: 3px solid #c8843c; }
-    .jcp-ai-history-open { appearance: none; font: inherit; cursor: pointer; flex: 1; display: flex; gap: 8px; align-items: baseline; text-align: left; font-size: 12px; color: inherit; background: transparent; border: 0; padding: 2px 0; }
-    .jcp-ai-history-prev { opacity: .55; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
-    .jcp-ai-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
-    .jcp-ai-history-row { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
-    .jcp-ai-history-q { flex: 1; }
-    .jcp-ai-history-m { opacity: .6; font-size: 11px; }
+    /* 主体：左历史轨 + 右内容（P5）。高度用 max-height 上限 + 内部滚动，
+       不用观妄的 height:100% 全高链——我们的面板是整页滚动，全高链会
+       变成 100% of auto 再被裁掉（观妄 client L369 注释踩过的坑）。 */
+    .jcp-ai-body { display: flex; gap: 14px; align-items: stretch; }
+    .jcp-ai-rail { flex: 0 0 240px; display: flex; flex-direction: column; max-height: min(560px, 70vh); overflow-y: auto; padding: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; background: var(--dsw-alias-bg-layer-1); }
+    .jcp-ai-rail:focus-visible { box-shadow: inset 0 0 0 2px var(--dsw-alias-brand-primary); outline: none; }
+    .jcp-ai-rail h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; opacity: .7; }
+    .jcp-ai-rail-list { display: flex; flex-direction: column; gap: 3px; }
+    .jcp-ai-history-open { appearance: none; font: inherit; cursor: pointer; display: block; width: 100%; text-align: left; color: inherit; background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 5px; padding: 6px 8px; }
+    .jcp-ai-history-open:hover { background: var(--dsw-alias-bg-layer-2); }
+    .jcp-ai-history-open[data-active="true"] { background: var(--dsw-alias-bg-layer-2); border-left-color: #c8843c; }
+    .jcp-ai-history-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 1.5; }
+    .jcp-ai-history-meta { display: flex; gap: 6px; align-items: baseline; margin-top: 2px; }
+    .jcp-ai-history-m { opacity: .6; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
+    .jcp-ai-history-at { opacity: .45; font-size: 10.5px; }
+    .jcp-ai-pane { flex: 1 1 auto; min-width: 0; max-height: min(560px, 70vh); overflow-y: auto; padding-right: 4px; }
+    .jcp-ai-empty-pane { padding: 48px 20px; text-align: center; opacity: .6; font-size: 12.5px; border: 1px dashed var(--dsw-alias-border-l1); border-radius: 7px; }
+    @media (max-width: 760px) {
+      .jcp-ai-body { flex-direction: column; }
+      .jcp-ai-rail { flex: none; max-height: 240px; }
+      .jcp-ai-pane { max-height: none; overflow-y: visible; }
+    }
     .jcp-ai-src { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
     .jcp-ai-src-body { max-width: 520px; width: 90%; padding: 18px; border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
     .jcp-ai-src-body p { font-size: 13px; line-height: 1.8; }
@@ -3128,100 +3146,105 @@ aiTab: 'Compare Read',
 
       const providerLabel = (p) => (p && (p.name || p.id)) || '?'
       const currentLabel = picked ? providerLabel(picked.provider) + ' / ' + picked.model : t('aiNoModel')
+      // P5 布局：右栏正在看哪条。ask-ai 的响应没有 id（不在历史里），历史记录有——
+      // 用 answer.id 派生高亮，不新增 state。
+      const activeId = answer && answer.id
+
+      const openHistory = (x) => {
+        setAnswer({ id: x.id, answer: x.answer, citedIds: x.citedIds, provider: x.provider,
+          model: x.model, sources: x.sources || [], questionHash: x.questionHash })
+        setQuestion(x.question || '')
+        setCompare(null)
+        setError('')
+      }
 
       return h('div', { className: 'jcp-ai' },
         h('p', { className: 'jcp-ai-disclaimer' }, t('aiDisclaimer')),
 
-        // 模型选择（折叠行）
-        h('div', { className: 'jcp-ai-models' },
-          h('button', {
-            className: 'jcp-ai-model-toggle',
-            onClick: () => setModelOpen(!modelOpen),
-            'aria-expanded': modelOpen,
-          }, (modelOpen ? '▾ ' : '▸ ') + t('aiModel') + '：' + currentLabel),
-          modelOpen && models
-            ? h('div', { className: 'jcp-ai-model-list' },
-                !models.ok || !(models.providers || []).length
-                  ? h('p', { className: 'jcp-muted' }, t('aiNoModel'))
-                  : (models.providers || []).map((p) => h('div', { key: p.id },
-                      h('div', { className: 'jcp-ai-provider' }, providerLabel(p)),
-                      ...(p.models || []).map((modelItem) => h('button', {
-                        key: modelItem.id,
-                        className: 'jcp-ai-model-item' + (picked && picked.provider === p.id && picked.model === modelItem.id ? ' selected' : ''),
-                        onClick: () => pickModel(p.id, modelItem.id),
-                      }, modelItem.name || modelItem.id))))
-              )
-            : null),
-
-        // 问题输入
-        h('div', { className: 'jcp-ai-input-row' },
-          h('textarea', {
-            className: 'jcp-ai-input', rows: 2, value: question,
-            placeholder: t('aiPlaceholder'), 'aria-label': t('aiPlaceholder'),
-            onChange: (e) => setQuestion(e.target.value),
-            onKeyDown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask() } },
-          }),
-          h('button', {
-            className: 'jcp-ai-go', disabled: busy || !question.trim(), onClick: ask,
-          }, busy ? t('aiBusy') : t('aiGo'))),
+        // 顶栏：模型 chip + 问题输入 + 提问（P5：主操作放顶部）
+        h('div', { className: 'jcp-ai-top' },
+          h('div', { className: 'jcp-ai-models' },
+            h('button', {
+              className: 'jcp-ai-model-toggle',
+              onClick: () => setModelOpen(!modelOpen),
+              'aria-expanded': modelOpen,
+            }, (modelOpen ? '▾ ' : '▸ ') + t('aiModel') + '：' + currentLabel),
+            modelOpen && models
+              ? h('div', { className: 'jcp-ai-model-list' },
+                  !models.ok || !(models.providers || []).length
+                    ? h('p', { className: 'jcp-muted' }, t('aiNoModel'))
+                    : (models.providers || []).map((p) => h('div', { key: p.id },
+                        h('div', { className: 'jcp-ai-provider' }, providerLabel(p)),
+                        ...(p.models || []).map((modelItem) => h('button', {
+                          key: modelItem.id,
+                          className: 'jcp-ai-model-item' + (picked && picked.provider === p.id && picked.model === modelItem.id ? ' selected' : ''),
+                          onClick: () => pickModel(p.id, modelItem.id),
+                        }, modelItem.name || modelItem.id))))
+                )
+              : null),
+          h('div', { className: 'jcp-ai-input-row' },
+            h('textarea', {
+              className: 'jcp-ai-input', rows: 2, value: question,
+              placeholder: t('aiPlaceholder'), 'aria-label': t('aiPlaceholder'),
+              onChange: (e) => setQuestion(e.target.value),
+              onKeyDown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask() } },
+            }),
+            h('button', {
+              className: 'jcp-ai-go', disabled: busy || !question.trim(), onClick: ask,
+            }, busy ? t('aiBusy') : t('aiGo')))),
 
         error ? h('div', { className: 'jcp-empty' }, error) : null,
         stateWarn ? h('div', { className: 'jcp-ai-state-warn' }, stateWarn) : null,
 
-        // 回答
-        answer ? h('div', { className: 'jcp-ai-result' },
-          h('div', { className: 'jcp-ai-meta' },
-            h('span', null, (answer.provider || '') + ' / ' + (answer.model || '')),
-            h('button', {
-              className: 'jcp-ai-compare-btn',
-              onClick: () => doCompare(answer.questionHash),
-            }, t('aiCompare'))),
-          renderAnswer(answer.answer),
-          (answer.citedIds || []).length
-            ? h('div', { className: 'jcp-ai-cited' }, t('aiCited') + '：' + answer.citedIds.join('、'))
-            : h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiNoCitation'))
-        ) : null,
+        // 主体：左历史轨 + 右内容区（P5，PC 版；窄屏 CSS 堆叠）
+        h('div', { className: 'jcp-ai-body' },
 
-        // 跨模型对比
-        compare ? h('div', { className: 'jcp-ai-compare' },
-          h('h3', null, t('aiCompareTitle')),
-          compare.citationDiff && compare.citationDiff.length
-            ? h('div', { className: 'jcp-ai-diff' },
-                ...compare.citationDiff.map((d) => h('div', { key: d.id, className: 'jcp-ai-diff-row' },
-                  h('b', null, d.id), ' → ', d.by.join(' / '))))
-            : null,
-          ...(compare.models || []).map((cmpItem) => h('div', { key: cmpItem.model, className: 'jcp-ai-compare-card' },
-            h('div', { className: 'jcp-ai-meta' }, cmpItem.provider + ' / ' + cmpItem.model),
-            h('p', null, cmpItem.answer)))
-        ) : null,
-
-        // 历史
-        history.length
-          ? h('div', { className: 'jcp-ai-history' },
-              h('h3', null, t('aiHistory')),
-              ...history.slice(0, 12).map((x) => h('div', { key: x.id, className: 'jcp-ai-history-row' },
-                h('button', {
-                  className: 'jcp-ai-history-open',
-                  title: x.answer || '',
-                  onClick: () => {
-                    setAnswer({ answer: x.answer, citedIds: x.citedIds, provider: x.provider,
-                      model: x.model, sources: x.sources || [], questionHash: x.questionHash })
-                    setQuestion(x.question || '')
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+          // 左：历史轨（记录列表，非会话列表——单轮问答范式不变）
+          h('aside', { className: 'jcp-ai-rail', 'aria-label': t('aiHistory') },
+            h('h3', null, t('aiHistory')),
+            history.length
+              ? h('div', { className: 'jcp-ai-rail-list' },
+                  ...history.slice(0, 30).map((x) => h('button', {
+                    key: x.id,
+                    className: 'jcp-ai-history-open',
+                    'data-active': activeId === x.id ? 'true' : 'false',
+                    title: x.answer || '',
+                    onClick: () => openHistory(x),
                   },
-                },
-                h('span', { className: 'jcp-ai-history-q' }, x.question),
-                h('span', { className: 'jcp-ai-history-prev' },
-                  ' ' + String(x.answer || '').slice(0, 60) + '…'),
-                h('span', { className: 'jcp-ai-history-m' }, x.model || '')),
-                ),
+                    h('span', { className: 'jcp-ai-history-q' }, x.question),
+                    h('span', { className: 'jcp-ai-history-meta' },
+                      h('span', { className: 'jcp-ai-history-m' }, x.model || ''),
+                      h('span', { className: 'jcp-ai-history-at' }, String(x.at || '').slice(5, 10))))))
+              : h('p', { className: 'jcp-muted' }, t('aiEmptyHistory'))),
+
+          // 右：内容区（答案 + 引用 + 对比）
+          h('section', { className: 'jcp-ai-pane' },
+            answer ? h('div', { className: 'jcp-ai-result' },
+              h('div', { className: 'jcp-ai-meta' },
+                h('span', null, (answer.provider || '') + ' / ' + (answer.model || '')),
                 h('button', {
                   className: 'jcp-ai-compare-btn',
-                  onClick: () => doCompare(x.questionHash),
-                }, t('aiCompare'))))
-          : null,
+                  onClick: () => doCompare(answer.questionHash),
+                }, t('aiCompare'))),
+              renderAnswer(answer.answer),
+              (answer.citedIds || []).length
+                ? h('div', { className: 'jcp-ai-cited' }, t('aiCited') + '：' + answer.citedIds.join('、'))
+                : h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiNoCitation'))
+            ) : h('div', { className: 'jcp-ai-empty-pane' }, t('aiEmptyPane')),
 
-        // 原文抽屉
+            compare ? h('div', { className: 'jcp-ai-compare' },
+              h('h3', null, t('aiCompareTitle')),
+              compare.citationDiff && compare.citationDiff.length
+                ? h('div', { className: 'jcp-ai-diff' },
+                    ...compare.citationDiff.map((d) => h('div', { key: d.id, className: 'jcp-ai-diff-row' },
+                      h('b', null, d.id), ' → ', d.by.join(' / '))))
+                : null,
+              ...(compare.models || []).map((cmpItem) => h('div', { key: cmpItem.model, className: 'jcp-ai-compare-card' },
+                h('div', { className: 'jcp-ai-meta' }, cmpItem.provider + ' / ' + cmpItem.model),
+                h('p', null, cmpItem.answer)))
+            ) : null)),
+
+        // 原文抽屉（fixed 全屏，放 body 外）
         openSource ? h('div', { className: 'jcp-ai-src', onClick: () => setOpenSource(null) },
           h('div', { className: 'jcp-ai-src-body', onClick: (e) => e.stopPropagation() },
             h('h3', null, openSource.id),
@@ -3232,7 +3255,7 @@ aiTab: 'Compare Read',
       )
     }
 
-    function QuizView(props) {
+function QuizView(props) {
       const { t, workId } = props
       const [qs, setQs] = React.useState(null)
       const [cur, setCur] = React.useState(0)
