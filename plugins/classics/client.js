@@ -1359,6 +1359,41 @@ const PREF_PROGRESS = 'jcp:progress'
     }
 
     /** 阅读器页：一本书的详情。 */
+    /** 人物详情：把记录里 17 个字段真正用起来。
+     *  2026-12-07 修：原定义在 Reader 内部，GraphView（兄弟组件）越界调用
+     *  -> ReferenceError。提升为 factory 顶层，依赖改由参数传入。 */
+    function charDetail(c, t, factionColor, chars) {
+      const charName = new Map((chars || []).map((x) => [x.id, x.name || x.id]))
+      const rel = c.relations || []
+      return h('div', { className: 'jcp-pick' },
+        h('h2', null, c.name || c.id),
+        h('div', { className: 'jcp-row', style: { marginBottom: 10 } },
+          h(Faction, { label: c.factionLabel, color: factionColor.get(c.faction) }),
+          h(Canon, { list: c.canon }),
+          c.kind ? h('span', { className: 'jcp-chip' }, c.kind) : null,
+          c.verified === false ? h('span', { className: 'jcp-chip' }, 'unverified') : null),
+        h('dl', null,
+          c.alias && c.alias.length
+            ? [h('dt', { key: 'dt-a' }, t('alias')), h('dd', { key: 'dd-a' }, c.alias.join('、'))]
+            : null,
+          c.summary ? [h('dt', { key: 'dt-s' }, t('overview')), h('dd', { key: 'dd-s' }, c.summary)] : null,
+          c.details ? [h('dt', { key: 'dt-d' }, t('detail')), h('dd', { key: 'dd-d' }, c.details)] : null,
+          c.fate ? [h('dt', { key: 'dt-f' }, t('fate')), h('dd', { key: 'dd-f' }, c.fate)] : null,
+          c.edition ? [h('dt', { key: 'dt-e' }, t('edition')), h('dd', { key: 'dd-e' }, c.edition)] : null,
+          c.tags && c.tags.length
+            ? [h('dt', { key: 'dt-t' }, t('tags')), h('dd', { key: 'dd-t' }, c.tags.join(' · '))]
+            : null),
+        rel.length
+          ? h('div', { style: { marginTop: 10 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('relOf')),
+              h('ul', { className: 'jcp-rel' },
+                ...rel.map((r, i) => h('li', { key: i },
+                  h('b', null, charName.get(r.to) || r.to),
+                  ' — ', r.label || r.type))))
+          : null)
+    }
+
+
     function Reader(props) {
       const { t, workId, onBack, book } = props
       // 上次停留的 Tab 会被记住（按作品区分），刷新后回到原处
@@ -1392,6 +1427,9 @@ const PREF_PROGRESS = 'jcp:progress'
       // 议题辩论：记录读者在每条议题上选了哪个立场（按议题 id）。
       // 不落盘 —— 立场是「此刻的想法」，不是需要长期保存的设置。
       const [stancePick, setStancePick] = React.useState({})
+      // 史源对照「选你信哪一侧」。2026-12-07 修：原定义在 AnalysisView 内，
+      // Reader 的 differences 分支引用它 -> ReferenceError -> 点书白屏。
+      const [diffPick, setDiffPick] = React.useState({})
       // 问答：输入、答案、错误、忙态
       const [askQ, setAskQ] = React.useState('')
       const [askA, setAskA] = React.useState('')
@@ -1549,36 +1587,6 @@ const PREF_PROGRESS = 'jcp:progress'
       if (places.length || artifacts.length || glossary.length) TABS.push(['lore', t('lore')])
       if (levels.length) TABS.push(['levels', t('levels')])
 
-      /** 人物详情：把记录里 17 个字段真正用起来。 */
-      function charDetail(c) {
-        const rel = c.relations || []
-        return h('div', { className: 'jcp-pick' },
-          h('h2', null, c.name || c.id),
-          h('div', { className: 'jcp-row', style: { marginBottom: 10 } },
-            h(Faction, { label: c.factionLabel, color: factionColor.get(c.faction) }),
-            h(Canon, { list: c.canon }),
-            c.kind ? h('span', { className: 'jcp-chip' }, c.kind) : null,
-            c.verified === false ? h('span', { className: 'jcp-chip' }, 'unverified') : null),
-          h('dl', null,
-            c.alias && c.alias.length
-              ? [h('dt', { key: 'dt-a' }, t('alias')), h('dd', { key: 'dd-a' }, c.alias.join('、'))]
-              : null,
-            c.summary ? [h('dt', { key: 'dt-s' }, t('overview')), h('dd', { key: 'dd-s' }, c.summary)] : null,
-            c.details ? [h('dt', { key: 'dt-d' }, t('detail')), h('dd', { key: 'dd-d' }, c.details)] : null,
-            c.fate ? [h('dt', { key: 'dt-f' }, t('fate')), h('dd', { key: 'dd-f' }, c.fate)] : null,
-            c.edition ? [h('dt', { key: 'dt-e' }, t('edition')), h('dd', { key: 'dd-e' }, c.edition)] : null,
-            c.tags && c.tags.length
-              ? [h('dt', { key: 'dt-t' }, t('tags')), h('dd', { key: 'dd-t' }, c.tags.join(' · '))]
-              : null),
-          rel.length
-            ? h('div', { style: { marginTop: 10 } },
-                h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('relOf')),
-                h('ul', { className: 'jcp-rel' },
-                  ...rel.map((r, i) => h('li', { key: i },
-                    h('b', null, charName.get(r.to) || r.to),
-                    ' — ', r.label || r.type))))
-            : null)
-      }
 
       const body = (() => {
         // ── 概览：不是数字墙，而是「这本书是什么 + 史源构成」 ──
@@ -1836,7 +1844,7 @@ const PREF_PROGRESS = 'jcp:progress'
 
         // ── 图谱：接 /graph/<work>，含阵营分簇布局与点击聚焦 ──
         if (tab === 'graph') {
-          return h(GraphView, { t, workId, factionColor, chars })
+          return h(GraphView, { t, workId, factionColor, factions, chars })
         }
 
         // ── 路径：接 /path/<work>?from=&to= ──
@@ -2481,7 +2489,7 @@ const PREF_PROGRESS = 'jcp:progress'
                 onClick: () => setDrawer(null),
                 'aria-label': t('close'),
               }, '✕')),
-            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar))))
+            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars))))
         : null)
     }
 
@@ -3090,7 +3098,7 @@ const PREF_PROGRESS = 'jcp:progress'
                   onClick: () => setOnOpen(null),
                   'aria-label': t('close'),
                 }, '✕')),
-              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar))))
+              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar, t, factionColor, chars))))
         : null
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },

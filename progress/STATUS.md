@@ -111,7 +111,27 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
-## 2026-12-07 · 未解决：Reader 点书白屏（待用户提供控制台错误）
+## 2026-12-07 · Reader 白屏已修复（作用域 bug）
+
+**根因**：differences 分支引用 `diffPick`，但它只定义在兄弟组件 AnalysisView 内 →
+`ReferenceError` → 整页白屏。同类两处：`charDetail` 被 GraphView 越界调用；
+`factions` 从未传给 GraphView。三个 bug 都来自 12-03，**不是昨晚 P0a/P1/P2**。
+
+**定位**：我写的十几个 mini-React 模拟全过（官方禁止模拟替代浏览器，所以无效）。
+独立 subagent bug-hunter 做词法作用域分析，直接抓到 3 个确定 bug。
+
+**修复**（母版 → stamp → refresh）：diffPick state 移进 Reader；charDetail 提升到
+factory 顶层并把依赖改为参数（传 chars 而非 charName，因 GraphView 没有后者）；
+Reader 调用 GraphView 补传 factions。安装目录是 Junction，改工作目录即生效。
+
+**验证**：门禁 26 条 PASS、自证 92、selfcheck 694、probe 44、verify-compute 全绿；
+新增 `_verify-scope.mjs`（31 项，作用域回归）与 `_verify-whitescreen-fix.mjs`（7 项）全过。
+
+**仍未真实浏览器验证**（官方规范）：需用户刷新 GUI 确认。若仍白屏请提供 F12 红色报错。
+详见 [ADR-0034](adr/0034-reader-whitescreen-scope.md)。
+
+---
+## 2026-12-07 · 未解决：Reader 点书白屏（待用户提供控制台错误）【已由上一节修复】
 
 **症状**：书架正常显示，点书进入阅读器白屏。用户确认在昨晚 P0a/P1/P2 改动后出现。
 
