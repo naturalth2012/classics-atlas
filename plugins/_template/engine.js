@@ -56,6 +56,8 @@ export function createEngine(data = {}) {
   const ARTIFACTS = data.ARTIFACTS ?? []
   const GLOSSARY = data.GLOSSARY ?? []
   const QUOTES = data.QUOTES ?? []
+  // 2026-12-07 P2：原文段落锚点。与 QUOTES 的区别见 data/*/passages.js 头注释。
+  const PASSAGES = data.PASSAGES ?? []
   const PLOT = data.PLOT ?? []
   // 2026-12-03：阅读路径（人民史观导读）。数据里是手写策展，steps[].why 是散文。
   const PATHS = data.PATHS ?? []
@@ -117,6 +119,7 @@ export function createEngine(data = {}) {
       artifacts: ARTIFACTS.length,
       glossary: GLOSSARY.length,
       quotes: QUOTES.length,
+    passages: PASSAGES.length,
       works: WORKS.length,
       eras: ERAS.length,
       levels: LEVELS.length,
@@ -144,6 +147,8 @@ export function createEngine(data = {}) {
       artifacts: maskList('artifact', ARTIFACTS, tier),
       glossary: maskList('glossary', GLOSSARY, tier),
       quotes: maskList('quote', QUOTES, tier),
+      // 2026-12-07 P2：原文锚点。加新数据域时 bundle 是最容易漏的一处（边界 40）。
+      passages: maskList('passage', PASSAGES, tier),
       levels: LEVELS,
       differences: DIFFERENCES,
       themes: THEMES,
@@ -569,6 +574,24 @@ function characterDetail(query, { maxTier } = {}) {
     return THEMES
   }
 
+  /**
+   * 原文段落（2026-12-07 P2）。
+   *
+   * 为什么单独一个入口：读者问「这个人物是从哪一段进入故事的」，
+   * 答案不是 summary（编辑写的），而是原文（作者写的）。
+   *
+   * @param {object} opts
+   * @param {string} [opts.character] 只看含此人物 id 的段落
+   * @param {string} [opts.entity]    同 character，但可为地点/器物
+   */
+  function passages({ character, entity } = {}) {
+    const want = character || entity
+    const list = want
+      ? PASSAGES.filter((p) => (p.entities || []).includes(want))
+      : PASSAGES
+    return [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  }
+
   function differences() {
     return DIFFERENCES
   }
@@ -783,7 +806,7 @@ function characterDetail(query, { maxTier } = {}) {
     counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
     detailAny, searchAny, timeline, plot, paths, quiz, levels, themes, differences,
-    characterJourney, tierSummary, ask, suggestions, compute,
+    characterJourney, tierSummary, ask, suggestions, compute, passages,
     factionDetail, factionOverview,
   }
 }
@@ -817,6 +840,7 @@ export const paths = (...a) => defaultEngine.paths(...a)
 // Host 走 createEngine 不受影响，但默认实例 `import * as e` 拿不到 compute ——
 // 这是边界 49「建了能力但取不到」的第 8 次。
 export const compute = (...a) => defaultEngine.compute(...a)
+export const passages = (...a) => defaultEngine.passages(...a)
 export const quiz = (...a) => defaultEngine.quiz(...a)
 export const levels = (...a) => defaultEngine.levels(...a)
 export const themes = (...a) => defaultEngine.themes(...a)

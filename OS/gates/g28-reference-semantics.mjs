@@ -30,6 +30,7 @@ const REFS = [
   ['characters', 'artifacts', null, 'artifacts'],
   ['events', 'characters', null, 'characters'],
   ['events', 'cause', null, 'events'],
+  ['passages', 'entities', null, 'characters'],
   ['places', 'characters', null, 'characters'],
   ['artifacts', 'owners', null, 'characters'],
   ['glossary', 'relatedCharacters', null, 'characters'],
@@ -99,3 +100,4 @@ export async function run(ctx) {
 
   return errors
 }
+

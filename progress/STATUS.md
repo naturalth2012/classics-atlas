@@ -111,6 +111,34 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
+## 2026-12-07 · P1 缺陷修复 + P2 原文段落锚点
+
+**来源**：功能审核报告 AUDIT-plugin-functionality-2026-12-07。
+
+**P1（已提交 c5b8540）**：修 4 个确认缺陷——
+① quiz 答案长度泄露（修前 75%/75%/92%，修后 33%/17%/8%）；
+② `export const compute` 缺失（边界49第8次，导出 24→26）；
+③ noMatch 文案 8 页共用「没有匹配的人物」→ 按页拆分；
+④ canonDivergence 注释说 media（该字段已删）。
+
+**P2（本次）**：原文段落锚点。三本各 15 段，`entities` 关联人物，
+人物抽屉显示「原文出处」。契约加 passages，G4/G28 登记，
+新路由 `/passages` + 新工具 `classics_passages`。
+踩坑：G8 第一次拦住真实缺陷（路由有、工具无）；
+改 charDetail 签名后两个旧探针假失败（边界52复发，已修探针）。
+
+**诚实边界**：原文未经电子底本逐字 diff，未核对段落标 `verified:false`
+并在面板显示（西游 11/15、三国 8/15、红楼 2/15）。不做全文阅读器。
+图谱抽屉无原文块（避免异步复杂度）。视觉仍未验证（边界23）。
+
+**验证**：门禁 26 条 PASS、自证 92、selfcheck 694、probe 44、compute 全绿；
+新增 `_verify-p1-fixes.mjs`（21项）+ `_verify-p2-passages.mjs`（55项），
+全部专项探针绿；边界 1–56 连续。
+
+**下一步**：P3 本地笔记落盘（localStorage + 实体锚定 + 导出 JSON）。
+P4 ask 接 LLM 暂缓（触碰「不做开放式生成」红线，见审核报告）。
+
+---
 ## 2026-12-07 · Reader 白屏已修复（作用域 bug）
 
 **根因**：differences 分支引用 `diffPick`，但它只定义在兄弟组件 AnalysisView 内 →

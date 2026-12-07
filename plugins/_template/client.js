@@ -338,6 +338,19 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 原文段落锚点（2026-12-07 P2）──────────────────────────── */
+    .jcp-passages { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-passages-head { font-size: 12px; font-weight: 600; opacity: .75; margin-bottom: 8px; }
+    .jcp-passage {
+      padding: 9px 12px; margin-bottom: 7px; border-radius: 7px;
+      background: var(--dsw-alias-bg-layer-2);
+      border-left: 3px solid #c8843c;
+    }
+    .jcp-passage-chapter { font-size: 11.5px; color: #c8843c; font-weight: 600; }
+    .jcp-passage-unverified { color: var(--dsw-alias-label-secondary); font-weight: 400; }
+    .jcp-passage-text { margin: 5px 0 0; font-size: 12.5px; line-height: 1.75; }
+    .jcp-passage-note { margin: 6px 0 0; font-size: 11.5px; opacity: .7; line-height: 1.6; }
+
     /* ── 事件因果链（2026-12-06 P2）──────────────────────────── */
     .jcp-cause-chip {
       appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
@@ -779,6 +792,8 @@ const PREF_PROGRESS = 'jcp:progress'
         allFactions: '全部势力',
         allKinds: '全部类型',
         clearFilters: '清空筛选',
+        passageOf: '原文出处',
+        passageUnverified: '（未逐字核对）',
         noMatch: '没有匹配的人物',
         noMatchKind: '没有匹配的{kind}',
         kindRelations: '人际关系',
@@ -1006,6 +1021,8 @@ const PREF_PROGRESS = 'jcp:progress'
         allFactions: 'All factions',
         allKinds: 'All kinds',
         clearFilters: 'Clear filters',
+        passageOf: 'In the original',
+        passageUnverified: '(not verified word by word)',
         noMatch: 'No matching characters',
         noMatchKind: 'No matching {kind}',
         kindRelations: 'relations',
@@ -1368,9 +1385,12 @@ const PREF_PROGRESS = 'jcp:progress'
     /** 人物详情：把记录里 17 个字段真正用起来。
      *  2026-12-07 修：原定义在 Reader 内部，GraphView（兄弟组件）越界调用
      *  -> ReferenceError。提升为 factory 顶层，依赖改由参数传入。 */
-    function charDetail(c, t, factionColor, chars) {
+    function charDetail(c, t, factionColor, chars, passages) {
       const charName = new Map((chars || []).map((x) => [x.id, x.name || x.id]))
       const rel = c.relations || []
+      // 2026-12-07 P2：这个人物在原著里从哪几段进入故事。
+      // 原文是作者写的，summary 是编辑写的 —— 读者更需要前者。
+      const mine = (passages || []).filter((p) => (p.entities || []).includes(c.id))
       return h('div', { className: 'jcp-pick' },
         h('h2', null, c.name || c.id),
         h('div', { className: 'jcp-row', style: { marginBottom: 10 } },
@@ -1396,6 +1416,17 @@ const PREF_PROGRESS = 'jcp:progress'
                 ...rel.map((r, i) => h('li', { key: i },
                   h('b', null, charName.get(r.to) || r.to),
                   ' — ', r.label || r.type))))
+          : null,
+        // 2026-12-07 P2：原文出处。作者写的 > 编辑写的 summary。
+        mine.length
+          ? h('div', { className: 'jcp-passages' },
+              h('div', { className: 'jcp-passages-head' }, t('passageOf') + '（' + mine.length + '）'),
+              ...mine.slice(0, 5).map((p) => h('div', { className: 'jcp-passage', key: p.id },
+                h('div', { className: 'jcp-passage-chapter' },
+                  p.chapter || '',
+                  p.verified === false ? h('span', { className: 'jcp-passage-unverified' }, ' ' + t('passageUnverified')) : null),
+                h('p', { className: 'jcp-passage-text' }, p.text || ''),
+                p.note ? h('p', { className: 'jcp-passage-note' }, p.note) : null)))
           : null)
     }
 
@@ -2501,7 +2532,7 @@ const PREF_PROGRESS = 'jcp:progress'
                 onClick: () => setDrawer(null),
                 'aria-label': t('close'),
               }, '✕')),
-            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars))))
+            h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars, data.passages))))
         : null)
     }
 
@@ -3110,7 +3141,7 @@ const PREF_PROGRESS = 'jcp:progress'
                   onClick: () => setOnOpen(null),
                   'aria-label': t('close'),
                 }, '✕')),
-              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar, t, factionColor, chars))))
+              h('div', { className: 'jcp-drawer-body' }, charDetail(openChar, t, factionColor, chars, undefined))))
         : null
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },

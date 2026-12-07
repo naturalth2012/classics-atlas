@@ -28,6 +28,7 @@ export async function run(ctx) {
     const quotes = kindOf(data.exports, 'quotes')
     const plot = kindOf(data.exports, 'plot')
     const levels = kindOf(data.exports, 'levels')
+    const passages = kindOf(data.exports, 'passages')
 
     const charIds = new Set(characters.filter((c) => c && c.silent !== true).map((c) => c.id))
     const eventIds = new Set(events.map((e) => e.id))
@@ -110,6 +111,13 @@ export async function run(ctx) {
         if (beat?.eventId !== undefined && beat.eventId !== null) {
           check(beat.eventId, eventIds, `plot[${p.work}].beats[${beat.id}].eventId`, 'eventId')
         }
+      }
+    }
+    // 2026-12-07 P2：passages[].entities 是本段出现的实体引用。
+    // 不登记就是「数据有引用、门禁不检查」（与上面 levels/plot 同理）。
+    for (const ps of passages) {
+      for (const eid of Array.isArray(ps?.entities) ? ps.entities : []) {
+        check(eid, allCharIds, `passages[${ps.id}].entities[]`, 'entities')
       }
     }
   }

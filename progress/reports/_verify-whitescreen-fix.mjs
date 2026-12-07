@@ -27,8 +27,8 @@ console.log('\n【2】Bug2: charDetail 可达性')
 const cdPos=code.search(/^    function charDetail\(/m)
 const gvPos=code.search(/^    function GraphView\(/m)
 check('charDetail 定义早于 GraphView（顶层可达）', cdPos>=0 && cdPos<gvPos)
-check('charDetail 签名为 (c,t,factionColor,chars)', /function charDetail\(c, t, factionColor, chars\)/.test(code))
-check('GraphView 调用传 chars', /charDetail\(openChar, t, factionColor, chars\)/.test(code))
+check('charDetail 签名为 (c,t,factionColor,chars,passages)', /function charDetail\(c, t, factionColor, chars, passages\)/.test(code))
+check('GraphView 调用传 chars', /charDetail\(openChar, t, factionColor, chars, undefined\)/.test(code))
 
 console.log('\n【3】Bug3: factions 传参')
 check('GraphView 收到 factions', /h\(GraphView, \{[^}]*factions/.test(code))
@@ -54,3 +54,4 @@ try{
 console.log(`\n${'═'.repeat(50)}`)
 console.log(`${pass} 项通过，${fail} 项失败`)
 process.exit(fail?1:0)
+

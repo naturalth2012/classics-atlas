@@ -325,5 +325,22 @@
       "desc",
       "canon"
     ]
+  },
+  "passages": {
+    "allow": [
+      "id",
+      "chapter",
+      "order",
+      "text",
+      "textEn",
+      "verbatim",
+      "edition",
+      "entities",
+      "note",
+      "canon",
+      "work",
+      "verified",
+      "tier"
+    ]
   }
 }

@@ -237,6 +237,37 @@ export function apply(ctx, config = {}) {
       },
     }, 'search')
 
+    // 2026-12-07 P2：原文段落锚点。
+    // G8 要求「面板可见 ⇒ 对话可达」——加了 /passages 路由就必须有对应工具，
+    // 否则门禁会报「engine.passages — 面板可见、对话不可达」。
+    register({
+      name: '__PREFIX___passages',
+      description: '原文段落锚点：某个人物/实体在原著里从哪几段进入故事（直引，带章节）。不传 character 则列全部段落。',
+      parameters: {
+        type: 'object',
+        properties: {
+          character: { type: 'string', description: '人物 id 或姓名，例如 guan-yu / 关羽' },
+          work: WORK_PROP,
+          maxTier: { type: 'number', description: '遮蔽档位 1-3，省略为全部' },
+        },
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const list = got.engine.passages({ character: args.character })
+        if (!list.length) {
+          return { text: args.character ? `没有找到与「${args.character}」相关的原文段落。` : '这本书还没有录入原文段落。' }
+        }
+        const lines = list.slice(0, 12).map((p) => {
+          const body = String(p.text || '').slice(0, 80)
+          const mark = p.verified === false ? '（未逐字核对）' : ''
+          return `- ${p.chapter || ''}：${body}${body.length >= 80 ? '…' : ''}${mark}`
+        })
+        return { text: lines.join('\n') }
+      },
+    }, 'passages')
+
     register({
       name: '__PREFIX___detail',
       description: '任一实体的完整档案（人物 / 地点 / 宝物 / 术语）。',
@@ -736,6 +767,7 @@ export function apply(ctx, config = {}) {
               quotes: (data.QUOTES || []).length,
               levels: (data.LEVELS || []).length,
               differences: (data.DIFFERENCES || []).length,
+    passages: (data.PASSAGES || []).length,
               themes: (data.THEMES || []).length,
               factions: (data.FACTIONS || []).length,
             }
@@ -835,6 +867,8 @@ const OPS = {
   levels: (e) => ({ levels: e.levels() }),
   themes: (e) => ({ themes: e.themes() }),
   differences: (e) => ({ differences: e.differences() }),
+  // 2026-12-07 P2：原文段落锚点
+  passages: (e, p) => ({ passages: e.passages({ character: pick(p, 'character', 'entity', 'query', 'id') || undefined }) }),
   journey: (e, p) => e.characterJourney(pick(p, 'name', 'query', 'id')),
   tiers: (e) => ({ tiers: e.tierSummary() }),
   ask: (e, p) => ({ text: e.ask(pick(p, 'question', 'q')).text }),
@@ -847,3 +881,4 @@ const OPS = {
   faction: (e, p) => e.factionDetail(pick(p, 'id', 'name', 'faction', 'query') || ''),
   factions: (e) => e.factionOverview(),
 }
+

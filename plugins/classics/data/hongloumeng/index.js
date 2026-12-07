@@ -14,3 +14,5 @@ export * from './timeline.js'
 export * from './lore.js'
 export * from './plot.js'
 export * from './paths.js'
+export * from './passages.js'
+
