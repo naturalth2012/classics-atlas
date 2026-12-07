@@ -66,6 +66,9 @@ export const RESOURCE_READS = {
  */
 export const COMPONENT_READS = {
   AnalysisView: { data: 'compute' },
+  // 2026-12-07 P4：AI 问答组件读多条路由。按组件登记，避免同名变量串味（边界15）。
+  // 注意：AIView 里 r / m / st 都短暂承接响应，G21 会按这些变量名抓字段读取。
+  AIView: { r: 'ai-history', m: 'models' },
 }
 
 /**

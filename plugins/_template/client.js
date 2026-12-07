@@ -338,6 +338,37 @@ window.__ModuleLoader__.load({
     }
     .jcp-lore-detail p { margin: 0; font-size: 12.5px; line-height: 1.75; opacity: .92; }
 
+    /* ── 对比阅读 AI 问答（2026-12-07 P4）───────────────────────── */
+    .jcp-ai-disclaimer { font-size: 12px; line-height: 1.7; opacity: .75; padding: 9px 12px; border-radius: 7px; background: var(--dsw-alias-bg-layer-2); margin-top: 0; }
+    .jcp-ai-models { margin: 12px 0; }
+    .jcp-ai-model-toggle { appearance: none; font: inherit; cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 6px; color: inherit; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-model-list { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); max-height: 220px; overflow-y: auto; }
+    .jcp-ai-provider { font-size: 12px; font-weight: 600; opacity: .8; margin: 6px 0 4px; }
+    .jcp-ai-model-item { appearance: none; font: inherit; cursor: pointer; font-size: 12px; display: inline-block; margin: 3px; padding: 4px 9px; border-radius: 6px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-model-item.selected { border-color: currentColor; font-weight: 600; }
+    .jcp-ai-input-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+    .jcp-ai-input { flex: 1; font: inherit; font-size: 13px; resize: vertical; padding: 8px 10px; border-radius: 6px; color: inherit; line-height: 1.6; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-go { appearance: none; font: inherit; cursor: pointer; font-size: 12.5px; padding: 8px 14px; border-radius: 6px; color: inherit; background: var(--dsw-alias-bg-layer-2); border: 1px solid #c8843c; }
+    .jcp-ai-go:disabled { opacity: .5; cursor: not-allowed; }
+    .jcp-ai-result { margin-top: 14px; padding: 12px; border-radius: 7px; background: var(--dsw-alias-bg-layer-2); border-left: 3px solid #c8843c; }
+    .jcp-ai-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; opacity: .7; margin-bottom: 8px; }
+    .jcp-ai-answer-text { font-size: 13px; line-height: 1.85; white-space: pre-wrap; margin: 0; }
+    .jcp-ai-cite { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 1px 5px; margin: 0 2px; border-radius: 4px; color: #c8843c; background: transparent; border: 1px solid currentColor; }
+    .jcp-ai-cited { font-size: 11.5px; opacity: .65; margin-top: 10px; }
+    .jcp-ai-compare-btn { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 3px 9px; border-radius: 5px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-compare { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-diff { font-size: 12px; margin-bottom: 10px; }
+    .jcp-ai-diff-row { padding: 3px 0; }
+    .jcp-ai-compare-card { padding: 10px; margin-bottom: 8px; border-radius: 6px; background: var(--dsw-alias-bg-layer-2); }
+    .jcp-ai-compare-card p { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; margin: 0; }
+    .jcp-ai-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-history-row { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+    .jcp-ai-history-q { flex: 1; }
+    .jcp-ai-history-m { opacity: .6; font-size: 11px; }
+    .jcp-ai-src { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+    .jcp-ai-src-body { max-width: 520px; width: 90%; padding: 18px; border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+    .jcp-ai-src-body p { font-size: 13px; line-height: 1.8; }
+
     /* ── 本地笔记（2026-12-07 P3）──────────────────────────────── */
     .jcp-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-note-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
@@ -758,6 +789,20 @@ const PREF_PROGRESS = 'jcp:progress'
       return res.json()
     }
 
+    /** POST JSON（P4 AI 问答用；笔记仍纯 localStorage）。 */
+    async function postJSON(path, body) {
+      const res = await fetch(PATH + path, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body || {}),
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      return res.json()
+    }
+    // ⚠ 不在客户端算 questionHash —— 服务端用 sha256，客户端算法无法对齐。
+    //   ask-ai 响应与 ai-history 条目都直接返回 questionHash，按钮用它即可。
+
     /** 极简双语词典。新增文案必须同时加 zh 与 en（G12）。 */
     const DICT = {
       zh: {
@@ -977,7 +1022,21 @@ const PREF_PROGRESS = 'jcp:progress'
         diffNoImpact: '两种说法的差别，读者需要自己判断。',
         metricSwitch: '切换指标',
         openCharacter: '点开人物详情',
-        quiz: '测验',
+aiTab: '对比阅读',
+        aiDisclaimer: 'AI 回答，出处仅供参考，请点开原文核对。回答基于本插件已录入的片段，不是全书。',
+        aiModel: '模型',
+        aiNoModel: '没有可用模型，请在 DSH 设置中配置默认模型，或点上方选一个。',
+        aiPlaceholder: '输入你想问的问题，例如：关羽为什么离开曹操？',
+        aiBusy: '思考中…',
+        aiGo: '提问',
+        aiFail: '问答失败，请稍后重试。',
+        aiCompare: '对比模型',
+        aiCiteLabel: '[来源: ',
+        aiCited: '引用出处',
+        aiNoCitation: '这条回答没有标注出处 —— 请勿采信。',
+        aiCompareTitle: '跨模型对比',
+        aiHistory: '问答历史',
+                quiz: '测验',
         quizType_faction: '势力归属',
         quizType_glossary: '术语释义',
         quizType_outcome: '妖怪结局',
@@ -1215,7 +1274,21 @@ const PREF_PROGRESS = 'jcp:progress'
         diffNoImpact: 'The two accounts differ; the reader must judge.',
         metricSwitch: 'Switch metric',
         openCharacter: 'Open character detail',
-        quiz: 'Quiz',
+aiTab: 'Compare Read',
+        aiDisclaimer: 'AI answers with references for guidance only — open the source to verify. Based on recorded excerpts, not the full book.',
+        aiModel: 'Model',
+        aiNoModel: 'No model available. Configure a default in DSH settings or pick one above.',
+        aiPlaceholder: 'Ask a question, e.g. Why did Guan Yu leave Cao Cao?',
+        aiBusy: 'Thinking…',
+        aiGo: 'Ask',
+        aiFail: 'Ask failed, please retry.',
+        aiCompare: 'Compare',
+        aiCiteLabel: '[Source: ',
+        aiCited: 'Sources',
+        aiNoCitation: 'No source cited — do not trust this answer.',
+        aiCompareTitle: 'Cross-model comparison',
+        aiHistory: 'History',
+                quiz: 'Quiz',
         quizType_faction: 'Allegiance',
         quizType_glossary: 'Term',
         quizType_outcome: 'Demon fate',
@@ -1764,6 +1837,7 @@ const PREF_PROGRESS = 'jcp:progress'
       // 首屏是 overview；导读紧随其后 —— 读者看完概况，下一件事应该是「怎么读」。
       const TABS = [['overview', t('overview')]]
       if (guides.length) TABS.push(['guides', t('guides')])
+  TABS.push(['ai', t('aiTab')])
       if (chars.length) TABS.push(['characters', t('characters')])
       // P0：搜索与图谱不依赖具体数据量，有角色就有意义
       if (chars.length) TABS.push(['search', t('search')])
@@ -2473,6 +2547,10 @@ const PREF_PROGRESS = 'jcp:progress'
 
         // ── 名物：地点 / 器物 / 术语 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
+        if (tab === 'ai') {
+          return h(AIView, { t, workId, bookTitle: book && book.title })
+        }
+
         if (tab === 'quiz') {
           return h(QuizView, { t, workId })
         }
@@ -2916,6 +2994,196 @@ const PREF_PROGRESS = 'jcp:progress'
      * 题目由 engine.quiz() 确定性生成，组件只管交互与计分。
      * 进度不落地（与导读一致）—— 本次会话内的计数，刷新即重置。
      */
+    /**
+     * 对比阅读 AI 问答（P4-b，factory 顶层组件）。
+     * 核心：模型选择 → 带出处问答 → 历史 → 跨模型对比。
+     * 回答的引用 chip 可点开原文抽屉；警告条明示「AI 回答，出处仅供参考」。
+     */
+    function AIView(props) {
+      const { t, workId, bookTitle } = props
+      const [models, setModels] = React.useState(null)
+      const [picked, setPicked] = React.useState(null)
+      const [question, setQuestion] = React.useState('')
+      const [answer, setAnswer] = React.useState(null)
+      const [busy, setBusy] = React.useState(false)
+      const [error, setError] = React.useState('')
+      const [history, setHistory] = React.useState([])
+      const [compare, setCompare] = React.useState(null)
+      const [openSource, setOpenSource] = React.useState(null)
+      const [modelOpen, setModelOpen] = React.useState(false)
+
+      const loadHistory = React.useCallback(() => {
+        getJSON('/ai-history/' + encodeURIComponent(workId) + '?limit=30')
+          .then((histResp) => setHistory((histResp && histResp.items) || []))
+          .catch(() => setHistory([]))
+      }, [workId])
+
+      React.useEffect(() => {
+        let cancelled = false
+        Promise.all([
+          getJSON('/models/' + encodeURIComponent(workId)).catch(() => null),
+          getJSON('/ai-state/' + encodeURIComponent(workId)).catch(() => null),
+        ]).then(([modelResp, stateResp]) => {
+          if (cancelled) return
+          setModels(modelResp)
+          // 优先级：持久化的选择 > 当前默认
+          const saved = stateResp && stateResp.model
+          const valid = saved && modelResp && (modelResp.providers || []).some(
+            (p) => p.id === saved.provider && (p.models || []).some((x) => x.id === saved.model))
+          setPicked(valid ? saved : (modelResp && modelResp.current) || null)
+        })
+        loadHistory()
+        return () => { cancelled = true }
+      }, [workId, loadHistory])
+
+      const pickModel = (provider, modelId) => {
+        const next = { provider, model: modelId }
+        setPicked(next)
+        setModelOpen(false)
+        // 持久化到插件自己的 state（不改 DSH 全局默认）
+        postJSON('/ai-state/' + encodeURIComponent(workId), { model: next }).catch(() => {})
+      }
+
+      const ask = async () => {
+        const q = question.trim()
+        if (!q || busy) return
+        setBusy(true); setError(''); setAnswer(null); setCompare(null)
+        try {
+          const askResp = await postJSON('/ask-ai/' + encodeURIComponent(workId), {
+            question: q, model: picked || undefined,
+          })
+          if (!askResp || !askResp.ok) {
+            setError(askResp && askResp.reason === 'llm-unavailable' ? t('aiNoModel')
+              : (askResp && askResp.reason) || t('aiFail'))
+          } else {
+            setAnswer(askResp)
+            loadHistory()
+          }
+        } catch (e) {
+          setError(e.message || t('aiFail'))
+        } finally { setBusy(false) }
+      }
+
+      const doCompare = async (hash) => {
+        try {
+          const cmpResp = await getJSON('/ai-compare/' + encodeURIComponent(workId) + '?hash=' + encodeURIComponent(hash))
+          setCompare(cmpResp && cmpResp.ok ? cmpResp : null)
+        } catch { setCompare(null) }
+      }
+
+      // 把回答按 [来源: id] 切成文字 + 可点 chip
+      const renderAnswer = (text) => {
+        if (!text) return null
+        const parts = []
+        const re = /\[来源[:：]\s*([^\]]+)\]/g
+        let last = 0, match, k = 0
+        while ((match = re.exec(text))) {
+          if (match.index > last) parts.push(h('span', { key: 'x' + k++ }, text.slice(last, match.index)))
+          const id = match[1].trim()
+          const src = (answer && answer.sources || []).find((x) => x.id === id)
+          parts.push(h('button', {
+            key: 'c' + k++, className: 'jcp-ai-cite',
+            title: src ? (src.chapter + ' ' + src.preview) : id,
+            onClick: () => setOpenSource(src || { id, preview: '' }),
+          }, t('aiCiteLabel') + id + ']'))
+          last = match.index + match[0].length
+        }
+        if (last < text.length) parts.push(h('span', { key: 'x' + k++ }, text.slice(last)))
+        return h('p', { className: 'jcp-ai-answer-text' }, ...parts)
+      }
+
+      const providerLabel = (p) => (p && (p.name || p.id)) || '?'
+      const currentLabel = picked ? providerLabel(picked.provider) + ' / ' + picked.model : t('aiNoModel')
+
+      return h('div', { className: 'jcp-ai' },
+        h('p', { className: 'jcp-ai-disclaimer' }, t('aiDisclaimer')),
+
+        // 模型选择（折叠行）
+        h('div', { className: 'jcp-ai-models' },
+          h('button', {
+            className: 'jcp-ai-model-toggle',
+            onClick: () => setModelOpen(!modelOpen),
+            'aria-expanded': modelOpen,
+          }, (modelOpen ? '▾ ' : '▸ ') + t('aiModel') + '：' + currentLabel),
+          modelOpen && models
+            ? h('div', { className: 'jcp-ai-model-list' },
+                !models.ok || !(models.providers || []).length
+                  ? h('p', { className: 'jcp-muted' }, t('aiNoModel'))
+                  : (models.providers || []).map((p) => h('div', { key: p.id },
+                      h('div', { className: 'jcp-ai-provider' }, providerLabel(p)),
+                      ...(p.models || []).map((modelItem) => h('button', {
+                        key: modelItem.id,
+                        className: 'jcp-ai-model-item' + (picked && picked.provider === p.id && picked.model === modelItem.id ? ' selected' : ''),
+                        onClick: () => pickModel(p.id, modelItem.id),
+                      }, modelItem.name || modelItem.id))))
+              )
+            : null),
+
+        // 问题输入
+        h('div', { className: 'jcp-ai-input-row' },
+          h('textarea', {
+            className: 'jcp-ai-input', rows: 2, value: question,
+            placeholder: t('aiPlaceholder'), 'aria-label': t('aiPlaceholder'),
+            onChange: (e) => setQuestion(e.target.value),
+            onKeyDown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask() } },
+          }),
+          h('button', {
+            className: 'jcp-ai-go', disabled: busy || !question.trim(), onClick: ask,
+          }, busy ? t('aiBusy') : t('aiGo'))),
+
+        error ? h('div', { className: 'jcp-empty' }, error) : null,
+
+        // 回答
+        answer ? h('div', { className: 'jcp-ai-result' },
+          h('div', { className: 'jcp-ai-meta' },
+            h('span', null, (answer.provider || '') + ' / ' + (answer.model || '')),
+            h('button', {
+              className: 'jcp-ai-compare-btn',
+              onClick: () => doCompare(answer.questionHash),
+            }, t('aiCompare'))),
+          renderAnswer(answer.answer),
+          (answer.citedIds || []).length
+            ? h('div', { className: 'jcp-ai-cited' }, t('aiCited') + '：' + answer.citedIds.join('、'))
+            : h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiNoCitation'))
+        ) : null,
+
+        // 跨模型对比
+        compare ? h('div', { className: 'jcp-ai-compare' },
+          h('h3', null, t('aiCompareTitle')),
+          compare.citationDiff && compare.citationDiff.length
+            ? h('div', { className: 'jcp-ai-diff' },
+                ...compare.citationDiff.map((d) => h('div', { key: d.id, className: 'jcp-ai-diff-row' },
+                  h('b', null, d.id), ' → ', d.by.join(' / '))))
+            : null,
+          ...(compare.models || []).map((cmpItem) => h('div', { key: cmpItem.model, className: 'jcp-ai-compare-card' },
+            h('div', { className: 'jcp-ai-meta' }, cmpItem.provider + ' / ' + cmpItem.model),
+            h('p', null, cmpItem.answer)))
+        ) : null,
+
+        // 历史
+        history.length
+          ? h('div', { className: 'jcp-ai-history' },
+              h('h3', null, t('aiHistory')),
+              ...history.slice(0, 10).map((x) => h('div', { key: x.id, className: 'jcp-ai-history-row' },
+                h('span', { className: 'jcp-ai-history-q' }, x.question),
+                h('span', { className: 'jcp-ai-history-m' }, (x.model || '')),
+                h('button', {
+                  className: 'jcp-ai-compare-btn',
+                  onClick: () => doCompare(x.questionHash),
+                }, t('aiCompare')))))
+          : null,
+
+        // 原文抽屉
+        openSource ? h('div', { className: 'jcp-ai-src', onClick: () => setOpenSource(null) },
+          h('div', { className: 'jcp-ai-src-body', onClick: (e) => e.stopPropagation() },
+            h('h3', null, openSource.id),
+            openSource.chapter ? h('div', { className: 'jcp-muted' }, openSource.chapter) : null,
+            h('p', null, openSource.preview || openSource.text || ''),
+            h('button', { onClick: () => setOpenSource(null) }, t('close'))))
+          : null
+      )
+    }
+
     function QuizView(props) {
       const { t, workId } = props
       const [qs, setQs] = React.useState(null)

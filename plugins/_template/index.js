@@ -1074,6 +1074,7 @@ export function apply(ctx, config = {}) {
       } catch { /* 记录失败不影响回答 */ }
       json(res, 200, {
         ok: true, answer: r.answer, citedIds: r.citedIds,
+        questionHash: questionHash(engine.workId, input.question),
         provider: resolved.provider, model: resolved.model,
         sources: sources.slice(0, 6).map((x) => ({ id: x.id, kind: x.kind, chapter: x.chapter || '', preview: x.text.slice(0, 80) })),
       })
