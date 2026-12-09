@@ -50,26 +50,54 @@ L2093  React.useEffect(() => {...hash 写...})
 
 ---
 
-## 三、修复
+## 三、修复（分两轮，第二轮才发现真正的根因）
 
-1. **把两个 effect 移到骨架屏/error 提前 return 之前**（母版 + 刷新实例）。
-   现在 Reader 全部 30 个 hook 都在第一个提前 return 之前。
-2. **新增 `_verify-hooks-order.mjs`**：静态扫描每个函数组件的
+### 第一轮（不完整）
+把两个 effect 移到骨架屏/error 提前 return 之前（母版 + 刷新实例）。
+Reader 30 个 hook 全在首个提前 return 之前。**但用户报告仍然白屏。**
+
+### 第二轮（真正根因）
+第一轮只挪了 effect，却留下它引用的 `const tabIds = TABS.map(...)` 在原地——
+而 `TABS` 定义在**下方**（有数据才执行的分支之后）。首次渲染 data=null 时
+`TABS` 处于**暂时性死区 TDZ**，执行到 L1940 就抛
+`ReferenceError: Cannot access 'TABS' before initialization` → 组件崩溃白屏。
+（重启仍无效，因为是词法位置错误。）
+
+修法：**hash 逻辑彻底不依赖组件内的 TABS**。
+- 新增模块级常量 `HASH_TAB_IDS`（21 个已知 tab id）与 `HASH_DRAWER_KINDS`，
+  定义在 Reader 之前、与数据无关；
+- effect 改用 `parseHashState(window.location.hash, HASH_TAB_IDS, HASH_DRAWER_KINDS)`，
+  删掉 `const tabIds = TABS.map(...)`；
+- 模块级常量在 Reader 定义前已初始化，首次渲染无 TDZ。
+
+### 验证工具补强
+1. **新增 `_verify-hooks-order.mjs`**：静态扫描每个函数组件的
    「顶层 return 之后是否还有 hook」。
    - 判定口径：只认**恰好等于组件体缩进**的 return（避开
      `useState(() => { return x })` 初始化函数内的 return）。
    - 第一版扫描器过于粗糙，误报 10 处（把初始化回调的 return 当成顶层）；
      修正缩进判定后 0 误报、准确命中真实缺陷。
    - 覆盖母版 + 实例两份 client.js。
+2. **新增 `_verify-reader-runtime.mjs`**：专查 hash effect 是否误用组件内
+   TABS/tabIds（TDZ 风险）+ hook 顺序。
+3. **新增 `_runtime-smoke.mjs`**：**真正执行** client.js —— 模拟
+   `window.__ModuleLoader__`、`require('react')` stub，调 factory + apply，
+   在 factory 内注入测试钩子暴露 Reader，**实际调用 Reader(data=null)** 跑骨架屏分支，
+   再静态核对两帧 hook 数一致。这不再是文本匹配，而是捕获 ReferenceError 的运行时验证。
+   （踩过的坑：注入钩子必须放在 factory 返回对象的方法位，不能插在 apply 体内；
+     `globalThis` 在 vm 沙箱里与外层不同，factory 要用 `win.__CAPTURED_FACTORY__` 传递。）
 
 ---
 
 ## 四、验证
 
 - 门禁 26 条 PASS / selftest 92 / selfcheck 694 / probe 44 / compute 全绿
-- 30 个专项探针全 exit=0（含新增 hooks 顺序检查）
+- 31 个 `_verify-*` 探针全 exit=0（含 hooks 顺序 + Reader 运行时风险）
+- `_runtime-smoke.mjs` 全部通过：模块初始化 / factory+apply / Reader 骨架屏首帧 /
+  两帧 hook 数一致
 - 边界 1–58 连续
-- 实例 hash effect 在 L1931、骨架屏 return 在 L1978，顺序正确
+- 实例 hash effect 用 HASH_TAB_IDS（L1802 模块级），骨架屏 return 在 L1989，
+  两者顺序与作用域都正确
 
 ---
 
@@ -77,8 +105,13 @@ L2093  React.useEffect(() => {...hash 写...})
 
 1. **视觉仍未验证（边界 23）**：本轮修的是白屏根因，
    P8 六项的观感（分组折行/竖轨圆点/导语排版/hash 表现）仍需浏览器确认。
-2. `_verify-hooks-order.mjs` 是目前唯一的 hook 顺序防线，仍是静态检查：
-   它抓「顶层 return 后的 hook」，抓不到「条件分支 if(x) 里的 hook」等其它形态。
-   彻底解法是像三体那样用 stub React 做真实渲染 + hook 计数跨渲染比对——工作量中等，未做。
-3. 本轮再次证明：**静态全绿 ≠ 运行时不炸**。这类缺陷只能靠
-   (a) 真实浏览器验证，或 (b) 渲染级探针；两者本项目都还欠账。
+2. `_verify-hooks-order.mjs` 是静态检查：抓「顶层 return 后的 hook」，
+   抓不到「条件分支 if(x) 里的 hook」等其它形态。
+   `_runtime-smoke.mjs` 用 stub React 真正调用了 Reader 骨架屏分支，
+   比纯文本匹配强，但仍是 Node 环境，不是真实浏览器（边界 23）。
+3. **本轮最重要的教训**：第一次修复（挪 hook）后静态检查全绿，但我漏看了
+   effect 引用的 `TABS` 变量本身也在 TDZ —— 说明「修一个运行时缺陷」时，
+   必须沿依赖链把**所有**被引用变量的初始化位置一起核对，
+   不能只修表面报错的那一处。
+4. 本轮再次证明：**静态全绿 ≠ 运行时不炸**。真正的兜底是渲染级探针 +
+   真实浏览器验证；本项目第一次有了 Node 级渲染冒烟，浏览器视觉仍未验证。

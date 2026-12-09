@@ -1,9 +1,9 @@
 {
   "_note": "由 OS/tools/refresh-work.mjs 生成，勿手改。骨架改动必须回到母版后重新刷新。",
   "workId": "hongloumeng",
-  "templateAggregate": "01c40d72a6cd25d3",
+  "templateAggregate": "8cb37df845ba7df5",
   "version": "1.0.0",
-  "refreshedAt": "2026-12-09T12:25:13.161Z",
+  "refreshedAt": "2026-12-09T14:35:27.656Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -23,13 +23,13 @@
     "ai-history.js",
     "ai-llm.js"
   ],
-  "aggregate": "fa37e860892dbc08",
+  "aggregate": "8bcdfd5b6c43f7d5",
   "files": {
     "engine.js": "4f57d290d54372db",
     "engines.js": "a87370e66845c505",
     "compute.js": "a0457a83ef554b61",
     "index.js": "5159f4246a44fcee",
-    "client.js": "d08e2b760bfc4993",
+    "client.js": "c7e7777b4a6bd8ff",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "348a18b8af81b3c9",

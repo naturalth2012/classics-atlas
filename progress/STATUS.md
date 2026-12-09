@@ -132,6 +132,19 @@ Reader 30 个 hook 现全在首个提前 return 之前；② 新增 _verify-hook
 **验证**：门禁26 PASS、自证92、selfcheck694、probe44、compute 全绿；
 30 个探针全 exit=0（含 hooks 顺序）；边界 1–58 连续。详见 ADR-0044。
 
+**第二轮修复（同日，用户仍白屏）**：第一轮只挪了 hook，漏看它引用的
+`const tabIds = TABS.map()` 在原地——TABS 定义在下方（有数据才执行的分支后），
+首次渲染处于 TDZ → ReferenceError "Cannot access 'TABS' before initialization" → 白屏。
+真正修法：hash 逻辑彻底不依赖组件内 TABS，新增模块级 HASH_TAB_IDS/HASH_DRAWER_KINDS
+常量（Reader 之前定义），effect 改用它们；删除 tabIds。
+新增 _verify-reader-runtime.mjs（TDZ+hook 风险）与 _runtime-smoke.mjs（真正执行
+client.js：模拟 __ModuleLoader__ + React stub，调 factory/apply，实调 Reader 骨架屏首帧，
+核对两帧 hook 数一致）——不再是文本匹配。
+**验证**：门禁26 PASS、自证92、selfcheck694、probe44、compute 全绿；
+31 个 _verify 探针 + runtime-smoke 全通过；边界 1–58 连续。详见 ADR-0044（已补第二轮）。
+
+**限制**：P8 六项观感仍需浏览器确认（边界23）；hooks 探针是静态+Node stub，
+非真实浏览器；本轮教训——修运行时缺陷必须沿依赖链核对所有被引用变量的初始化位置。
 **限制**：P8 六项观感仍需浏览器确认（边界23）；hooks 探针只抓这一种形态，
 彻底解法是 stub React 渲染 + hook 计数跨渲染比对（三体做法），未做。
 再次证明静态全绿 ≠ 运行时不炸。
@@ -963,3 +976,4 @@ probe 44、verify-compute 全绿、新视图探针 17、红楼梦探针 35
 4. **视觉逐项验证**（低优先，用户已反馈「目前还可以」）
 
 > 旧的「补 81 难」「上红楼梦」均已完成，见「待启动」表的 ✅ 标记。
+

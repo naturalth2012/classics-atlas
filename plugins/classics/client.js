@@ -1793,6 +1793,19 @@ aiTab: 'Compare Read',
      *
      * ⚠ 必须白名单校验：外来链接不能把面板搞崩（三体 1435/1443 的做法）。
      */
+
+    // 模块级白名单常量：hash 校验**不能依赖组件内的 TABS**（TABS 定义在有数据
+    // 才执行的分支之后，首次渲染 data=null 时处于暂时性死区 TDZ——
+    // 2026-12-09 白屏的真正根因：const tabIds = TABS.map() 在 TABS 定义前执行，
+    // 抛 "Cannot access 'TABS' before initialization"）。
+    // 这里列全部已知 tab id（与数据无关，是代码的静态集合）。
+    const HASH_TAB_IDS = [
+      'overview', 'guides', 'ai', 'characters', 'search', 'relations', 'graph',
+      'path', 'journey', 'faction', 'analysis', 'timeline', 'differences',
+      'themes', 'quotes', 'works', 'plot', 'ask', 'quiz', 'lore', 'levels',
+    ]
+    const HASH_DRAWER_KINDS = ['character', 'place', 'artifact', 'glossary']
+
     function encodeHashState(state) {
       const parts = []
       if (state && state.tab) parts.push('tab=' + encodeURIComponent(state.tab))
@@ -1932,15 +1945,13 @@ aiTab: 'Compare Read',
       // tab 切换用 replaceState（切 tab 不是旅程，后退键走二十个 tab 没用），
       // 开抽屉用 pushState（那是一次真正的「进入」）。
       //
-      // ⚠ 这两个 effect 必须在下面「骨架屏 / 错误页」两个提前 return **之前**。
-      //   首次渲染 data=null 会走骨架屏 return，若 hook 写在其后，
-      //   数据到达后的第二次渲染 hook 数变多 → React 抛
-      //   "Rendered more hooks than during the previous render" → 面板白屏。
-      //   2026-12-09 就是这么白屏的（门禁/探针全绿，运行时才炸，边界 55 同源）。
-      const tabIds = TABS.map((x) => x[0])
+      // ⚠ 必须用模块级 HASH_TAB_IDS，不能用组件内的 TABS ——
+      //   TABS 定义在下方（有数据才执行的分支之后），首次渲染 data=null 时处于
+      //   TDZ，若在这里 TABS.map() 会抛 "Cannot access 'TABS' before initialization"
+      //   直接白屏（2026-12-09 第二次白屏的真正根因）。
       React.useEffect(() => {
-        // 白名单校验：hash 里的 tab 必须是这本书真实存在的，否则回落到 overview
-        const parsed = parseHashState(window.location.hash, tabIds, ['character', 'place', 'artifact', 'glossary'])
+        // 白名单校验：hash 里的 tab 必须是已知 tab id
+        const parsed = parseHashState(window.location.hash, HASH_TAB_IDS, HASH_DRAWER_KINDS)
         if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab); return }
         if (parsed.open) {
           const i = parsed.open.indexOf(':')
