@@ -3893,8 +3893,12 @@ function QuizView(props) {
             stroke: isFocus ? 'var(--dsw-alias-label-primary)' : 'var(--dsw-alias-bg-base)',
             strokeWidth: isFocus ? 3 : 1.6,
           }),
-          // 标签只在节点够大或悬停/聚焦时显示，避免 70 个名字糊成一片
-          (r >= 10 || hover === node.id || isFocus)
+          // 标签显示策略（2026-12-09 修）：
+          // - 全图：只显示高度数节点（r>=10）+ 悬停/聚焦，避免 120 个名字糊成一片；
+          // - 筛选后：节点少、且度数被按筛选后的边重算（普遍降到 1-2 → r<10），
+          //   此时正是最需要看清「筛出了谁」的时候，强制显示全部名字。
+          //   之前筛选后只剩彩色圆点无名，是标签阈值与度数重算耦合出的副作用。
+          (relTypes.length > 0 || r >= 10 || hover === node.id || isFocus)
             ? h('text', {
                 x: 0, y: -r - 8, textAnchor: 'middle', fontSize: 11,
                 fill: 'var(--dsw-alias-label-secondary)',

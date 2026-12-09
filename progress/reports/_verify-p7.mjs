@@ -36,6 +36,10 @@ check('关系用中文类型名', /t\('reltype_' \+ e\.type\)/.test(cl))
 check('aria-live 可访问', /aria-live': 'polite'/.test(cl))
 check('不拦截指针事件', /pointer-events:none/.test(cl))
 
+console.log('\n【5】筛选后节点名显示（2026-12-09 修）')
+check('筛选后强制显示名字', /relTypes\.length > 0 \|\| r >= 10 \|\| hover === node\.id/.test(cl))
+check('全图仍用 r>=10 防拥挤', /r >= 10/.test(cl) && /避免 120 个名字糊成一片/.test(cl))
+
 console.log('\n【4】G12 合规：模块级函数无裸中文')
 // hoverCard 内不得有裸中文字符串（全靠 t()）
 const hm=cl.match(/function hoverCard[\s\S]*?\n    \}/)
