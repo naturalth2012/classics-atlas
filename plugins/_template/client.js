@@ -153,8 +153,13 @@ window.__ModuleLoader__.load({
 /* 关系图：力导向布局的容器与节点
    旧版是圆形布局，70 个点全在圆周上、边穿圆心 → 毛球。
    新版把结构交给物理，这里只负责容器与交互反馈。 */
-.jcp-graphwrap{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow:hidden;touch-action:none}
-.jcp-graphsvg{width:100%;height:auto;display:block;cursor:grab;user-select:none}
+.jcp-graphwrap{position:relative;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow:hidden;touch-action:none;height:540px}
+.jcp-graphsvg{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+.jcp-graph-hover{position:absolute;left:12px;top:12px;max-width:min(280px,60%);padding:9px 12px;border-radius:8px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12px;line-height:1.6;pointer-events:none;z-index:2}
+.jcp-graph-hover b{font-size:13px}
+.jcp-graph-hover-meta{opacity:.7;font-size:11.5px}
+.jcp-graph-hover-rels{margin-top:5px;padding-top:5px;border-top:1px solid var(--dsw-alias-border-l1);opacity:.85;font-size:11.5px}
+@media (max-width:720px){.jcp-graphwrap{height:420px}.jcp-graph-hover{max-width:70%}}
 .jcp-graphsvg:active{cursor:grabbing}
 .jcp-graphsvg g[role="button"]{transition:opacity .15s}
 .jcp-graphsvg circle{transition:r .15s,stroke-width .15s}
@@ -905,6 +910,20 @@ const PREF_PROGRESS = 'jcp:progress'
         graphHighlight: '按势力高亮',
         graphZoomIn: '放大',
         graphZoomOut: '缩小',
+        reltype_family: '亲缘',
+        reltype_friend: '朋友',
+        reltype_romance: '情爱',
+        reltype_mentor: '师徒',
+        reltype_conflict: '敌对',
+        reltype_ally: '同盟',
+        reltype_faction: '同阵营',
+        reltype_fate: '命运',
+        reltype_identity: '身份',
+        reltype_servant: '主从',
+        reltype_rival: '竞争',
+        reltype_creator: '创作',
+        graphHoverDeg: '关系数',
+        graphHoverFaction: '势力',
         ovWelcome: '从这里开始',
         ovIntro: '按「史源」分层：同一件事，演义怎么写、史书怎么记、后世怎么改，分开陈列。左侧标签按用途分组，随时可以换一条线索。',
         ovStartHere: '常用入口',
@@ -1163,6 +1182,20 @@ aiTab: '对比阅读',
         graphHighlight: 'Highlight by faction',
         graphZoomIn: 'Zoom in',
         graphZoomOut: 'Zoom out',
+        reltype_family: 'Family',
+        reltype_friend: 'Friend',
+        reltype_romance: 'Romance',
+        reltype_mentor: 'Mentor',
+        reltype_conflict: 'Conflict',
+        reltype_ally: 'Ally',
+        reltype_faction: 'Same faction',
+        reltype_fate: 'Fate',
+        reltype_identity: 'Identity',
+        reltype_servant: 'Servant',
+        reltype_rival: 'Rival',
+        reltype_creator: 'Creator',
+        graphHoverDeg: 'Relations',
+        graphHoverFaction: 'Faction',
         ovWelcome: 'Start here',
         ovIntro: 'Layered by source: how the novel tells it, how the histories record it, how later versions changed it — kept apart. Tabs are grouped by what you are trying to do.',
         ovStartHere: 'Common entry points',
@@ -3358,6 +3391,37 @@ function QuizView(props) {
           : null)
     }
 
+    /**
+     * P7 图谱悬停信息卡。纯函数，所有文案由 t() 注入（G12）。
+     * 返回 null 表示无悬停——调用方直接把它当子节点放进 graphwrap。
+     */
+    function hoverCard(hoverId, layout, chars, t) {
+      if (!hoverId) return null
+      const node = layout.nodes.find((n) => n.id === hoverId)
+      if (!node) return null
+      const char = (chars || []).find((c) => c.id === hoverId)
+      const deg = layout.edges.filter((e) => e.a.id === hoverId || e.b.id === hoverId).length
+      const rels = layout.edges
+        .filter((e) => e.a.id === hoverId || e.b.id === hoverId)
+        .slice(0, 4)
+        .map((e) => {
+          const other = e.a.id === hoverId ? e.b : e.a
+          return { name: other.name || other.id, rel: e.type ? t('reltype_' + e.type) : t('graphUntyped'), label: e.label }
+        })
+      const fname = node.faction
+        ? (char && char.factionLabel) || node.faction
+        : null
+      return h('div', { className: 'jcp-graph-hover', 'aria-live': 'polite' },
+        h('b', null, node.name || node.id),
+        fname ? h('div', { className: 'jcp-graph-hover-meta' }, t('graphHoverFaction') + '：' + fname) : null,
+        h('div', { className: 'jcp-graph-hover-meta' }, t('graphHoverDeg') + '：' + deg),
+        rels.length
+          ? h('div', { className: 'jcp-graph-hover-rels' },
+              ...rels.map((r, i) => h('div', { key: i },
+                '· ' + r.name + '（' + r.rel + '）' + (r.label ? ' ' + r.label : ''))))
+          : null)
+    }
+
     function GraphView(props) {
       const { t, workId, factionColor, factions, chars } = props
       const [graph, setGraph] = React.useState(null)
@@ -3633,9 +3697,12 @@ function QuizView(props) {
       // 不依赖 RELATION_TYPES 导出（红楼那份是空的，三本书类型数不同）。
       const typeCounts = new Map()
       if (graph) for (const e of graph.edges || []) {
-        const ty = e.type || t('graphUntyped')
+        const ty = e.type || ''
         typeCounts.set(ty, (typeCounts.get(ty) || 0) + 1)
       }
+      // P7：关系类型显示中文（t('reltype_<id>') 有 i18n；未知 id 回退原文）。
+      // 筛选仍按原始 id，显示只是外衣——保证 G8 同源与筛选逻辑零改动。
+      const relLabel = (ty) => ty ? t('reltype_' + ty) : t('graphUntyped')
       const typeBar = typeCounts.size
         ? h('div', { className: 'jcp-reltypes', role: 'group', 'aria-label': t('graphRelTypes') },
             h('span', { className: 'jcp-reltypes-label' }, t('graphRelTypes') + '：'),
@@ -3650,9 +3717,10 @@ function QuizView(props) {
                 key: ty,
                 className: 'jcp-reltype-chip' + (relTypes.includes(ty) ? ' on' : ''),
                 'aria-pressed': relTypes.includes(ty) ? 'true' : 'false',
+                title: ty || t('graphUntyped'),
                 onClick: () => setRelTypes((prev) => prev.includes(ty)
                   ? prev.filter((x) => x !== ty) : [...prev, ty]),
-              }, `${ty} (${n})`)))
+              }, `${relLabel(ty)} (${n})`)))
         : null
 
       // 双击/空格开抽屉
@@ -3692,7 +3760,10 @@ function QuizView(props) {
             onPointerLeave: onPointerUp,
           },
             h('g', { transform: `translate(${view.x},${view.y}) scale(${view.k})` },
-              ...edgeEls, ...nodeEls))),
+              ...edgeEls, ...nodeEls)),
+          // P7 悬停卡：名字 / 势力 / 关系数 / 前几条关系。不遮挡整图（绝对定位在角），
+          // 让「匿名圆点」在悬停时也有信息——补上三体那种「始终有 label + 悬停详情」的体验。
+          hoverCard(hover, layout, chars, t)),
         h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('graphHint')),
         drawerEl)
     }
