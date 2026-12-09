@@ -111,6 +111,32 @@ AGENTS.md 写的是「妖怪存活率 / 座次回归 / 判词-命运映射」。
 
 **当前真正待启动的只有 4 项**：CI、G7 转 enforce、语义分裂主动检测门禁、视觉逐项验证。
 
+## 2026-12-09 · 事故修复：P8 白屏（hooks 顺序违规）
+
+**现象**：用户报告插件打不开，重启无效。
+
+**根因**：P8 第6项 URL hash 的两个 useEffect 被我写在 Reader「骨架屏提前
+return」之后。首次渲染 data=null 走骨架屏 return → hook 不执行(N)；
+数据到达后 hook 执行(N+2) → React 抛 "Rendered more hooks than during
+the previous render" → 面板白屏。重启无效因为是代码词法位置错误。
+
+**盲区**：门禁26条/自证92/selfcheck694/probe44 全绿却漏掉——它们都是静态
+文本检查，不渲染组件。这是边界55（白屏靠词法作用域分析定位）的同类：
+门禁擅长判「有没有」，不擅长判「运行时顺序对不对」。
+
+**修复**：① 两个 effect 移到骨架屏/error 提前 return 之前（母版+刷新实例），
+Reader 30 个 hook 现全在首个提前 return 之前；② 新增 _verify-hooks-order.mjs
+静态扫描「顶层 return 后是否还有 hook」，判定口径只认组件体缩进层的 return
+（避开 useState 初始化回调内的 return），覆盖母版+实例。
+
+**验证**：门禁26 PASS、自证92、selfcheck694、probe44、compute 全绿；
+30 个探针全 exit=0（含 hooks 顺序）；边界 1–58 连续。详见 ADR-0044。
+
+**限制**：P8 六项观感仍需浏览器确认（边界23）；hooks 探针只抓这一种形态，
+彻底解法是 stub React 渲染 + hook 计数跨渲染比对（三体做法），未做。
+再次证明静态全绿 ≠ 运行时不炸。
+
+---
 ## 2026-12-09 · P8 吸收三体/中土六项 UI 模式
 
 **触发**：用户对比两插件后指出「tab 都带图标」「时间线有时间轴」，要求深研还能吸收什么。

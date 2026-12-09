@@ -50,6 +50,7 @@
 | [0041](0041-ai-cross-book.md) | P6 AI 跨书检索：范围开关 + 每书配额 + 中文反向匹配 | 已采纳 | 2026-12-07 |
 | [0042](0042-graph-alignment.md) | P7 图谱 tab 对齐三体：中文图例 + 540px + 悬停卡 | 已采纳 | 2026-12-09 |
 | [0043](0043-ui-patterns-from-atlases.md) | P8 吸收三体/中土六项：时间轴竖轨+tab图标分组+导语+搜索+焦点+hash | 已采纳 | 2026-12-09 |
+| [0044](0044-white-screen-hooks.md) | 事故复盘：hash effect 写在骨架屏 return 后导致白屏 + hooks 顺序探针 | 已采纳 | 2026-12-09 |
 
 ## 2. 何时必须写 ADR
 

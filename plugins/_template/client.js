@@ -1928,6 +1928,40 @@ aiTab: 'Compare Read',
         setCharKind('')
       }, [workId])
 
+      // P8：URL hash ↔ 状态双向同步（借三体 client.js:4513-4536）。
+      // tab 切换用 replaceState（切 tab 不是旅程，后退键走二十个 tab 没用），
+      // 开抽屉用 pushState（那是一次真正的「进入」）。
+      //
+      // ⚠ 这两个 effect 必须在下面「骨架屏 / 错误页」两个提前 return **之前**。
+      //   首次渲染 data=null 会走骨架屏 return，若 hook 写在其后，
+      //   数据到达后的第二次渲染 hook 数变多 → React 抛
+      //   "Rendered more hooks than during the previous render" → 面板白屏。
+      //   2026-12-09 就是这么白屏的（门禁/探针全绿，运行时才炸，边界 55 同源）。
+      const tabIds = TABS.map((x) => x[0])
+      React.useEffect(() => {
+        // 白名单校验：hash 里的 tab 必须是这本书真实存在的，否则回落到 overview
+        const parsed = parseHashState(window.location.hash, tabIds, ['character', 'place', 'artifact', 'glossary'])
+        if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab); return }
+        if (parsed.open) {
+          const i = parsed.open.indexOf(':')
+          const kind = parsed.open.slice(0, i)
+          const id = parsed.open.slice(i + 1)
+          if (!drawer) setDrawer({ kind, id })
+        }
+      }, [workId])  // 只在换书时读一次，避免与写 hash 的 effect 互相打架
+
+      React.useEffect(() => {
+        try {
+          const open = drawer ? (drawer.kind || 'character') + ':' + drawer.id : ''
+          const next = encodeHashState({ tab, open })
+          if (window.location.hash !== next) {
+            const url = window.location.pathname + window.location.search + next
+            if (drawer) window.history.pushState(null, '', url)
+            else window.history.replaceState(null, '', url)
+          }
+        } catch { /* history 不可用时静默降级，不影响功能 */ }
+      }, [tab, drawer])
+
       const back = h('button', { className: 'jcp-back', onClick: onBack }, t('backToShelf'))
       // 2026-12-07 P3：导出笔记。只在有笔记时显示。
       const noteCount = countNotes(workId)
@@ -2073,34 +2107,6 @@ aiTab: 'Compare Read',
       const tabGroups = TAB_GROUP_ORDER
         .map(([gid, glabel]) => ({ id: gid, label: glabel, tabs: TABS.filter((x) => x[2] === gid) }))
         .filter((g) => g.tabs.length)
-
-      // P8：URL hash ↔ 状态双向同步（借三体 client.js:4513-4536）。
-      // tab 切换用 replaceState（切 tab 不是旅程，后退键走二十个 tab 没用），
-      // 开抽屉用 pushState（那是一次真正的「进入」）。
-      const tabIds = TABS.map((x) => x[0])
-      React.useEffect(() => {
-        // 白名单校验：hash 里的 tab 必须是这本书真实存在的，否则回落到 overview
-        const parsed = parseHashState(window.location.hash, tabIds, ['character', 'place', 'artifact', 'glossary'])
-        if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab); return }
-        if (parsed.open) {
-          const i = parsed.open.indexOf(':')
-          const kind = parsed.open.slice(0, i)
-          const id = parsed.open.slice(i + 1)
-          if (!drawer) setDrawer({ kind, id })
-        }
-      }, [workId])  // 只在换书时读一次，避免与写 hash 的 effect 互相打架
-
-      React.useEffect(() => {
-        try {
-          const open = drawer ? (drawer.kind || 'character') + ':' + drawer.id : ''
-          const next = encodeHashState({ tab, open })
-          if (window.location.hash !== next) {
-            const url = window.location.pathname + window.location.search + next
-            if (drawer) window.history.pushState(null, '', url)
-            else window.history.replaceState(null, '', url)
-          }
-        } catch { /* history 不可用时静默降级，不影响功能 */ }
-      }, [tab, drawer])
 
 
       // P8：每页导语。集中定义在一处而不是散进 20 个分支——
