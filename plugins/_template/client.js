@@ -41,10 +41,17 @@ window.__ModuleLoader__.load({
 .jcp-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .jcp-head h1{margin:0;font-size:22px;font-weight:650}
 .jcp-sub{color:var(--dsw-alias-label-secondary);font-size:13px}
+/* P8：每页导语。借三体 .tba-kicker（26 处使用）——每个 tab 顶部一句
+   有立场的话，说明「这一页在讲什么」，不是干巴巴的「本页展示列表」。 */
+.jcp-kicker{color:var(--dsw-alias-label-secondary);font-size:12.8px;line-height:1.65;margin:0 0 10px;max-width:72ch}
 .jcp-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--dsw-alias-border-l1);padding-bottom:8px}
 .jcp-tab{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px}
 .jcp-tab:hover{background:var(--dsw-alias-bg-layer-1)}
 .jcp-tab[aria-selected="true"]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}
+.jcp-tabgroup{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-right:10px;margin-right:4px;border-right:1px solid var(--dsw-alias-border-l1)}
+.jcp-tabgroup:last-child{border-right:0;margin-right:0;padding-right:0}
+.jcp-tabgroup-label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary);padding:0 6px 0 2px;user-select:none}
+@media (max-width:720px){.jcp-tabgroup{flex:1 1 100%;border-right:0;margin-right:0;padding-right:0;border-bottom:1px solid var(--dsw-alias-border-l1);padding-bottom:4px;margin-bottom:4px}.jcp-tabgroup:last-child{border-bottom:0}.jcp-tabgroup-label{flex:1 1 100%;padding:2px 0 1px}}
 .jcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .jcp-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px 16px}
 .jcp-card h3{margin:0 0 6px;font-size:15px}
@@ -493,6 +500,26 @@ window.__ModuleLoader__.load({
       border-color: #c8843c; color: #c8843c;
       background: color-mix(in srgb, #c8843c 12%, transparent); }
     .jcp-era-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    /* ── 时间轴竖轨（P8，2026-12-09）──────────────────────────────
+       纯 CSS 伪元素画轴，零 JS / 零 SVG（借三体 client.js:853-857 的做法）：
+       父容器 :before 画一条 2px 竖线，每个事件卡片 :before 画圆点落在线上。
+       关键事件（本页按 importance 前 1/3 判定，见 TimelineView）圆点更大。 */
+    .jcp-timeline { position: relative; padding-left: 26px; margin-top: 4px; }
+    .jcp-timeline:before {
+      content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px;
+      width: 2px; background: var(--dsw-alias-border-l2);
+    }
+    .jcp-timeline .jcp-ev { position: relative; }
+    .jcp-timeline .jcp-ev:before {
+      content: ''; position: absolute; left: -24px; top: 18px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--dsw-alias-label-tertiary);
+      border: 2px solid var(--dsw-alias-bg-base);
+    }
+    .jcp-timeline .jcp-ev.jcp-major:before {
+      background: #c8843c; width: 14px; height: 14px; left: -25.5px;
+    }
+    @media (max-width: 720px) { .jcp-timeline { padding-left: 18px; } .jcp-timeline .jcp-ev:before { left: -16px; } }
     .jcp-era-toggle {
       appearance: none; font: inherit; cursor: pointer; font-size: 12px;
       padding: 5px 12px; border-radius: 7px; color: inherit; white-space: nowrap;
@@ -860,6 +887,23 @@ const PREF_PROGRESS = 'jcp:progress'
         updatedAt: '更新于',
         shelfFootnote: '收藏与阅读进度保存在本地浏览器，不会上传。',
         overview: '概览',
+        kickOverview: '先看这本书的全貌：有多少人、多少事件、史源怎么分布。想深入时，下面的分组标签是入口。',
+        kickGuides: '导读不是标准答案，是一种读法。每条路径告诉你「先读什么、为什么读这一段」。',
+        kickCharacters: '按势力与身份筛选人物。点开看完整档案——包括原著怎么写他，以及他最后怎样。',
+        kickRelations: '关系是这本书的骨架。这里的每一条边都来自已整理的记录，不是推断。',
+        kickPath: '任选两个人，看他们之间隔了几层关系。路径越短，故事里越可能正面相遇。',
+        kickTimeline: '事件按时间排列。竖线上的大圆点是转折点——只看这些，就能抓住主线。',
+        kickThemes: '这些议题没有标准答案。每一方都有立场，你可以选边，也可以都不选。',
+        kickQuotes: '原文直引，逐字保留。与摘要不同，这些话是作者写的。',
+        kickWorks: '同一件事，不同版本说法可能不同。先分清出自哪个本子，再判断可信度。',
+        kickPlot: '段落级骨架：每一幕讲什么、谁在场。与时间线互补——这里看结构，那里看时间。',
+        kickQuiz: '题目由已整理的数据确定性生成，答完会显示依据。不是背诵，是检验理解。',
+        kickLore: '地点、器物、术语。这些东西常常比人物更能说明一个世界的规则。',
+        kickLevels: '关卡序列按原著顺序排列。完成度只统计已整理的部分，不代表原著全部。',
+        tabGroupExplore: '探索',
+        tabGroupRead: '阅读',
+        tabGroupCompare: '比对',
+        tabGroupPractice: '实践',
         characters: '人物',
         relations: '关系',
         timeline: '时间线',
@@ -1132,6 +1176,23 @@ aiTab: '对比阅读',
         updatedAt: 'Updated',
         shelfFootnote: 'Favourites and reading progress stay in this browser and are never uploaded.',
         overview: 'Overview',
+        kickOverview: 'Start with the whole picture: how many people, how many events, how the sources split. The grouped tabs below are the way in.',
+        kickGuides: 'A reading guide is not the answer — it is one way to read. Each path says what to read first and why this passage matters.',
+        kickCharacters: 'Filter by faction and role. Open a dossier for the full record — how the book portrays them, and how they end.',
+        kickRelations: 'Relations are the backbone. Every edge here comes from a curated record, not an inference.',
+        kickPath: 'Pick two people and see how many hops separate them. Shorter paths mean they likely meet in the story.',
+        kickTimeline: 'Events in order. The large dots on the rail mark turning points — read only those and you still get the main line.',
+        kickThemes: 'These questions have no settled answer. Every side has a position; take one, or none.',
+        kickQuotes: 'Direct quotations, kept verbatim. Unlike summaries, these are the author’s own words.',
+        kickWorks: 'The same event may be told differently across versions. Establish which edition first, then judge.',
+        kickPlot: 'Scene-level skeleton: what each beat is about and who is present. Complements the timeline — structure here, time there.',
+        kickQuiz: 'Questions are generated deterministically from the curated data, with evidence shown after answering. A comprehension check, not memorisation.',
+        kickLore: 'Places, artifacts, terms. These often explain a world’s rules better than its characters do.',
+        kickLevels: 'The level sequence follows the book’s order. Completion counts only what is curated, not the whole original.',
+        tabGroupExplore: 'Explore',
+        tabGroupRead: 'Read',
+        tabGroupCompare: 'Compare',
+        tabGroupPractice: 'Practice',
         characters: 'Characters',
         relations: 'Relations',
         timeline: 'Timeline',
@@ -1725,11 +1786,60 @@ aiTab: 'Compare Read',
     }
 
 
+    /**
+     * P8：URL hash 状态编解码（借三体 client.js:1398-1457）。
+     * 纯函数，无 DOM 依赖 —— 可被探针直接断言。
+     * 形态：`#tab=graph&open=character:guan-yu`
+     *
+     * ⚠ 必须白名单校验：外来链接不能把面板搞崩（三体 1435/1443 的做法）。
+     */
+    function encodeHashState(state) {
+      const parts = []
+      if (state && state.tab) parts.push('tab=' + encodeURIComponent(state.tab))
+      if (state && state.open) parts.push('open=' + encodeURIComponent(state.open))
+      return parts.length ? '#' + parts.join('&') : ''
+    }
+
+    function parseHashState(hash, allowedTabs, allowedKinds) {
+      const out = { tab: '', open: '' }
+      if (typeof hash !== 'string' || !hash) return out
+      const raw = hash.charAt(0) === '#' ? hash.slice(1) : hash
+      const params = new Map()
+      for (const pair of raw.split('&')) {
+        const i = pair.indexOf('=')
+        if (i <= 0) continue
+        try {
+          params.set(pair.slice(0, i), decodeURIComponent(pair.slice(i + 1)))
+        } catch { /* 坏转义忽略该键 */ }
+      }
+      const tab = params.get('tab') || ''
+      // 白名单：只接受当前这本书真实存在的 tab
+      if (tab && Array.isArray(allowedTabs) && allowedTabs.includes(tab)) out.tab = tab
+      const open = params.get('open') || ''
+      if (open) {
+        const i = open.indexOf(':')
+        const kind = i > 0 ? open.slice(0, i) : ''
+        const id = i > 0 ? open.slice(i + 1) : ''
+        const kinds = Array.isArray(allowedKinds) ? allowedKinds : ['character']
+        if (kind && id && kinds.includes(kind) && /^[a-z0-9][a-z0-9-]*$/.test(id)) out.open = open
+      }
+      return out
+    }
+
     function Reader(props) {
       const { t, workId, onBack, book } = props
       // 上次停留的 Tab 会被记住（按作品区分），刷新后回到原处
       const tabPrefKey = `${PREF_TAB}:${workId}`
-      const [tab, setTabState] = React.useState(() => readPref(tabPrefKey, 'overview'))
+      const [tab, setTabState] = React.useState(() => {
+        // P8：优先读 URL hash（可分享链接），其次上次停留的 tab。
+        // 白名单在 tab 列表算出之后才可用，这里先只做「形如合法 id」的粗筛，
+        // 真正的白名单校验在下面 tabGroups 就绪后的 effect 里。
+        try {
+          const h = parseHashState(window.location.hash, null, null)
+          if (h.tab && /^[a-z][a-z0-9-]*$/.test(h.tab)) return h.tab
+        } catch { /* 无 hash 或不可读时用偏好 */ }
+        return readPref(tabPrefKey, 'overview')
+      })
       const setTab = (id) => { setTabState(id); writePref(tabPrefKey, id) }
 
       // 记阅读进度：书架上的「继续阅读」分区靠这个。
@@ -1795,6 +1905,20 @@ aiTab: 'Compare Read',
         const onKey = (ev) => { if (ev.key === 'Escape') setDrawer(null) }
         document.addEventListener('keydown', onKey)
         return () => document.removeEventListener('keydown', onKey)
+      }, [drawer])
+
+      // P8：抽屉焦点归还（借三体 client.js:1994-2001 + 4655-4664）。
+      // 关闭后焦点回到触发它的那个元素，而不是把键盘用户丢回页首。
+      const returnFocusRef = React.useRef(null)
+      React.useEffect(() => {
+        if (drawer) {
+          // 打开时记住当前焦点（就是刚点的那个卡片/按钮）
+          returnFocusRef.current = document.activeElement
+        } else if (returnFocusRef.current) {
+          const el = returnFocusRef.current
+          returnFocusRef.current = null
+          try { if (el && typeof el.focus === 'function') el.focus() } catch { /* 元素已卸载则忽略 */ }
+        }
       }, [drawer])
 
       // 切换作品时清空筛选，避免「换书后列表是空的」这种莫名状态
@@ -1906,33 +2030,104 @@ aiTab: 'Compare Read',
 
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
       // 首屏是 overview；导读紧随其后 —— 读者看完概况，下一件事应该是「怎么读」。
-      const TABS = [['overview', t('overview')]]
-      if (guides.length) TABS.push(['guides', t('guides')])
-  TABS.push(['ai', t('aiTab')])
-      if (chars.length) TABS.push(['characters', t('characters')])
+      //
+      // P8（2026-12-09）：三元组 [id, 图标+文案, 分组id]。
+      // 图标用 emoji 直接拼进文案（借三体/中土做法）：零依赖、零打包、
+      // 跟随字体色。分组按「想干什么」而不是数据类别分（借三体 TAB_GROUPS）：
+      // 20 个 tab 平铺会折成三行且无线索，分组后仍全部可见、不增加点击层级。
+      const TABS = [['overview', '🧭 ' + t('overview'), 'explore']]
+      if (guides.length) TABS.push(['guides', '📔 ' + t('guides'), 'read'])
+      TABS.push(['ai', '💬 ' + t('aiTab'), 'compare'])
+      if (chars.length) TABS.push(['characters', '👤 ' + t('characters'), 'explore'])
       // P0：搜索与图谱不依赖具体数据量，有角色就有意义
-      if (chars.length) TABS.push(['search', t('search')])
-      if (chars.length) TABS.push(['relations', t('relations')])
-      if (chars.length) TABS.push(['graph', t('graph')])
-      if (chars.length >= 2) TABS.push(['path', t('path')])
-      if (chars.length) TABS.push(['journey', t('journey')])
+      if (chars.length) TABS.push(['search', '🔍 ' + t('search'), 'explore'])
+      if (chars.length) TABS.push(['relations', '🔗 ' + t('relations'), 'explore'])
+      if (chars.length) TABS.push(['graph', '🕸️ ' + t('graph'), 'explore'])
+      if (chars.length >= 2) TABS.push(['path', '🛤️ ' + t('path'), 'explore'])
+      if (chars.length) TABS.push(['journey', '🎭 ' + t('journey'), 'explore'])
       // 势力页只在数据里真有 FACTIONS 时显示（任务链范式可能没有）
-      if (data && data.factions && data.factions.length) TABS.push(['faction', t('faction')])
-      if (chars.length) TABS.push(['analysis', t('analysis')])
-      if (events.length) TABS.push(['timeline', t('timeline')])
-      if (differences.length) TABS.push(['differences', t('differences')])
-      if (themes.length) TABS.push(['themes', t('themes')])
-      if (quotes.length) TABS.push(['quotes', t('quotes')])
+      if (data && data.factions && data.factions.length) TABS.push(['faction', '⚑ ' + t('faction'), 'explore'])
+      if (chars.length) TABS.push(['analysis', '📊 ' + t('analysis'), 'explore'])
+      if (events.length) TABS.push(['timeline', '📜 ' + t('timeline'), 'read'])
+      if (differences.length) TABS.push(['differences', '⚖️ ' + t('differences'), 'compare'])
+      if (themes.length) TABS.push(['themes', '💭 ' + t('themes'), 'read'])
+      if (quotes.length) TABS.push(['quotes', '❝ ' + t('quotes'), 'read'])
       // 版本页：史源分层的核心载体，之前有数据没入口
-      if (works.length) TABS.push(['works', t('works')])
+      if (works.length) TABS.push(['works', '📚 ' + t('works'), 'read'])
       // 情节页：段落级骨架，与时间线互补
-      if (plots.length) TABS.push(['plot', t('plot')])
+      if (plots.length) TABS.push(['plot', '📖 ' + t('plot'), 'read'])
       // 问答页：工具早已存在，之前只缺面板入口
-      TABS.push(['ask', t('ask')])
-  TABS.push(['quiz', t('quiz')])
-      if (places.length || artifacts.length || glossary.length) TABS.push(['lore', t('lore')])
-      if (levels.length) TABS.push(['levels', t('levels')])
+      TABS.push(['ask', '💡 ' + t('ask'), 'practice'])
+      TABS.push(['quiz', '🎯 ' + t('quiz'), 'practice'])
+      if (places.length || artifacts.length || glossary.length) TABS.push(['lore', '🏔️ ' + t('lore'), 'read'])
+      if (levels.length) TABS.push(['levels', '🗺️ ' + t('levels'), 'read'])
 
+      // 分组顺序与标签（标签是 span 不是按钮 —— 分组只做视觉分隔）
+      const TAB_GROUP_ORDER = [
+        ['explore', t('tabGroupExplore')],
+        ['read', t('tabGroupRead')],
+        ['compare', t('tabGroupCompare')],
+        ['practice', t('tabGroupPractice')],
+      ]
+      // 渲染前按分组切分；空分组不渲染（数据缺失时该组可能一个 tab 都没有）
+      const tabGroups = TAB_GROUP_ORDER
+        .map(([gid, glabel]) => ({ id: gid, label: glabel, tabs: TABS.filter((x) => x[2] === gid) }))
+        .filter((g) => g.tabs.length)
+
+      // P8：URL hash ↔ 状态双向同步（借三体 client.js:4513-4536）。
+      // tab 切换用 replaceState（切 tab 不是旅程，后退键走二十个 tab 没用），
+      // 开抽屉用 pushState（那是一次真正的「进入」）。
+      const tabIds = TABS.map((x) => x[0])
+      React.useEffect(() => {
+        // 白名单校验：hash 里的 tab 必须是这本书真实存在的，否则回落到 overview
+        const parsed = parseHashState(window.location.hash, tabIds, ['character', 'place', 'artifact', 'glossary'])
+        if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab); return }
+        if (parsed.open) {
+          const i = parsed.open.indexOf(':')
+          const kind = parsed.open.slice(0, i)
+          const id = parsed.open.slice(i + 1)
+          if (!drawer) setDrawer({ kind, id })
+        }
+      }, [workId])  // 只在换书时读一次，避免与写 hash 的 effect 互相打架
+
+      React.useEffect(() => {
+        try {
+          const open = drawer ? (drawer.kind || 'character') + ':' + drawer.id : ''
+          const next = encodeHashState({ tab, open })
+          if (window.location.hash !== next) {
+            const url = window.location.pathname + window.location.search + next
+            if (drawer) window.history.pushState(null, '', url)
+            else window.history.replaceState(null, '', url)
+          }
+        } catch { /* history 不可用时静默降级，不影响功能 */ }
+      }, [tab, drawer])
+
+
+      // P8：每页导语。集中定义在一处而不是散进 20 个分支——
+      // 单点修改，且漏写某个 tab 时只是少一句话，不会破坏该分支结构。
+      const KICKERS = {
+        overview: t('kickOverview'),
+        guides: t('kickGuides'),
+        characters: t('kickCharacters'),
+        search: t('searchHint'),
+        relations: t('kickRelations'),
+        graph: t('graphHint'),
+        path: t('kickPath'),
+        journey: t('journeyHint'),
+        faction: t('factionHint'),
+        analysis: t('analysisHint'),
+        timeline: t('kickTimeline'),
+        differences: t('diffHint'),
+        themes: t('kickThemes'),
+        quotes: t('kickQuotes'),
+        works: t('kickWorks'),
+        plot: t('kickPlot'),
+        ask: t('askHint'),
+        quiz: t('kickQuiz'),
+        lore: t('kickLore'),
+        levels: t('kickLevels'),
+        ai: t('aiDisclaimer'),
+      }
 
       const body = (() => {
         // ── 概览：不是数字墙，而是「这本书是什么 + 史源构成」 ──
@@ -2814,11 +3009,15 @@ aiTab: 'Compare Read',
           h('span', { className: 'jcp-sub' },
             `${counts.characters || 0} ${t('statCharacters')} · ${counts.events || 0} ${t('statEvents')} · ${counts.differences || 0} ${t('differences')}`)),
         h('div', { className: 'jcp-tabs', role: 'tablist' },
-          ...TABS.map(([id, label]) => h('button', {
-            key: id, className: 'jcp-tab', role: 'tab',
-            'aria-selected': tab === id ? 'true' : 'false',
-            onClick: () => setTab(id),
-          }, label))),
+          ...tabGroups.map((group) => h('div', { key: group.id, className: 'jcp-tabgroup' },
+            h('span', { className: 'jcp-tabgroup-label', 'aria-hidden': 'true' }, group.label),
+            ...group.tabs.map(([id, label]) => h('button', {
+              key: id, className: 'jcp-tab', role: 'tab',
+              'aria-selected': tab === id ? 'true' : 'false',
+              onClick: () => setTab(id),
+            }, label))))),
+        // P8：导语（有些 tab 自己已有更详细的 hint，那些用已有文案避免重复）
+        KICKERS[tab] ? h('p', { className: 'jcp-kicker' }, KICKERS[tab]) : null,
         body,
         // 抽屉遮罩 + 面板
         drawerChar ? h('div', {
@@ -2867,19 +3066,51 @@ aiTab: 'Compare Read',
       const [res, setRes] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
       const [err, setErr] = React.useState(null)
+      // P8：请求序号防乱序（借三体 client.js:3862/3894/3901）。
+      // 快速打字时多个请求在飞，最慢的不能覆盖最新的——否则结果与输入框对不上。
+      const seqRef = React.useRef(0)
+      const inputRef = React.useRef(null)
+
+      // P8：`/` 或 Ctrl/Cmd+K 聚焦搜索框（借三体 client.js:3875-3886）。
+      // 焦点已在输入控件内时不抢——否则在别的输入框里打 `/` 会被吞掉。
+      React.useEffect(() => {
+        const onKey = (ev) => {
+          const tag = (ev.target && ev.target.tagName) || ''
+          const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+            (ev.target && ev.target.isContentEditable)
+          const isSlash = ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey
+          const isCtrlK = (ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K')
+          if (typing && !isCtrlK) return
+          if (isSlash || isCtrlK) {
+            ev.preventDefault()
+            if (inputRef.current && inputRef.current.focus) inputRef.current.focus()
+          }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [])
 
       // 防抖：输入停止 260ms 后才发请求，避免每个字符打一次后端
       React.useEffect(() => {
         const kw = q.trim()
         if (!kw) { setRes(null); setErr(null); setBusy(false); return }
         setBusy(true)
-        let alive = true
+        // 新关键词下继续显示旧结果比什么都不显示更糟 —— 先清掉
+        setRes(null)
+        const mySeq = ++seqRef.current
         const timer = setTimeout(() => {
           getJSON(`/search-all/${encodeURIComponent(workId)}?query=${encodeURIComponent(kw)}`)
-            .then((d) => { if (alive) { setRes(d); setBusy(false) } })
-            .catch((e) => { if (alive) { setErr(e.message); setBusy(false) } })
+            .then((d) => {
+              // 只接受「最新一次请求」的响应
+              if (mySeq !== seqRef.current) return
+              setRes(d); setBusy(false)
+            })
+            .catch((e) => {
+              if (mySeq !== seqRef.current) return
+              setErr(e.message); setBusy(false)
+            })
         }, 260)
-        return () => { alive = false; clearTimeout(timer) }
+        return () => { clearTimeout(timer) }
       }, [q, workId])
 
       const groups = (res && res.groups) || []
@@ -2889,6 +3120,7 @@ aiTab: 'Compare Read',
         h('input', {
           className: 'jcp-input',
           type: 'search',
+          ref: inputRef,
           value: q,
           placeholder: t('searchPlaceholder'),
           'aria-label': t('search'),
@@ -3038,10 +3270,14 @@ aiTab: 'Compare Read',
               h('button', { onClick: () => setFocusEvent('') }, t('causeClear')))
           : null,
         !hit.length ? noMatch(t('timeline')) : null,
-        ...hit.map((e) => {
+        // P8：包一层竖轨容器。关键事件用已有的相对算法（importance 前 1/3）判定，
+        // 不抄三体的 importance>=3 绝对阈值（边界 54：量纲不同会失效）。
+        h('div', { className: 'jcp-timeline' },
+          ...hit.map((e) => {
           const cause = e.cause ? byId.get(e.cause) : null
+          const isMajor = majorIds.has(e.id)
           return h('div', {
-            className: 'jcp-card' + (focusEvent === e.id ? ' jcp-cause-on' : ''),
+            className: 'jcp-card jcp-ev' + (isMajor ? ' jcp-major' : '') + (focusEvent === e.id ? ' jcp-cause-on' : ''),
             key: e.id,
           },
             h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
@@ -3056,7 +3292,7 @@ aiTab: 'Compare Read',
               : null,
             h('p', null, e.desc || ''),
             castChips(e))
-        }))
+        })))
 
     }
 
