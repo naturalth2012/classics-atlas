@@ -153,13 +153,13 @@ window.__ModuleLoader__.load({
 /* 关系图：力导向布局的容器与节点
    旧版是圆形布局，70 个点全在圆周上、边穿圆心 → 毛球。
    新版把结构交给物理，这里只负责容器与交互反馈。 */
-.jcp-graphwrap{position:relative;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow:hidden;touch-action:none;height:540px}
-.jcp-graphsvg{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+.jcp-graphwrap{position:relative;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow:hidden;touch-action:none;min-height:260px}
+.jcp-graphsvg{width:100%;height:auto;display:block;cursor:grab;user-select:none}
 .jcp-graph-hover{position:absolute;left:12px;top:12px;max-width:min(280px,60%);padding:9px 12px;border-radius:8px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12px;line-height:1.6;pointer-events:none;z-index:2}
 .jcp-graph-hover b{font-size:13px}
 .jcp-graph-hover-meta{opacity:.7;font-size:11.5px}
 .jcp-graph-hover-rels{margin-top:5px;padding-top:5px;border-top:1px solid var(--dsw-alias-border-l1);opacity:.85;font-size:11.5px}
-@media (max-width:720px){.jcp-graphwrap{height:420px}.jcp-graph-hover{max-width:70%}}
+@media (max-width:720px){.jcp-graph-hover{max-width:70%}}
 .jcp-graphsvg:active{cursor:grabbing}
 .jcp-graphsvg g[role="button"]{transition:opacity .15s}
 .jcp-graphsvg circle{transition:r .15s,stroke-width .15s}

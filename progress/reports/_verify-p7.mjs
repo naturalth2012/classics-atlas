@@ -20,10 +20,10 @@ check('图例不再裸显 ty', !/`\$\{ty\} \(\$\{n\}\)`/.test(cl), '旧 `${ty} (
 check('筛选仍按原始 id', /relTypes\.includes\(ty\)/.test(cl))
 check('chip title 保留英文 id', /title: ty \|\| t\('graphUntyped'\)/.test(cl))
 
-console.log('\n【2】容器固定 540px')
-check('graphwrap 固定高度', /\.jcp-graphwrap\{[^}]*height:540px/.test(cl))
-check('svg 高度 100%', /\.jcp-graphsvg\{width:100%;height:100%/.test(cl))
-check('窄屏降级 420px', /@media \(max-width:720px\)\{\.jcp-graphwrap\{height:420px/.test(cl))
+console.log('\n【2】容器自适应高度（P7 修订：消除下方空白）')
+check('无固定高度（不留白）', !/\.jcp-graphwrap\{[^}]*height:540px/.test(cl) && !/\.jcp-graphwrap\{[^}]*height:420px/.test(cl))
+check('min-height 兜底', /\.jcp-graphwrap\{[^}]*min-height:260px/.test(cl))
+check('svg 高度按比例', /\.jcp-graphsvg\{width:100%;height:auto/.test(cl))
 check('容器相对定位（供 hover 卡绝对定位）', /\.jcp-graphwrap\{position:relative/.test(cl))
 
 console.log('\n【3】悬停信息卡')
