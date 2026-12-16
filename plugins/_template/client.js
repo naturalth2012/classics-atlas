@@ -447,6 +447,26 @@ window.__ModuleLoader__.load({
     .jcp-passage-text { margin: 5px 0 0; font-size: 12.5px; line-height: 1.75; }
     .jcp-passage-note { margin: 6px 0 0; font-size: 11.5px; opacity: .7; line-height: 1.6; }
 
+    /* ── 关卡字段（2026-12-12）────────────────────────────────── */
+    .jcp-level-meta { margin: 4px 0 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .jcp-level-scene {
+      margin: 6px 0 0; font-size: 12.5px; line-height: 1.7;
+      padding: 7px 10px; border-radius: 6px;
+      background: var(--dsw-alias-bg-layer-2);
+      border-left: 3px solid #6f8fbf;
+    }
+    .jcp-level-insight {
+      margin: 7px 0 0; font-size: 12.5px; line-height: 1.7; opacity: .88;
+      padding: 7px 10px; border-radius: 6px;
+      background: var(--dsw-alias-bg-layer-2);
+      border-left: 3px solid #c8843c;
+    }
+    .jcp-level-demons { margin-top: 8px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .jcp-level-demons-head { font-size: 11.5px; opacity: .65; }
+    .jcp-chip-btn { cursor: pointer; border: 1px solid transparent; }
+    .jcp-chip-btn:hover { border-color: #c8843c; }
+    .jcp-chip-btn:focus-visible { outline: 2px solid #c8843c; outline-offset: 2px; }
+
     /* ── 事件因果链（2026-12-06 P2）──────────────────────────── */
     .jcp-cause-chip {
       appearance: none; font: inherit; cursor: pointer; font-size: 11.5px;
@@ -1026,6 +1046,11 @@ const PREF_PROGRESS = 'jcp:progress'
         noteEmpty: '还没有笔记',
         passageOf: '原文出处',
         passageUnverified: '（未逐字核对）',
+        levelScene: '场景',
+        levelInsight: '这一难',
+        levelProgress: '回次',
+        levelDemons: '本难妖魔',
+        levelNoDemons: '本难无妖魔',
         noMatch: '没有匹配的人物',
         noMatchKind: '没有匹配的{kind}',
         kindRelations: '人际关系',
@@ -1315,6 +1340,11 @@ aiTab: '对比阅读',
         noteEmpty: 'No notes yet',
         passageOf: 'In the original',
         passageUnverified: '(not verified word by word)',
+        levelScene: 'Scene',
+        levelInsight: 'What it means',
+        levelProgress: 'Chapters',
+        levelDemons: 'Demons here',
+        levelNoDemons: 'No demon in this trial',
         noMatch: 'No matching characters',
         noMatchKind: 'No matching {kind}',
         kindRelations: 'relations',
@@ -3001,10 +3031,33 @@ aiTab: 'Compare Read',
         // ── 关卡 ──
         if (tab === 'levels') {
           if (!levels.length) return empty(t('noLevels'))
+          // 2026-12-12：原来只渲染 order/title/desc，scene/insight/progress/demons
+          // 全部看不到 —— 数据里有、界面没用，是「建了数据没入口」（边界 49）。
+          // 补渲染后，81 关的画面与解读才真的到得了读者眼前。
+          const charName = (cid) => {
+            const c = chars.find((x) => x.id === cid)
+            return c ? c.name : cid
+          }
           return h('div', { className: 'jcp-grid' },
             ...levels.map((l) => h('div', { className: 'jcp-card', key: l.id },
               h('h3', null, `${l.order || ''}. ${l.title || l.id}`),
-              h('p', null, l.desc || ''))))
+              l.progress ? h('div', { className: 'jcp-level-meta' },
+                h('span', { className: 'jcp-chip' }, `${t('levelProgress')} ${l.progress}`)) : null,
+              l.scene ? h('p', { className: 'jcp-level-scene' },
+                h('strong', null, t('levelScene') + '：'), l.scene) : null,
+              h('p', null, l.desc || ''),
+              l.insight ? h('p', { className: 'jcp-level-insight' },
+                h('strong', null, t('levelInsight') + '：'), l.insight) : null,
+              (l.demons && l.demons.length)
+                ? h('div', { className: 'jcp-level-demons' },
+                    h('span', { className: 'jcp-level-demons-head' }, t('levelDemons') + '：'),
+                    ...l.demons.map((did) => h('button', {
+                      key: did,
+                      className: 'jcp-chip jcp-chip-btn',
+                      onClick: () => setDrawer({ kind: 'character', id: did }),
+                    }, charName(did))))
+                : h('div', { className: 'jcp-level-demons' },
+                    h('span', { className: 'jcp-level-demons-head' }, t('levelNoDemons'))))))
         }
 
         return empty(t('noData'))
@@ -3338,16 +3391,31 @@ aiTab: 'Compare Read',
       const [modelOpen, setModelOpen] = React.useState(false)
       // P6 跨书检索范围：book（仅当前书，默认）/ all（本插件全部作品）。持久化到插件 state。
       const [scope, setScope] = React.useState('book')
+      // 2026-12-16 修：当前 workId 的 ref，用于丢弃「切书后旧请求才返回」的响应，
+      // 否则旧书的 history / answer / compare 会写回新书的视图（串书）。
+      const workRef = React.useRef(workId)
+      workRef.current = workId
 
       const loadHistory = React.useCallback(() => {
         getJSON('/ai-history/' + encodeURIComponent(workId) + '?limit=30')
-          .then((histResp) => setHistory((histResp && histResp.items) || []))
-          .catch(() => setHistory([]))
+          .then((histResp) => {
+            if (workRef.current !== workId) return
+            setHistory((histResp && histResp.items) || [])
+          })
+          .catch(() => { if (workRef.current === workId) setHistory([]) })
       }, [workId])
 
-      // 恢复上次未看完的回答（P4-d：回答持久化，切 tab 不丢）
+      // 恢复上次未看完的回答（P4-d：回答持久化，切 tab 不丢）。
+      // 2026-12-16 修：切书时**无条件**先清空 answer / compare / openSource。
+      // 此前只在 cur && cur.answer 时才 setAnswer，新书没有 aiCurrent 时旧书的
+      // answer 会原样残留；compare 更是一直没人清 → 左栏已换成新书历史，
+      // 右栏仍是旧书的回答与对比（用户报的「串书」）。
       React.useEffect(() => {
         let cancelled = false
+        setAnswer(null)
+        setCompare(null)
+        setOpenSource(null)
+        setQuestion('')
         getJSON('/ai-state/' + encodeURIComponent(workId))
           .then((st) => {
             if (cancelled) return
@@ -3401,11 +3469,14 @@ aiTab: 'Compare Read',
       const ask = async () => {
         const q = question.trim()
         if (!q || busy) return
+        const askWork = workId
         setBusy(true); setError(''); setAnswer(null); setCompare(null)
         try {
           const askResp = await postJSON('/ask-ai/' + encodeURIComponent(workId), {
             question: q, model: picked || undefined, scope,
           })
+          // 切书后旧请求才返回：丢弃，不写进新书视图
+          if (workRef.current !== askWork) return
           if (!askResp || !askResp.ok) {
             setError(askResp && askResp.reason === 'llm-unavailable' ? t('aiNoModel')
               : askResp && askResp.reason === 'no-context' ? t('aiNoContext')
@@ -3418,15 +3489,20 @@ aiTab: 'Compare Read',
             loadHistory()
           }
         } catch (e) {
-          setError(e.message || t('aiFail'))
+          if (workRef.current === askWork) setError(e.message || t('aiFail'))
         } finally { setBusy(false) }
       }
 
       const doCompare = async (hash) => {
+        const cmpWork = workId
         try {
           const cmpResp = await getJSON('/ai-compare/' + encodeURIComponent(workId) + '?hash=' + encodeURIComponent(hash))
-          setCompare(cmpResp && cmpResp.ok ? cmpResp : null)
-        } catch { setCompare(null) }
+          // 切书后旧请求才返回：丢弃
+          if (workRef.current !== cmpWork) return
+          // 服务端按 work 过滤后，work 不符即为空对比（防御性再校验一次）
+          const ok = cmpResp && cmpResp.ok && (!cmpResp.work || cmpResp.work === cmpWork)
+          setCompare(ok ? cmpResp : null)
+        } catch { if (workRef.current === cmpWork) setCompare(null) }
       }
 
       // 把回答按 [来源: id] 切成文字 + 可点 chip
@@ -3459,8 +3535,10 @@ aiTab: 'Compare Read',
       const activeId = answer && answer.id
 
       const openHistory = (x) => {
+        // 2026-12-16 防御：历史条目必须属于当前书，否则不打开（防跨书串）
+        if (x && x.work && x.work !== workId) return
         setAnswer({ id: x.id, answer: x.answer, citedIds: x.citedIds, provider: x.provider,
-          model: x.model, sources: x.sources || [], questionHash: x.questionHash })
+          model: x.model, sources: x.sources || [], questionHash: x.questionHash, work: x.work })
         setQuestion(x.question || '')
         setCompare(null)
         setError('')
@@ -3560,7 +3638,8 @@ aiTab: 'Compare Read',
                       h('b', null, d.id), ' → ', d.by.join(' / '))))
                 : null,
               ...(compare.models || []).map((cmpItem) => h('div', { key: cmpItem.model, className: 'jcp-ai-compare-card' },
-                h('div', { className: 'jcp-ai-meta' }, cmpItem.provider + ' / ' + cmpItem.model),
+                h('div', { className: 'jcp-ai-meta' },
+                  cmpItem.provider + ' / ' + cmpItem.model + (cmpItem.work ? ' · ' + cmpItem.work : '')),
                 h('p', null, cmpItem.answer)))
             ) : null)),
 

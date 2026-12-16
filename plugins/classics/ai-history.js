@@ -63,10 +63,25 @@ export function listHistory(state, { work, model, limit = 20 } = {}) {
   return [...items].reverse().slice(0, n)
 }
 
-/** 对比：同一问题（hash）下各模型的最新回答。 */
-export function compareHistory(state, hash) {
-  const items = (Array.isArray(state.aiHistory) ? state.aiHistory : [])
+/**
+ * 对比：同一问题（hash）下各模型的最新回答。
+ *
+ * 2026-12-16 修：新增 `work` 过滤。此前只按 hash 过滤，而 hash 是
+ * `sha256(work|question)`——理论上跨书 hash 不会撞（同一问题不同书 hash 不同），
+ * 但只要调用方把 A 书的 hash 拿去查 B 书的路径（切书后旧 answer 残留、
+ * 或直接构造 URL），就会返回 A 书的记录——实测
+ * `/ai-compare/xiyouji?hash=<三国hash>` 返回了 `work:"sanguo"` 的记录。
+ * 传 work 后严格限定在该书内对比；不传 work 时保持旧行为（兼容既有调用/测试）。
+ *
+ * @param {object} state  store 状态
+ * @param {string} hash   questionHash（16 hex）
+ * @param {{work?: string}} [opts]  work：限定对比范围（推荐传）
+ */
+export function compareHistory(state, hash, opts = {}) {
+  const work = opts && typeof opts.work === 'string' ? opts.work : ''
+  let items = (Array.isArray(state.aiHistory) ? state.aiHistory : [])
     .filter((x) => x.questionHash === hash)
+  if (work) items = items.filter((x) => x.work === work)
   // 同 hash 同 model 取最新（数组靠后的更新）
   const byModel = new Map()
   for (const item of items) byModel.set(item.model, item)

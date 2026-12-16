@@ -1263,25 +1263,34 @@ export function apply(ctx, config = {}) {
       })
     }), 'ask-ai')
 
-    /** 历史列表（新→旧）。 */
+    /** 历史列表（新→旧）。2026-12-16：无 work 段时不再返回全部书（跨书泄漏）。 */
     prefix(AI_HISTORY_PATH, wrapJson('ai-history', async (req, res, { params, method }) => {
       if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
-      const workId = workFromOpPath(req, AI_HISTORY_PATH, BASE)
+      const raw = workFromOpPath(req, AI_HISTORY_PATH, BASE)
+      // 未指定 work 时回退到默认书（与其它路由 resolveWorkId 语义一致），
+      // 不再把全部书的历史混在一起返回——实测此前 /ai-history 返回 sanguo+xiyouji 混合。
+      const workId = raw || resolveWorkId('')
+      if (!workId) { json(res, 404, { error: 'unknown work', work: raw ?? null }); return }
       const all = await aiStore.load()
       const items = listHistory(all, {
         work: workId,
         model: params.get('model') || undefined,
         limit: Number(params.get('limit')) || 20,
       })
-      json(res, 200, { ok: true, total: (all.aiHistory || []).length, items })
+      json(res, 200, { ok: true, work: workId, total: (all.aiHistory || []).length, items })
     }), 'ai-history')
 
-    /** 跨模型对比：?hash=<questionHash>。 */
+    /** 跨模型对比：?hash=<questionHash>。2026-12-16：按 work 限定范围，防止跨书串。 */
     prefix(AI_COMPARE_PATH, wrapJson('ai-compare', async (req, res, { params, method }) => {
       if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const raw = workFromOpPath(req, AI_COMPARE_PATH, BASE)
+      // 无 work 段时回退默认书（同 /ai-history）：否则 work='' 会让 compareHistory
+      // 跳过 work 过滤，变成「任意 hash 都能查到任意书的记录」（审核实测发现的漏洞）。
+      const workId = raw || resolveWorkId('')
+      if (!workId) { json(res, 404, { error: 'unknown work', work: raw ?? null }); return }
       const hash = params.get('hash')
       if (!hash || !/^[0-9a-f]{16}$/.test(hash)) { json(res, 400, { error: 'hash must be 16 hex chars' }); return }
-      const result = compareHistory(await aiStore.load(), hash)
+      const result = compareHistory(await aiStore.load(), hash, { work: workId })
       json(res, 200, { ok: true, ...result })
     }), 'ai-compare')
 

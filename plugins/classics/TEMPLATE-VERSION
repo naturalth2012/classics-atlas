@@ -1,9 +1,9 @@
 {
   "_note": "由 OS/tools/refresh-work.mjs 生成，勿手改。骨架改动必须回到母版后重新刷新。",
   "workId": "hongloumeng",
-  "templateAggregate": "ed153d040dc060d9",
+  "templateAggregate": "7aa42b9d5b100c99",
   "version": "1.0.0",
-  "refreshedAt": "2026-12-16T02:23:38.637Z",
+  "refreshedAt": "2026-12-16T03:39:25.648Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -23,13 +23,13 @@
     "ai-history.js",
     "ai-llm.js"
   ],
-  "aggregate": "e63f3fc15f3a9874",
+  "aggregate": "db9428ee922a6490",
   "files": {
     "engine.js": "e55ecfc7deb5d959",
     "engines.js": "a87370e66845c505",
     "compute.js": "a0457a83ef554b61",
-    "index.js": "e6b0a4ed0ed5d9f5",
-    "client.js": "225e54306d0f10c8",
+    "index.js": "c03d40fde11ea472",
+    "client.js": "868e9ddbf6340280",
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "348a18b8af81b3c9",
@@ -40,7 +40,7 @@
     "scripts/probe.mjs": "8412a2167d2435bf",
     "scripts/verify-compute.mjs": "ba04eb9cd23b0057",
     "ai-store.js": "36ce5ec5b1a88416",
-    "ai-history.js": "25d7b3cf0fd71a52",
+    "ai-history.js": "183c09bd6ab19a6c",
     "ai-llm.js": "12b1fe8c786da971"
   }
 }

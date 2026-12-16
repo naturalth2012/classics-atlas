@@ -40,6 +40,15 @@ const cmp=h.compareHistory(state,recA.questionHash)
 check('compareHistory 按模型分组', cmp.models.length===2)
 check('compareHistory 有 citationDiff', cmp.citationDiff.some(d=>d.id==='sg-p11' && d.by.includes('m2')))
 check('compareHistory 共享引用', cmp.citationDiff.some(d=>d.id==='sg-p04' && d.by.length===2))
+// 2026-12-16 修：compareHistory 支持 work 过滤，防跨书串
+const recXY=h.buildRecord({work:'xiyouji',question:'关于为什么离开曹操？',selection:{provider:'p',model:'m1'},citedIds:['xy-p01'],answer:'答X'})
+let state2={aiHistory:[recA,recB,recXY]}
+const cmpW=h.compareHistory(state2,recA.questionHash,{work:'sanguo'})
+check('compareHistory 按 work 过滤', cmpW.models.length===2 && cmpW.work==='sanguo')
+const cmpX=h.compareHistory(state2,recXY.questionHash,{work:'sanguo'})
+check('compareHistory 跨书 hash 查不到', cmpX.models.length===0, 'models='+cmpX.models.length)
+const cmpLegacy=h.compareHistory(state2,recA.questionHash)
+check('compareHistory 不传 work 保持兼容', cmpLegacy.models.length===2)
 
 console.log('\n【3】FIFO 上限')
 let big={aiHistory:[]}
@@ -81,6 +90,16 @@ check('出处 chip 可点开', /jcp-ai-cite/.test(cl) && /setOpenSource\(src/.te
 check('警告条存在', /aiDisclaimer/.test(cl))
 const zh=(cl.match(/aiCiteLabel:/g)||[]).length
 check('aiCiteLabel 中英各一', zh===2, zh+' 处')
+
+console.log('\n【7】跨书串修复（2026-12-16）')
+const hostSrc=fs.readFileSync(base+'index.js','utf8')
+check('compareHistory 支持 work 参数', /compareHistory\(await aiStore\.load\(\), hash, \{ work: workId \}\)/.test(hostSrc))
+check('/ai-history 无 work 回退默认书', /const workId = raw \|\| resolveWorkId\(''\)/.test(hostSrc))
+check('/ai-compare 无 work 回退默认书', /compareHistory\(await aiStore\.load\(\), hash, \{ work: workId \}\)/.test(hostSrc))
+check('切书清 answer/compare', /setAnswer\(null\)\s*\n\s*setCompare\(null\)/.test(cl))
+check('workRef 防竞态', /const workRef = React\.useRef\(workId\)/.test(cl) && /workRef\.current !== workId/.test(cl))
+check('对比卡片显示 work', /cmpItem\.work \? ' · ' \+ cmpItem\.work/.test(cl))
+check('openHistory 拒绝非当前书', /if \(x && x\.work && x\.work !== workId\) return/.test(cl))
 
 console.log(`\n${'═'.repeat(50)}`)
 console.log(`${pass} 项通过，${fail} 项失败`)

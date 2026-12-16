@@ -54,6 +54,7 @@
 | [0045](0045-g26-quotes-and-near-titles.md) | G26 扩展到名句与近似标题 | 已采纳 | 2026-12-09 |
 | [0046](0046-g29-data-loadability.md) | G29 数据可加载性门禁 | 已采纳 | 2026-12-10 |
 | [0047](0047-dsh-0.3.0-adaptation.md) | 适配 DSH 0.3.0：engines.dsh 升级 + 路由 auth 策略迁移 | 已采纳 | 2026-12-16 |
+| [0048](0048-cross-book-compare-fix.md) | 修复对比阅读跨书串数据：compare 按 work 过滤 + 切书清状态 | 已采纳 | 2026-12-16 |
 
 ## 2. 何时必须写 ADR
 
