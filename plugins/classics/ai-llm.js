@@ -105,9 +105,32 @@ export function renderContext(sources) {
   return parts.join('\n\n')
 }
 
-/** system prompt：强制引用格式 + 无出处承认不知道。 */
+/**
+ * system prompt。
+ *
+ * scope='book'（默认）：只准用当前书片段，强制 [来源: id]，不足就拒答。
+ * scope='all'         ：同上，但片段可来自本插件全部作品（带书名）。
+ * scope='free'（2026-12-16 新增）：**AI 凭自身知识回答**，不检索片段、不强制引用；
+ *   必须显式声明「这是 AI 的理解，不是原文摘录」，且不得编造 [来源: id]。
+ *   —— 这是对「每条断言可核对」卖点的有意识放宽：用户主动选择，UI 有醒目警示。
+ */
 export function systemPrompt(bookTitle, scope) {
+  const free = scope === 'free'
   const cross = scope === 'all'
+  if (free) {
+    return [
+      '你是古典名著阅读助手。**本次用户选择的是「AI 自答」模式**：请凭你自身的知识回答，',
+      '不要求也不提供「资料片段」。',
+      `当前书籍：${bookTitle || '（未指定）'}。`,
+      '',
+      '规则：',
+      '1. 开头先声明：这是 AI 的理解，不是原文摘录。',
+      '2. 不得输出 [来源: ...] 引用标记（本模式没有片段可引）；不要编造片段 id。',
+      '3. 涉及原著情节、人物、结局时，注明你的说法基于常识/通行版本，读者应自行核对原著。',
+      '4. 如果对答案没有把握，直说「不确定」，不要编造。',
+      '5. 回答简洁，不超过 1200 字。',
+    ].join('\n')
+  }
   return [
     '你是古典名著阅读助手。回答必须严格基于下面提供的「资料片段」，不得使用片段之外的知识编造。',
     cross
@@ -140,8 +163,10 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
   if (!q) return { ok: false, reason: 'empty-question' }
   if (q.length > QUESTION_LIMIT) return { ok: false, reason: 'question-too-long' }
 
-  const context = renderContext(sources)
-  if (!context) return { ok: false, reason: 'no-context' }
+  const free = scope === 'free'
+  // free 模式不检索片段，也不因「没有片段」拒答（这正是它与 book/all 的区别）。
+  const context = free ? '' : renderContext(sources)
+  if (!free && !context) return { ok: false, reason: 'no-context' }
 
   // 多轮记忆（P4-d）：最近 3 轮 QA 附进提问，让「那他后来怎样」这类追问可解析。
   // 之前的对话只是上下文参考；引用规则不变——只准引用下方资料片段的 id。
@@ -153,13 +178,15 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
         '',
       ].join('\n')
     : ''
-  const userText = [
-    '## 资料片段',
-    context,
-    histBlock,
-    '## 用户问题',
-    q,
-  ].join('\n')
+  const userText = free
+    ? [histBlock, '## 用户问题', q].join('\n')
+    : [
+        '## 资料片段',
+        context,
+        histBlock,
+        '## 用户问题',
+        q,
+      ].join('\n')
 
   const outcome = await consumeStream(streamFn({
     provider: selection.provider,
@@ -177,7 +204,8 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
   return {
     ok: true,
     answer,
-    citedIds: extractCitations(answer),
+    // free 模式没有片段可引；模型若仍输出 [来源: id] 也不采纳（诚实性）。
+    citedIds: free ? [] : extractCitations(answer),
     truncated: outcome.truncated,
     usage: outcome.usage,
   }

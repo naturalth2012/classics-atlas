@@ -42,7 +42,8 @@ export function buildRecord({ work, question, selection, citedIds, sources, answ
     engineVersion: engineVersion || '1',
     ...(usage ? { usage } : {}),
     ...(Number.isFinite(turn) ? { turn } : {}),
-    ...(scope === 'all' ? { scope: 'all' } : {}),
+    // scope 只在非默认（book）时记录：'all' 跨书 / 'free' AI 自答（无出处）
+    ...(scope === 'all' || scope === 'free' ? { scope } : {}),
   }
 }
 

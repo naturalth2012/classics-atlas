@@ -954,13 +954,13 @@ export function apply(ctx, config = {}) {
     // ⚠ 工具名不被 G8 识别为「同源」解法；真正保证同源的是它与路由共用 askOnce/collectSources。
     register({
       name: '__PREFIX___ask_ai',
-      description: '带原文出处的 AI 问答：先检索原文片段，再让模型基于这些片段作答，每条断言带 [来源: 片段id]。scope=all 可跨本插件全部作品检索（片段带书名）。',
+      description: '带原文出处的 AI 问答：先检索原文片段，再让模型基于这些片段作答，每条断言带 [来源: 片段id]。scope=all 可跨本插件全部作品检索（片段带书名）；scope=free 为 AI 自答（不检索片段、无出处，仅供理解参考）。',
       parameters: {
         type: 'object',
         properties: {
           question: { type: 'string', description: '要问的问题' },
           work: WORK_PROP,
-          scope: { type: 'string', description: "可选 'book'（默认，仅当前书）或 'all'（跨书检索）", enum: ['book', 'all'] },
+          scope: { type: 'string', description: "可选 'book'（默认，仅当前书）、'all'（跨书检索）或 'free'（AI 自答，无原文出处）", enum: ['book', 'all', 'free'] },
           model: {
             type: 'object',
             description: '可选 {provider, model}；省略则用 DSH 当前默认模型',
@@ -983,12 +983,14 @@ export function apply(ctx, config = {}) {
         if (!resolved.ok) return { text: '没有可用的模型：请先在 DSH 设置里配置默认模型，或传入 model 参数。' }
         const llm = exec?.agent?.ctx?.llm
         if (!llm || typeof llm.stream !== 'function') return { text: 'llm 服务不可用。' }
-        const scope = args.scope === 'all' ? 'all' : 'book'
-        const gathered = scope === 'all'
-          ? await collectSourcesAll(got.engine, args.question)
-          : { out: collectSources(got.engine, args.question) }
+        const scope = args.scope === 'all' ? 'all' : args.scope === 'free' ? 'free' : 'book'
+        const gathered = scope === 'free'
+          ? { out: [] }
+          : scope === 'all'
+            ? await collectSourcesAll(got.engine, args.question)
+            : { out: collectSources(got.engine, args.question) }
         const sources = gathered.out
-        if (!sources.length) return { text: '这套数据里没有与问题相关的记录。' }
+        if (scope !== 'free' && !sources.length) return { text: '这套数据里没有与问题相关的记录。' }
         const st0 = await aiStore.load()
         const prev = (st0.aiHistory || []).filter((x) => x.work === got.engine.workId).slice(-3)
         const r = await askOnce({
@@ -1196,8 +1198,8 @@ export function apply(ctx, config = {}) {
         }
         const scope = payload && payload.aiScope
         if (scope !== undefined) {
-          if (scope !== 'book' && scope !== 'all') {
-            json(res, 400, { error: 'aiScope must be book|all' }); return
+          if (scope !== 'book' && scope !== 'all' && scope !== 'free') {
+            json(res, 400, { error: 'aiScope must be book|all|free' }); return
           }
           patch.aiScope = scope
         }
@@ -1219,7 +1221,7 @@ export function apply(ctx, config = {}) {
       const input = method === 'POST' ? (payload || {}) : {
         question: params.get('question'), scope: params.get('scope'),
       }
-      const scope = input.scope === 'all' ? 'all' : 'book'
+      const scope = input.scope === 'all' ? 'all' : input.scope === 'free' ? 'free' : 'book'
       const resolved = resolveSelection({
         explicit: input.model || (await aiStore.load()).aiModel,
         fromDefault: () => webCtx.get?.('agentDefaultModel')?.currentSelection?.(),
@@ -1229,11 +1231,14 @@ export function apply(ctx, config = {}) {
       if (!llm || typeof llm.stream !== 'function') {
         json(res, 503, { ok: false, reason: 'llm-service-missing' }); return
       }
-      const gathered = scope === 'all'
-        ? await collectSourcesAll(engine, input.question)
-        : { out: collectSources(engine, input.question), books: [], failed: [] }
+      // free 模式（2026-12-16）：不检索片段、不因无片段拒答——AI 凭自身知识回答。
+      const gathered = scope === 'free'
+        ? { out: [], books: [], failed: [] }
+        : scope === 'all'
+          ? await collectSourcesAll(engine, input.question)
+          : { out: collectSources(engine, input.question), books: [], failed: [] }
       const sources = gathered.out
-      if (!sources.length) {
+      if (scope !== 'free' && !sources.length) {
         json(res, 200, { ok: false, reason: 'no-context', detail: '这套数据里没有与问题相关的记录' }); return
       }
       const st0 = await aiStore.load()

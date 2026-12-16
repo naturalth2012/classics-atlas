@@ -80,6 +80,18 @@ DSH 运行时升到 **0.3.0-rc.2**（`cordis_inspect Runtime.getVersion` 实测�
 
 **审核补漏**：无 work 段的 `/ai-compare?hash=<任意hash>` 会传 `work:''` 跳过过滤（实测可查任意书记录）——已改为回退默认书。
 
+### 2026-12-16 · 对比阅读新增「AI 自答」模式（scope=free）
+
+用户要求增加「由 AI 根据自己的理解回答」的选项。这是对「每条断言可核对」卖点的**有意识放宽**（[ADR-0049](adr/0049-ai-free-answer.md)）：新增第三个 scope 按钮 `AI 自答`，与 `仅当前书`/`全部作品` 并列。
+
+**行为**：free 模式不检索片段、不因无片段拒答、system prompt 改为「凭自身知识回答，开头声明这是 AI 的理解不是原文摘录」、不采纳伪造 `[来源: id]`（`citedIds` 强制 `[]`）、userText 不含「## 资料片段」块；记录带 `scope:'free'`。
+
+**诚实性**：回答区顶部橙色警示条「⚠ AI 自答（无原文出处）：以下内容是模型的理解…请自行核对原著」+ 底部「本模式不提供原文出处 —— 请勿当作考据引用」。
+
+**改动**：`ai-llm.js`（systemPrompt free 分支 + askOnce 跳过 context）、`index.js`（ask-ai 路由/工具/ai-state 支持 free）、`ai-history.js`（记录 scope）、`client.js`（第三按钮 + 4 个 i18n + 警示条 CSS）。
+
+**验证**：`_verify-p9-free.mjs` 31 项全过；实测 free 问无关问题 `ok=true scope="free" citedIds=[]`（LLM 被调用），book 同题 `no-context`；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
+
 ---
 
 ## 已完成

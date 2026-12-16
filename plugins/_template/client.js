@@ -374,6 +374,8 @@ window.__ModuleLoader__.load({
     .jcp-ai-answer-text { font-size: 13px; line-height: 1.85; white-space: pre-wrap; margin: 0; }
     .jcp-ai-cite { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 1px 5px; margin: 0 2px; border-radius: 4px; color: #c8843c; background: transparent; border: 1px solid currentColor; }
     .jcp-ai-cited { font-size: 11.5px; opacity: .65; margin-top: 10px; }
+    /* 2026-12-16：AI 自答（free）警示条——与有出处的回答区分开 */
+    .jcp-ai-free-warn { font-size: 12px; line-height: 1.65; padding: 8px 10px; margin-bottom: 10px; border-radius: 6px; background: color-mix(in srgb, #c8843c 12%, transparent); border-left: 3px solid #c8843c; }
     .jcp-ai-compare-btn { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 3px 9px; border-radius: 5px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-compare { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-diff { font-size: 12px; margin-bottom: 10px; }
@@ -1155,6 +1157,10 @@ aiTab: '对比阅读',
         aiScopeLabel: '检索范围',
         aiScopeBook: '仅当前书',
         aiScopeAll: '全部作品',
+        aiScopeFree: 'AI 自答',
+        aiScopeFreeHint: '不检索已录入片段，由 AI 凭自身知识回答——没有原文出处，仅供理解参考',
+        aiFreeWarn: '⚠ AI 自答（无原文出处）：以下内容是模型的理解，不是本插件已录入的原文或数据，请自行核对原著。',
+        aiFreeNoCite: '本模式不提供原文出处 —— 请勿当作考据引用。',
         aiHistory: '问答历史',
                 quiz: '测验',
         quizType_faction: '势力归属',
@@ -1449,6 +1455,10 @@ aiTab: 'Compare Read',
         aiScopeLabel: 'Search scope',
         aiScopeBook: 'This book',
         aiScopeAll: 'All works',
+        aiScopeFree: 'AI answer',
+        aiScopeFreeHint: 'No retrieval from recorded excerpts — the model answers from its own knowledge; no source citations, for understanding only',
+        aiFreeWarn: '⚠ AI answer (no source): the following is the model’s own understanding, not recorded excerpts or data from this plugin. Verify against the original.',
+        aiFreeNoCite: 'This mode provides no source citations — do not cite it as evidence.',
         aiHistory: 'History',
                 quiz: 'Quiz',
         quizType_faction: 'Allegiance',
@@ -3421,7 +3431,7 @@ aiTab: 'Compare Read',
             if (cancelled) return
             const cur = st && st.aiCurrent && st.aiCurrent[workId]
             if (cur && cur.answer) { setAnswer(cur); setQuestion(cur.question || '') }
-            if (st && st.aiScope === 'all') setScope('all')
+            if (st && (st.aiScope === 'all' || st.aiScope === 'free')) setScope(st.aiScope)
             if (st && st.__stateWarn) setStateWarn(st.__stateWarn)
           })
           .catch(() => {})
@@ -3538,7 +3548,8 @@ aiTab: 'Compare Read',
         // 2026-12-16 防御：历史条目必须属于当前书，否则不打开（防跨书串）
         if (x && x.work && x.work !== workId) return
         setAnswer({ id: x.id, answer: x.answer, citedIds: x.citedIds, provider: x.provider,
-          model: x.model, sources: x.sources || [], questionHash: x.questionHash, work: x.work })
+          model: x.model, sources: x.sources || [], questionHash: x.questionHash, work: x.work,
+          scope: x.scope })
         setQuestion(x.question || '')
         setCompare(null)
         setError('')
@@ -3568,7 +3579,7 @@ aiTab: 'Compare Read',
                         }, modelItem.name || modelItem.id))))
                 )
               : null),
-          // P6 检索范围：当前书 / 本插件全部作品（跨书对比）
+          // P6 检索范围：当前书 / 本插件全部作品（跨书对比）；2026-12-16 加 free（AI 自答，无出处）
           h('div', { className: 'jcp-ai-scope', role: 'group', 'aria-label': t('aiScopeLabel') },
             h('button', {
               className: 'jcp-ai-scope-btn' + (scope === 'book' ? ' selected' : ''),
@@ -3579,7 +3590,13 @@ aiTab: 'Compare Read',
               className: 'jcp-ai-scope-btn' + (scope === 'all' ? ' selected' : ''),
               'aria-pressed': scope === 'all',
               onClick: () => pickScope('all'),
-            }, t('aiScopeAll'))),
+            }, t('aiScopeAll')),
+            h('button', {
+              className: 'jcp-ai-scope-btn' + (scope === 'free' ? ' selected' : ''),
+              'aria-pressed': scope === 'free',
+              title: t('aiScopeFreeHint'),
+              onClick: () => pickScope('free'),
+            }, t('aiScopeFree'))),
           h('div', { className: 'jcp-ai-input-row' },
             h('textarea', {
               className: 'jcp-ai-input', rows: 2, value: question,
@@ -3624,10 +3641,17 @@ aiTab: 'Compare Read',
                   className: 'jcp-ai-compare-btn',
                   onClick: () => doCompare(answer.questionHash),
                 }, t('aiCompare'))),
+              // 2026-12-16：free 模式（AI 自答）没有原文出处，必须显式警示——
+              // 否则用户会把「AI 的理解」误当成「原文里有的」。
+              answer.scope === 'free'
+                ? h('div', { className: 'jcp-ai-free-warn' }, t('aiFreeWarn'))
+                : null,
               renderAnswer(answer.answer),
-              (answer.citedIds || []).length
-                ? h('div', { className: 'jcp-ai-cited' }, t('aiCited') + '：' + answer.citedIds.join('、'))
-                : h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiNoCitation'))
+              answer.scope === 'free'
+                ? h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiFreeNoCite'))
+                : (answer.citedIds || []).length
+                  ? h('div', { className: 'jcp-ai-cited' }, t('aiCited') + '：' + answer.citedIds.join('、'))
+                  : h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiNoCitation'))
             ) : h('div', { className: 'jcp-ai-empty-pane' }, t('aiEmptyPane')),
 
             compare ? h('div', { className: 'jcp-ai-compare' },
