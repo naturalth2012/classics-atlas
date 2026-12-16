@@ -200,7 +200,23 @@ async function listModels(webCtx) {
       const item = { id: entry.id || entry.provider, name: entry.name || entry.id, models: [] }
       try {
         const models = await llm.listModels(item.id)
-        item.models = models.map((m) => ({ id: m.id, name: m.name || m.id }))
+        item.models = await Promise.all(models.map(async (m) => {
+          const out = { id: m.id, name: m.name || m.id }
+          // 2026-12-16：暴露模型的思考强度档位供面板选择（有则显示「思考强度」）。
+          // resolveModelInfo 可能失败（provider 临时不可用）——失败时如实不带 reasoning，
+          // 不让一个模型的探测失败影响整个模型清单。
+          try {
+            const info = typeof llm.resolveModelInfo === 'function'
+              ? await llm.resolveModelInfo(item.id, m.id) : null
+            const efforts = info && info.reasoning && Array.isArray(info.reasoning.efforts)
+              ? info.reasoning.efforts.map((e) => ({ id: e.id, name: e.name || e.id }))
+              : []
+            if (efforts.length) {
+              out.reasoning = { efforts, defaultEffort: info.reasoning.defaultEffort || '' }
+            }
+          } catch { /* 单模型 reasoning 探测失败不影响清单 */ }
+          return out
+        }))
       } catch (error) {
         item.error = String(error?.message || error).slice(0, 120)
       }
@@ -963,10 +979,11 @@ export function apply(ctx, config = {}) {
           scope: { type: 'string', description: "可选 'book'（默认，仅当前书）、'all'（跨书检索）或 'free'（AI 自答，无原文出处）", enum: ['book', 'all', 'free'] },
           model: {
             type: 'object',
-            description: '可选 {provider, model}；省略则用 DSH 当前默认模型',
+            description: '可选 {provider, model, reasoningEffort}；省略则用 DSH 当前默认模型',
             properties: {
               provider: { type: 'string' },
               model: { type: 'string' },
+              reasoningEffort: { type: 'string', description: '可选思考强度档位（如 low/medium/high），具体值见 /models 的 reasoning.efforts' },
             },
           },
         },
@@ -1015,7 +1032,11 @@ export function apply(ctx, config = {}) {
             scope,
           })))
         } catch { /* 记录失败不影响回答 */ }
-        return { text: r.answer + '\n\n（引用：' + (r.citedIds.join('、') || '无') + '）' }
+        // 思考过程附在工具文本末尾（Agent 可看到）；有才附，无则维持原输出形态。
+        const thinkPart = r.reasoning
+          ? '\n\n（模型思考过程：\n' + r.reasoning + '\n）'
+          : ''
+        return { text: r.answer + '\n\n（引用：' + (r.citedIds.join('、') || '无') + '）' + thinkPart }
       },
     }, 'ask-ai')
   })
@@ -1261,6 +1282,9 @@ export function apply(ctx, config = {}) {
         ok: true, answer: r.answer, citedIds: r.citedIds,
         questionHash: questionHash(engine.workId, input.question),
         usage: r.usage ?? null, scope,
+        // 思考过程只随本次响应返回，不写进 aiHistory（避免记录膨胀）——
+        // 历史条目回看时没有 reasoning，面板会隐藏思考面板。
+        reasoning: r.reasoning || '',
         searchedBooks: gathered.books, failedBooks: gathered.failed,
         turn: ((stNow.aiHistory || []).filter((x) => x.work === engine.workId).length) + 1,
         provider: resolved.provider, model: resolved.model,

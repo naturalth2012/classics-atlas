@@ -56,6 +56,7 @@
 | [0047](0047-dsh-0.3.0-adaptation.md) | 适配 DSH 0.3.0：engines.dsh 升级 + 路由 auth 策略迁移 | 已采纳 | 2026-12-16 |
 | [0048](0048-cross-book-compare-fix.md) | 修复对比阅读跨书串数据：compare 按 work 过滤 + 切书清状态 | 已采纳 | 2026-12-16 |
 | [0049](0049-ai-free-answer.md) | 对比阅读新增「AI 自答」模式（scope=free，无出处+警示） | 已采纳 | 2026-12-16 |
+| [0050](0050-reasoning-display.md) | 显示模型思考过程（reasoning-delta + 折叠面板 + 思考强度） | 已采纳 | 2026-12-16 |
 
 ## 2. 何时必须写 ADR
 

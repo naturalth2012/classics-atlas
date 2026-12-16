@@ -92,6 +92,16 @@ DSH 运行时升到 **0.3.0-rc.2**（`cordis_inspect Runtime.getVersion` 实测�
 
 **验证**：`_verify-p9-free.mjs` 31 项全过；实测 free 问无关问题 `ok=true scope="free" citedIds=[]`（LLM 被调用），book 同题 `no-context`；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
 
+### 2026-12-16 · 显示模型思考过程（reasoning-delta）
+
+用户问「能否显示思考过程？」。核实 DSH `llm.stream` 的 `StreamChunk` 含 `reasoning-delta`（`cordis_inspect` 实测），适配器 `dsh-llm-pi-ai/src/stream.ts` 确实产出——但插件 `consumeStream` 此前只处理 text-delta/usage/finish，思考内容被丢弃（[ADR-0050](adr/0050-reasoning-display.md)）。
+
+**改动**（用户批准建议）：`consumeStream` 收 reasoning-delta → `reasoning`（上限 4000 字截断）；`askOnce` 返回 reasoning；`/ask-ai` 响应带 reasoning（**不写进 aiHistory**，避免记录膨胀）；/models 经 `resolveModelInfo` 暴露 `reasoning.efforts`；工具 schema 的 model 加 `reasoningEffort` 并透传；client 加思考强度下拉 + 可折叠思考面板（默认展开，标注「模型内部推理，非原文非结论」）。
+
+**验证**：`_verify-p10-reasoning.mjs` 26 项全过；实测 mock LLM 产出 reasoning chunk → 路由返回 `reasoning="思考：先看资料片段…" citedIds=["sg-p01"] usage.reasoningTokens=4`，最新历史记录不含 reasoning；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
+
+**审核补漏**：G21 报 3 处 ERROR——新增的 `find((m) => m.id === picked.model)` 里的局部变量 `m` 被按变量名抓成 models 响应字段读取；改名 `modelItem2` 后恢复。
+
 ---
 
 ## 已完成

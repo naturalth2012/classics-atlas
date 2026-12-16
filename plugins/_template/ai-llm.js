@@ -41,14 +41,31 @@ export function resolveSelection(hooks = {}) {
   return { ok: false, reason: 'llm-unavailable' }
 }
 
-/** 消费 llm.stream chunk 流。 */
+/** 思考过程文本上限（防止超长推理撑爆记录/面板）。 */
+export const REASONING_LIMIT = 4000
+
+/**
+ * 消费 llm.stream chunk 流。
+ *
+ * DSH 的 StreamChunk（cordis_inspect llm 服务）除 text-delta/usage/finish 外，
+ * 还有 reasoning-delta（blockType='reasoning' 的思考内容）与
+ * usage.reasoningTokens。此前 reasoning-delta 被直接丢弃——用户反馈
+ * 「能否显示思考过程」后补上（2026-12-16）。
+ */
 export async function consumeStream(stream) {
   let text = ''
+  let reasoning = ''
   let finish
   let usage
   try {
     for await (const chunk of stream) {
       if (chunk.type === 'text-delta') text += chunk.text ?? ''
+      else if (chunk.type === 'reasoning-delta') {
+        // 只收前 REASONING_LIMIT 字，超出部分截断（不估算、不编造）
+        if (reasoning.length < REASONING_LIMIT) {
+          reasoning = (reasoning + (chunk.text ?? '')).slice(0, REASONING_LIMIT)
+        }
+      }
       else if (chunk.type === 'usage') usage = chunk.usage ?? undefined
       else if (chunk.type === 'finish') finish = chunk.reason
     }
@@ -61,7 +78,10 @@ export async function consumeStream(stream) {
     return { ok: false, reason: 'llm-failed',
       detail: String(finish.failure?.message || finish.kind).slice(0, 300) }
   }
-  return { ok: true, text, truncated: finish.kind === 'max-tokens',
+  return { ok: true, text,
+           // 思考过程可能为空（模型不支持/未产出）——空串表示「无思考可显示」。
+           reasoning,
+           truncated: finish.kind === 'max-tokens',
            // Token 用量来自 llm 的 usage chunk，不是估算；缺失如实 undefined（观妄同语义）。
            usage }
 }
@@ -208,5 +228,7 @@ export async function askOnce({ question, bookTitle, sources, selection, streamF
     citedIds: free ? [] : extractCitations(answer),
     truncated: outcome.truncated,
     usage: outcome.usage,
+    // 思考过程（2026-12-16）：模型产出才有，空串表示无。
+    reasoning: outcome.reasoning || '',
   }
 }

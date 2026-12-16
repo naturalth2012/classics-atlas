@@ -376,6 +376,19 @@ window.__ModuleLoader__.load({
     .jcp-ai-cited { font-size: 11.5px; opacity: .65; margin-top: 10px; }
     /* 2026-12-16：AI 自答（free）警示条——与有出处的回答区分开 */
     .jcp-ai-free-warn { font-size: 12px; line-height: 1.65; padding: 8px 10px; margin-bottom: 10px; border-radius: 6px; background: color-mix(in srgb, #c8843c 12%, transparent); border-left: 3px solid #c8843c; }
+    /* 2026-12-16：思考强度选择 + 可折叠思考过程面板 */
+    .jcp-ai-effort { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; }
+    .jcp-ai-effort .jcp-select { flex: none; width: auto; }
+    .jcp-ai-think { margin-bottom: 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); overflow: hidden; }
+    .jcp-ai-think-head { appearance: none; font: inherit; cursor: pointer; width: 100%; display: flex; gap: 8px; align-items: center; padding: 8px 11px; color: inherit; background: transparent; border: 0; text-align: left; }
+    .jcp-ai-think-head:hover { background: var(--dsw-alias-bg-layer-2); }
+    .jcp-ai-think-head:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
+    .jcp-ai-think-caret { font-size: 10px; opacity: .6; }
+    .jcp-ai-think-title { font-weight: 600; font-size: 12.5px; }
+    .jcp-ai-think-count { margin-left: auto; font-size: 11px; opacity: .6; }
+    .jcp-ai-think-body { padding: 0 11px 11px; }
+    .jcp-ai-think-note { font-size: 11px; opacity: .6; line-height: 1.6; margin-bottom: 6px; }
+    .jcp-ai-think-body p { margin: 0; font-size: 12px; line-height: 1.75; white-space: pre-wrap; opacity: .85; max-height: 260px; overflow-y: auto; }
     .jcp-ai-compare-btn { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 3px 9px; border-radius: 5px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-compare { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-diff { font-size: 12px; margin-bottom: 10px; }
@@ -1141,6 +1154,11 @@ const PREF_PROGRESS = 'jcp:progress'
 aiTab: '对比阅读',
         aiDisclaimer: 'AI 回答，出处仅供参考，请点开原文核对。回答基于本插件已录入的片段，不是全书。',
         aiModel: '模型',
+        aiEffortLabel: '思考强度',
+        aiEffortDefault: '模型默认',
+        aiThinkTitle: '模型思考过程',
+        aiThinkChars: '字',
+        aiThinkNote: '以下是模型的内部推理，不是原文摘录，也不是最终答案 —— 请以上方回答为准。',
         aiNoModel: '没有可用模型，请在 DSH 设置中配置默认模型，或点上方选一个。',
         aiPlaceholder: '输入你想问的问题，例如：关羽为什么离开曹操？',
         aiBusy: '思考中…',
@@ -1439,6 +1457,11 @@ aiTab: '对比阅读',
 aiTab: 'Compare Read',
         aiDisclaimer: 'AI answers with references for guidance only — open the source to verify. Based on recorded excerpts, not the full book.',
         aiModel: 'Model',
+        aiEffortLabel: 'Thinking effort',
+        aiEffortDefault: 'Model default',
+        aiThinkTitle: 'Model reasoning',
+        aiThinkChars: 'chars',
+        aiThinkNote: 'The following is the model’s internal reasoning — not an excerpt, not the final answer. Use the answer above as the result.',
         aiNoModel: 'No model available. Configure a default in DSH settings or pick one above.',
         aiPlaceholder: 'Ask a question, e.g. Why did Guan Yu leave Cao Cao?',
         aiBusy: 'Thinking…',
@@ -3399,6 +3422,10 @@ aiTab: 'Compare Read',
       const [compare, setCompare] = React.useState(null)
       const [openSource, setOpenSource] = React.useState(null)
       const [modelOpen, setModelOpen] = React.useState(false)
+      // 2026-12-16：思考强度（档位由 /models 的 reasoning.efforts 提供，空=用模型默认）
+      const [effort, setEffort] = React.useState('')
+      // 思考过程展示：当前回答的 reasoning + 折叠态（默认展开——用户明确想看思考）
+      const [reasoningOpen, setReasoningOpen] = React.useState(true)
       // P6 跨书检索范围：book（仅当前书，默认）/ all（本插件全部作品）。持久化到插件 state。
       const [scope, setScope] = React.useState('book')
       // 2026-12-16 修：当前 workId 的 ref，用于丢弃「切书后旧请求才返回」的响应，
@@ -3481,9 +3508,12 @@ aiTab: 'Compare Read',
         if (!q || busy) return
         const askWork = workId
         setBusy(true); setError(''); setAnswer(null); setCompare(null)
+        setReasoningOpen(true)
         try {
           const askResp = await postJSON('/ask-ai/' + encodeURIComponent(workId), {
-            question: q, model: picked || undefined, scope,
+            question: q,
+            model: picked ? { ...picked, ...(effort ? { reasoningEffort: effort } : {}) } : undefined,
+            scope,
           })
           // 切书后旧请求才返回：丢弃，不写进新书视图
           if (workRef.current !== askWork) return
@@ -3540,6 +3570,11 @@ aiTab: 'Compare Read',
 
       const providerLabel = (p) => (p && (p.name || p.id)) || '?'
       const currentLabel = picked ? providerLabel(picked.provider) + ' / ' + picked.model : t('aiNoModel')
+      // 2026-12-16：当前选中模型的思考强度档位（来自 /models 的 reasoning.efforts）
+      const efforts = picked && models && (models.providers || []).length
+        ? (((models.providers.find((p) => p.id === picked.provider) || {}).models || [])
+            .find((modelItem2) => modelItem2.id === picked.model) || {}).reasoning || null
+        : null
       // P5 布局：右栏正在看哪条。ask-ai 的响应没有 id（不在历史里），历史记录有——
       // 用 answer.id 派生高亮，不新增 state。
       const activeId = answer && answer.id
@@ -3578,6 +3613,19 @@ aiTab: 'Compare Read',
                           onClick: () => pickModel(p.id, modelItem.id),
                         }, modelItem.name || modelItem.id))))
                 )
+              : null,
+            // 2026-12-16：支持思考强度的模型显示档位选择（不选则用模型默认）
+            efforts && efforts.efforts && efforts.efforts.length
+              ? h('label', { className: 'jcp-ai-effort' },
+                  h('span', null, t('aiEffortLabel') + '：'),
+                  h('select', {
+                    className: 'jcp-select',
+                    value: effort || efforts.defaultEffort || '',
+                    'aria-label': t('aiEffortLabel'),
+                    onChange: (e) => setEffort(e.target.value),
+                  },
+                    h('option', { value: '' }, t('aiEffortDefault')),
+                    ...efforts.efforts.map((ef) => h('option', { key: ef.id, value: ef.id }, ef.name || ef.id))))
               : null),
           // P6 检索范围：当前书 / 本插件全部作品（跨书对比）；2026-12-16 加 free（AI 自答，无出处）
           h('div', { className: 'jcp-ai-scope', role: 'group', 'aria-label': t('aiScopeLabel') },
@@ -3645,6 +3693,24 @@ aiTab: 'Compare Read',
               // 否则用户会把「AI 的理解」误当成「原文里有的」。
               answer.scope === 'free'
                 ? h('div', { className: 'jcp-ai-free-warn' }, t('aiFreeWarn'))
+                : null,
+              // 2026-12-16：可折叠思考过程面板（仅本次回答有 reasoning 时显示；
+              // 历史回看无 reasoning，自然隐藏）。默认展开——用户明确想看思考。
+              answer.reasoning
+                ? h('div', { className: 'jcp-ai-think', 'data-open': reasoningOpen ? 'true' : 'false' },
+                    h('button', {
+                      className: 'jcp-ai-think-head',
+                      'aria-expanded': reasoningOpen,
+                      onClick: () => setReasoningOpen((v) => !v),
+                    },
+                      h('span', { className: 'jcp-ai-think-caret' }, reasoningOpen ? '▾' : '▸'),
+                      h('span', { className: 'jcp-ai-think-title' }, t('aiThinkTitle')),
+                      h('span', { className: 'jcp-ai-think-count' }, String(answer.reasoning.length) + ' ' + t('aiThinkChars'))),
+                    reasoningOpen
+                      ? h('div', { className: 'jcp-ai-think-body' },
+                          h('div', { className: 'jcp-ai-think-note' }, t('aiThinkNote')),
+                          h('p', null, answer.reasoning))
+                      : null)
                 : null,
               renderAnswer(answer.answer),
               answer.scope === 'free'
