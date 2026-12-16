@@ -86,6 +86,7 @@ export const AI_STATE_PATH    = opPath('ai-state')
 export const ASK_AI_PATH      = opPath('ask-ai')
 export const AI_HISTORY_PATH  = opPath('ai-history')
 export const AI_COMPARE_PATH  = opPath('ai-compare')
+export const AI_HISTORY_DELETE_PATH = opPath('ai-history-delete')
 
 /** 兼容旧常量名（面板与自检按名字引用）。值指向各自的操作前缀。 */
 export const BUNDLE_PATH = opPath('bundle')
@@ -1431,6 +1432,48 @@ export function apply(ctx, config = {}) {
       })
       json(res, 200, { ok: true, work: workId, total: (all.aiHistory || []).length, items })
     }), 'ai-history')
+
+    /**
+     * 历史删除（2026-12-16，用户要求）：POST { id } 删单条 / { clear: true } 清空本书。
+     *
+     * 为什么不是 HTTP DELETE：DSH 的 WebRoute 只有 exact|prefix、无 method 字段
+     * （GET/POST 分派在 handler 内），与现有 wrapJson POST 模式保持一致。
+     *
+     * 删除语义：
+     *   - 只删当前 work 的记录（跨书删除禁止——与 ADR-0048 的隔离语义一致）；
+     *   - 单条删除时同步清 aiCurrent[work]（若其 questionHash 与被删记录相同），
+     *     避免「删了历史但右栏还挂着同一条」；
+     *   - clear 只清本书（100 条 FIFO 之外用户唯一可控的清理手段）。
+     */
+    prefix(AI_HISTORY_DELETE_PATH, wrapJson('ai-history-delete', async (req, res, { payload, method }) => {
+      if (method === 'HEAD') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(); return }
+      const raw = workFromOpPath(req, AI_HISTORY_DELETE_PATH, BASE)
+      const workId = raw || resolveWorkId('')
+      if (!workId) { json(res, 404, { error: 'unknown work', work: raw ?? null }); return }
+      if (method !== 'POST') { json(res, 405, { error: 'method not allowed' }); return }
+      const id = payload && typeof payload.id === 'string' ? payload.id : ''
+      const clear = payload && payload.clear === true
+      if (!id && !clear) { json(res, 400, { error: 'need id or clear:true' }); return }
+      const st = await aiStore.update((s) => {
+        const history = Array.isArray(s.aiHistory) ? s.aiHistory : []
+        // 删除目标记录（用于判断 aiCurrent 是否要连带清）
+        const target = id ? history.find((x) => x.work === workId && x.id === id) : null
+        const nextHistory = clear
+          ? history.filter((x) => x.work !== workId)
+          : (id ? history.filter((x) => !(x.work === workId && x.id === id)) : history)
+        const next = { ...s, aiHistory: nextHistory }
+        // aiCurrent 同步清理：被删/被清的记录若是当前草稿，一并清掉
+        const cur = s.aiCurrent && s.aiCurrent[workId]
+        if (cur && (clear || (target && cur.questionHash === target.questionHash))) {
+          const nextCur = { ...s.aiCurrent }
+          delete nextCur[workId]
+          next.aiCurrent = nextCur
+        }
+        return next
+      })
+      const remaining = (st.aiHistory || []).filter((x) => x.work === workId).length
+      json(res, 200, { ok: true, work: workId, cleared: !!clear, removed: id || null, remaining })
+    }), 'ai-history-delete')
 
     /** 跨模型对比：?hash=<questionHash>。2026-12-16：按 work 限定范围，防止跨书串。 */
     prefix(AI_COMPARE_PATH, wrapJson('ai-compare', async (req, res, { params, method }) => {

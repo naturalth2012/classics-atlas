@@ -113,7 +113,20 @@ DSH 运行时升到 **0.3.0-rc.2**（`cordis_inspect Runtime.getVersion` 实测�
 
 **验证**：p4-ai 52/p9-free 31/p10 26 探针全过；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
 
-------
+
+### 2026-12-16 · 对比阅读历史删除（单条 + 清空本书）
+
+用户问「为什么历史无法手动删除？」——P5 时有记录的推迟（ADR-0040），现在因「错误答案污染多轮记忆」价值上升，实施（[ADR-0052](adr/0052-history-delete.md)）。
+
+**Host**：`POST /ai-history-delete/<work>`，body `{ id }` 删单条 / `{ clear:true }` 清空本书；只删当前 work（跨书禁止）；aiCurrent 按 questionHash 连带清理。为什么不是 HTTP DELETE：DSH WebRoute 无 method 字段。
+
+**Client**：条目 hover 🗑 + 双击确认臂（首次变红显示确认文案再点才删）+ 「清空本书全部历史」按钮；删除后刷新历史、右栏按 questionHash 同步清理。顺手修复 P5 遗留：`aiEmptyHistory` 键从未定义（t() 回退显示 key），补上中英文案。
+
+**验证**：`_verify-p11-delete.mjs` 20 项 + `_p11-runtime.mjs` 10 项运行时实测（子进程隔离，真实 9 条用户记录零污染）：删除/跨书禁止/缺参 400/清空本书全过。门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
+
+**踩坑记录**：探针脚手架按注册顺序命中路由，被 `/ai-history` 抢走 `/ai-history-delete`——DSH 真实语义是最长前缀优先，改后全过（同坑二踩，P9 的 /ask vs /ask-ai 同源）。
+
+---------
 
 ## 已完成
 

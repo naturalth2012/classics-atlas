@@ -409,6 +409,20 @@ window.__ModuleLoader__.load({
     .jcp-ai-rail { flex: 0 0 240px; display: flex; flex-direction: column; max-height: min(560px, 70vh); overflow-y: auto; padding: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; background: var(--dsw-alias-bg-layer-1); }
     .jcp-ai-rail:focus-visible { box-shadow: inset 0 0 0 2px var(--dsw-alias-brand-primary); outline: none; }
     .jcp-ai-rail h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; opacity: .7; }
+    /* 2026-12-16：历史删除——rail 头部（标题+清空按钮）与条目行（内容+✕） */
+    .jcp-ai-rail-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+    .jcp-ai-rail-head h3 { margin: 0; }
+    .jcp-ai-clear-btn { appearance: none; font: inherit; cursor: pointer; font-size: 10.5px; padding: 2px 7px; border-radius: 5px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); opacity: .6; white-space: nowrap; }
+    .jcp-ai-clear-btn:hover { opacity: 1; }
+    .jcp-ai-clear-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+    .jcp-ai-clear-btn.armed { color: #c06b6b; border-color: #c06b6b; opacity: 1; font-weight: 600; }
+    .jcp-ai-history-item { display: flex; gap: 2px; align-items: stretch; }
+    .jcp-ai-history-item .jcp-ai-history-open { flex: 1 1 auto; min-width: 0; }
+    .jcp-ai-del-btn { appearance: none; font: inherit; cursor: pointer; flex: 0 0 auto; align-self: center; font-size: 11px; padding: 3px 6px; border-radius: 5px; color: inherit; background: transparent; border: 0; opacity: .3; }
+    .jcp-ai-history-item:hover .jcp-ai-del-btn { opacity: .7; }
+    .jcp-ai-del-btn:hover { opacity: 1; }
+    .jcp-ai-del-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+    .jcp-ai-del-btn.armed { color: #c06b6b; opacity: 1; font-weight: 700; }
     .jcp-ai-rail-list { display: flex; flex-direction: column; gap: 3px; }
     .jcp-ai-history-open { appearance: none; font: inherit; cursor: pointer; display: block; width: 100%; text-align: left; color: inherit; background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 5px; padding: 6px 8px; }
     .jcp-ai-history-open:hover { background: var(--dsw-alias-bg-layer-2); }
@@ -1167,6 +1181,11 @@ aiTab: '对比阅读',
         aiThinkNote: '以下是模型的内部推理，不是原文摘录，也不是最终答案 —— 请以上方回答为准。',
         aiLowDiff: '各模型引用高度一致 —— 素材本身指向同一批记录，引用差异小属正常。',
         aiSourcesTitle: '本次检索到的片段',
+        aiEmptyHistory: '还没有问答记录。在上方输入问题，提问后记录会出现在这里。',
+        aiDelTitle: '删除这条记录',
+        aiDelConfirm: '再点一次确认删除',
+        aiClearTitle: '清空本书全部历史',
+        aiClearConfirm: '再点一次确认清空本书历史',
         aiNoModel: '没有可用模型，请在 DSH 设置中配置默认模型，或点上方选一个。',
         aiPlaceholder: '输入你想问的问题，例如：关羽为什么离开曹操？',
         aiBusy: '思考中…',
@@ -1472,6 +1491,11 @@ aiTab: 'Compare Read',
         aiThinkNote: 'The following is the model’s internal reasoning — not an excerpt, not the final answer. Use the answer above as the result.',
         aiLowDiff: 'Models cited highly consistent sources — the material itself points to the same records, so small citation differences are normal.',
         aiSourcesTitle: 'Retrieved excerpts',
+        aiEmptyHistory: 'No Q&A yet. Ask a question above and records will appear here.',
+        aiDelTitle: 'Delete this record',
+        aiDelConfirm: 'Click again to confirm deletion',
+        aiClearTitle: 'Clear all history of this book',
+        aiClearConfirm: 'Click again to confirm clearing this book’s history',
         aiNoModel: 'No model available. Configure a default in DSH settings or pick one above.',
         aiPlaceholder: 'Ask a question, e.g. Why did Guan Yu leave Cao Cao?',
         aiBusy: 'Thinking…',
@@ -3436,6 +3460,8 @@ aiTab: 'Compare Read',
       const [effort, setEffort] = React.useState('')
       // 思考过程展示：当前回答的 reasoning + 折叠态（默认展开——用户明确想看思考）
       const [reasoningOpen, setReasoningOpen] = React.useState(true)
+      // 历史删除的二次确认臂：记录「已点过一次」的条目/操作 id，再点一次才真删
+      const [deleteArm, setDeleteArm] = React.useState('')
       // P6 跨书检索范围：book（仅当前书，默认）/ all（本插件全部作品）。持久化到插件 state。
       const [scope, setScope] = React.useState('book')
       // 2026-12-16 修：当前 workId 的 ref，用于丢弃「切书后旧请求才返回」的响应，
@@ -3600,6 +3626,38 @@ aiTab: 'Compare Read',
         setError('')
       }
 
+      // 2026-12-16：历史删除（单条）——双击确认防误触（首次点变红提示再点）。
+      // 删除后：刷新历史；若删的是当前右栏那条，清右栏。
+      const deleteHistory = async (x) => {
+        if (!x || !x.id) return
+        const confirmKey = 'del-' + x.id
+        if (deleteArm !== confirmKey) { setDeleteArm(confirmKey); return }
+        setDeleteArm('')
+        try {
+          const resp = await postJSON('/ai-history-delete/' + encodeURIComponent(workId), { id: x.id })
+          if (!resp || !resp.ok) return
+          // 右栏若是被删的那条（questionHash 一致），一并清掉
+          setAnswer((cur) => (cur && cur.questionHash === x.questionHash ? null : cur))
+          setCompare(null)
+          loadHistory()
+        } catch { /* 删除失败静默——历史仍在，不影响问答 */ }
+      }
+
+      // 2026-12-16：清空本书全部历史——双击确认防误触。
+      const clearHistory = async () => {
+        if (deleteArm !== 'clear') { setDeleteArm('clear'); return }
+        setDeleteArm('')
+        try {
+          const resp = await postJSON('/ai-history-delete/' + encodeURIComponent(workId), { clear: true })
+          if (!resp || !resp.ok) return
+          // 本书历史全清：aiCurrent 已被服务端连带清掉，右栏同步清空
+          setAnswer(null)
+          setQuestion('')
+          setCompare(null)
+          loadHistory()
+        } catch { /* 静默 */ }
+      }
+
       return h('div', { className: 'jcp-ai' },
         h('p', { className: 'jcp-ai-disclaimer' }, t('aiDisclaimer')),
 
@@ -3674,20 +3732,34 @@ aiTab: 'Compare Read',
 
           // 左：历史轨（记录列表，非会话列表——单轮问答范式不变）
           h('aside', { className: 'jcp-ai-rail', 'aria-label': t('aiHistory') },
-            h('h3', null, t('aiHistory')),
+            h('div', { className: 'jcp-ai-rail-head' },
+              h('h3', null, t('aiHistory')),
+              history.length
+                ? h('button', {
+                    className: 'jcp-ai-clear-btn' + (deleteArm === 'clear' ? ' armed' : ''),
+                    title: deleteArm === 'clear' ? t('aiClearConfirm') : t('aiClearTitle'),
+                    onClick: clearHistory,
+                  }, deleteArm === 'clear' ? t('aiClearConfirm') : t('aiClearTitle'))
+                : null),
             history.length
               ? h('div', { className: 'jcp-ai-rail-list' },
-                  ...history.slice(0, 30).map((x) => h('button', {
-                    key: x.id,
-                    className: 'jcp-ai-history-open',
-                    'data-active': activeId === x.id ? 'true' : 'false',
-                    title: x.answer || '',
-                    onClick: () => openHistory(x),
-                  },
-                    h('span', { className: 'jcp-ai-history-q' }, x.question),
-                    h('span', { className: 'jcp-ai-history-meta' },
-                      h('span', { className: 'jcp-ai-history-m' }, x.model || ''),
-                      h('span', { className: 'jcp-ai-history-at' }, String(x.at || '').slice(5, 10))))))
+                  ...history.slice(0, 30).map((x) => h('div', { key: x.id, className: 'jcp-ai-history-item' },
+                    h('button', {
+                      className: 'jcp-ai-history-open',
+                      'data-active': activeId === x.id ? 'true' : 'false',
+                      title: x.answer || '',
+                      onClick: () => openHistory(x),
+                    },
+                      h('span', { className: 'jcp-ai-history-q' }, x.question),
+                      h('span', { className: 'jcp-ai-history-meta' },
+                        h('span', { className: 'jcp-ai-history-m' }, x.model || ''),
+                        h('span', { className: 'jcp-ai-history-at' }, String(x.at || '').slice(5, 10)))),
+                    h('button', {
+                      className: 'jcp-ai-del-btn' + (deleteArm === 'del-' + x.id ? ' armed' : ''),
+                      'aria-label': deleteArm === 'del-' + x.id ? t('aiDelConfirm') : t('aiDelTitle'),
+                      title: deleteArm === 'del-' + x.id ? t('aiDelConfirm') : t('aiDelTitle'),
+                      onClick: () => deleteHistory(x),
+                    }, deleteArm === 'del-' + x.id ? '✕' : '🗑'))))
               : h('p', { className: 'jcp-muted' }, t('aiEmptyHistory'))),
 
           // 右：内容区（答案 + 引用 + 对比）
