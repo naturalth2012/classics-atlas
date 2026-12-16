@@ -83,21 +83,35 @@ export function compareHistory(state, hash, opts = {}) {
   let items = (Array.isArray(state.aiHistory) ? state.aiHistory : [])
     .filter((x) => x.questionHash === hash)
   if (work) items = items.filter((x) => x.work === work)
-  // 同 hash 同 model 取最新（数组靠后的更新）
+  // 2026-12-16 任务5：同模型也保留（各取最近 2 条）——此前同模型只留最新，
+  // 「同一模型前后两次回答」这半边对比价值被丢掉。模型组按最新排序。
   const byModel = new Map()
-  for (const item of items) byModel.set(item.model, item)
-  const models = [...byModel.values()]
-  // citedIds 差异：各模型引用集合的并集，标注谁引了谁没引
+  for (const item of items) {
+    const list = byModel.get(item.model) || []
+    list.push(item)
+    byModel.set(item.model, list)
+  }
+  const models = []
+  for (const [, list] of byModel) {
+    list.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
+    models.push(...list.slice(0, 2))
+  }
+  // citedIds 差异：各回答引用集合的并集，标注谁引了谁没引（按 model+at 标识）
   const allIds = [...new Set(models.flatMap((m) => m.citedIds.map((c) => c.id || c)))]
   const diff = allIds.map((id) => ({
     id,
     by: models.filter((m) => m.citedIds.some((c) => (c.id || c) === id)).map((m) => m.model),
   }))
+  // 任务5：引用差异过低时提示——素材一致时各模型引用自然重合，diff 只剩一两条，
+  // 用户会误以为对比无意义；如实标注「引用高度一致」比留一个空 diff 诚实。
+  const distinctModels = byModel.size
+  const lowDiff = distinctModels >= 2 && diff.length <= 1
   return {
     hash,
     question: models[0]?.question || '',
     work: models[0]?.work || '',
     models,
     citationDiff: diff,
+    lowDiff,
   }
 }

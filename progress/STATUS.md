@@ -102,7 +102,18 @@ DSH 运行时升到 **0.3.0-rc.2**（`cordis_inspect Runtime.getVersion` 实测�
 
 **审核补漏**：G21 报 3 处 ERROR——新增的 `find((m) => m.id === picked.model)` 里的局部变量 `m` 被按变量名抓成 models 响应字段读取；改名 `modelItem2` 后恢复。
 
----
+
+### 2026-12-16 · AI 对比阅读素材厚度修复（六项）
+
+用户审核反馈「效果很一般」。用真实记录+逐环节实测定位根因：**AI 拿到的素材太薄**——「关羽为什么离开曹操」数据里有完整答案，实际 context 只有 2 条 60 字 summary，details/relations/events/quotes/differences 全被丢弃，passages 匹配是死代码（英文 id），互指边被限额挤出（[ADR-0051](adr/0051-ai-material-depth.md)）。
+
+**六项修复**（每项先方案后执行）：① 人物带 details+relations 边（执行中发现 pushRelations 先 seen.add 再 push 被同一 Set 拒收的真 bug）；② events/differences/quotes 高价值池；③ passages 两级匹配（id→中文名）；④ 互指边优先排序；⑤ 对比同模型保留 2 条+时间戳+lowDiff 提示；⑥ 检索片段透明化（details 折叠）。
+
+**修复前后实测**：「关羽为什么离开曹操」175 字→841 字（含 4 段原文+6 条关系边）；「赤壁之战的经过」108 字→173 字事件含史源对照；「空城计的真相」拒答→229 字演义 vs 史书；互指边进 context。
+
+**验证**：p4-ai 52/p9-free 31/p10 26 探针全过；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
+
+------
 
 ## 已完成
 

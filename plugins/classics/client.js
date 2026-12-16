@@ -389,6 +389,12 @@ window.__ModuleLoader__.load({
     .jcp-ai-think-body { padding: 0 11px 11px; }
     .jcp-ai-think-note { font-size: 11px; opacity: .6; line-height: 1.6; margin-bottom: 6px; }
     .jcp-ai-think-body p { margin: 0; font-size: 12px; line-height: 1.75; white-space: pre-wrap; opacity: .85; max-height: 260px; overflow-y: auto; }
+    /* 任务6：检索片段透明化（原生 details） */
+    .jcp-ai-sources { margin-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 8px; font-size: 12px; }
+    .jcp-ai-sources summary { cursor: pointer; opacity: .7; font-size: 12px; user-select: none; }
+    .jcp-ai-sources summary:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+    .jcp-ai-sources-row { margin-top: 6px; line-height: 1.6; }
+    .jcp-ai-sources-preview { opacity: .6; }
     .jcp-ai-compare-btn { appearance: none; font: inherit; cursor: pointer; font-size: 11px; padding: 3px 9px; border-radius: 5px; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-compare { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
     .jcp-ai-diff { font-size: 12px; margin-bottom: 10px; }
@@ -1159,6 +1165,8 @@ aiTab: '对比阅读',
         aiThinkTitle: '模型思考过程',
         aiThinkChars: '字',
         aiThinkNote: '以下是模型的内部推理，不是原文摘录，也不是最终答案 —— 请以上方回答为准。',
+        aiLowDiff: '各模型引用高度一致 —— 素材本身指向同一批记录，引用差异小属正常。',
+        aiSourcesTitle: '本次检索到的片段',
         aiNoModel: '没有可用模型，请在 DSH 设置中配置默认模型，或点上方选一个。',
         aiPlaceholder: '输入你想问的问题，例如：关羽为什么离开曹操？',
         aiBusy: '思考中…',
@@ -1462,6 +1470,8 @@ aiTab: 'Compare Read',
         aiThinkTitle: 'Model reasoning',
         aiThinkChars: 'chars',
         aiThinkNote: 'The following is the model’s internal reasoning — not an excerpt, not the final answer. Use the answer above as the result.',
+        aiLowDiff: 'Models cited highly consistent sources — the material itself points to the same records, so small citation differences are normal.',
+        aiSourcesTitle: 'Retrieved excerpts',
         aiNoModel: 'No model available. Configure a default in DSH settings or pick one above.',
         aiPlaceholder: 'Ask a question, e.g. Why did Guan Yu leave Cao Cao?',
         aiBusy: 'Thinking…',
@@ -3713,6 +3723,17 @@ aiTab: 'Compare Read',
                       : null)
                 : null,
               renderAnswer(answer.answer),
+              // 任务6：检索片段透明化——用户知道 AI 看到了什么，才能判断可信度。
+              // 原生 details 元素：白拿键盘可达与读屏语义（观妄 atmosphere 同法）。
+              (answer.sources || []).length && answer.scope !== 'free'
+                ? h('details', { className: 'jcp-ai-sources' },
+                    h('summary', null, t('aiSourcesTitle') + '（' + answer.sources.length + '）'),
+                    ...answer.sources.map((s) => h('div', { key: s.id, className: 'jcp-ai-sources-row' },
+                      h('b', null, s.id),
+                      s.bookTitle ? h('span', { className: 'jcp-muted' }, ' · ' + s.bookTitle) : null,
+                      s.chapter ? h('span', { className: 'jcp-muted' }, ' · ' + s.chapter) : null,
+                      h('span', { className: 'jcp-ai-sources-preview' }, ' ' + (s.preview || '')))))
+                : null,
               answer.scope === 'free'
                 ? h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiFreeNoCite'))
                 : (answer.citedIds || []).length
@@ -3727,10 +3748,16 @@ aiTab: 'Compare Read',
                     ...compare.citationDiff.map((d) => h('div', { key: d.id, className: 'jcp-ai-diff-row' },
                       h('b', null, d.id), ' → ', d.by.join(' / '))))
                 : null,
-              ...(compare.models || []).map((cmpItem) => h('div', { key: cmpItem.model, className: 'jcp-ai-compare-card' },
+              ...(compare.models || []).map((cmpItem, ci) => h('div', { key: cmpItem.id || cmpItem.model + ci, className: 'jcp-ai-compare-card' },
                 h('div', { className: 'jcp-ai-meta' },
-                  cmpItem.provider + ' / ' + cmpItem.model + (cmpItem.work ? ' · ' + cmpItem.work : '')),
-                h('p', null, cmpItem.answer)))
+                  cmpItem.provider + ' / ' + cmpItem.model +
+                  (cmpItem.work ? ' · ' + cmpItem.work : '') +
+                  (cmpItem.at ? ' · ' + String(cmpItem.at).slice(5, 16).replace('T', ' ') : '')),
+                h('p', null, cmpItem.answer))),
+              // 任务5：引用差异过低时如实提示——素材一致时各模型引用自然重合
+              compare.lowDiff && (compare.models || []).length >= 2
+                ? h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('aiLowDiff'))
+                : null,
             ) : null)),
 
         // 原文抽屉（fixed 全屏，放 body 外）

@@ -230,6 +230,12 @@ async function listModels(webCtx) {
 
 /**
  * 从单个 engine 收集片段（P6 抽出，供单书/跨书两种范围复用）。
+ *
+ * 2026-12-16 任务1（素材厚度）：人物命中时带 details（不只 summary），
+ * 并附带其 relations 边（评语级）——实测「关羽为什么离开曹操」此前只给
+ * 模型 2 条 60 字 summary，而 details 里有「降汉不降曹、华容道释曹操」、
+ * relations 里有「爱其义而终不能留」这类有据可答的内容，却全被丢掉。
+ *
  * @param {object} engine 目标书的引擎
  * @param {string} q 问题
  * @param {object} sink {out, seen, push} 共享收集器
@@ -237,6 +243,50 @@ async function listModels(webCtx) {
  */
 function collectFromEngine(engine, q, sink) {
   const { push } = sink
+  // 每问题最多带 6 条关系边（防止把 12 条限额全占满）
+  let relCount = 0
+
+  /** 人物片段文本：summary + details（有则都给）。 */
+  const charText = (c) => {
+    const parts = []
+    if (c.summary) parts.push(c.summary)
+    if (c.details) parts.push(c.details)
+    return parts.join(' ')
+  }
+
+  /**
+   * 命中人物后附带其 relations（评语级），id 用 rel-<from>-<to> 保证可机检不冲突。
+   * 任务4：边的优先级排序——「对方实体名也出现在问题里」的互指边排前。
+   *   实测「诸葛亮和司马懿的关系」：searchAny 先命中 liu-bei，其 6 条边把
+   *   全局 relCount 占满，导致 zhuge-liang ↔ si-ma-yi 这条最关键的边被挤出。
+   *   互指边优先是机械可判的排序（rel.to 的名字 ⊆ 问题），不做语义判断。
+   */
+  const pushRelations = (c, nameOf) => {
+    if (relCount >= 6) return
+    const rels = [...(c.relations || [])]
+    const mutualFirst = (a, b) => {
+      const aName = nameOf(a && a.to)
+      const bName = nameOf(b && b.to)
+      const aMutual = typeof aName === 'string' && aName.length >= 2 && q.includes(aName) ? 0 : 1
+      const bMutual = typeof bName === 'string' && bName.length >= 2 && q.includes(bName) ? 0 : 1
+      return aMutual - bMutual
+    }
+    rels.sort(mutualFirst)
+    for (const rel of rels.slice(0, 6)) {
+      if (relCount >= 6) break
+      if (!rel || !rel.to) continue
+      const rid = 'rel-' + c.id + '-' + rel.to
+      const other = nameOf(rel.to)
+      const label = rel.label || rel.type || ''
+      const text = other
+        ? (c.name || c.id) + ' ↔ ' + other + (label ? '：' + label : '')
+        : ''
+      if (!text) continue
+      push(rid, 'relation', '', text)
+      relCount += 1
+    }
+  }
+
   // ① 全库检索：命中各类实体
   // P6：searchAll 用整句子串匹配，「关羽和孙悟空谁更厉害」这类跨书对比问法
   // 命中不了。先按连接词/标点拆成片段，逐片段检索；整句检索仍优先（结果排前）。
@@ -244,6 +294,11 @@ function collectFromEngine(engine, q, sink) {
   const split = q.split(/[和与跟及、，,。？?！!\s]+/).map((x) => x.trim()).filter((x) => x.length >= 2)
   for (const x of split) if (!parts.includes(x)) parts.push(x)
   try {
+    const b = engine.bundle()
+    const nameOf = (id) => {
+      const c = (b.characters || []).find((x) => x.id === id)
+      return c ? (c.name || id) : id
+    }
     const seenHits = new Set()
     for (const part of parts) {
       if (sink.out.length >= sink.limit) break
@@ -252,13 +307,24 @@ function collectFromEngine(engine, q, sink) {
         for (const x of (g.list || []).slice(0, 4)) {
           if (seenHits.has(x.id)) continue
           seenHits.add(x.id)
-          push(x.id, g.kind, x.chapter || x.year || '', x.summary || x.definition || x.desc || x.title || x.name || x.term || '')
+          // 人物给足深度（summary+details）；其它类别维持原取值顺序
+          const text = (g.kind === 'character' && x.details)
+            ? [x.summary, x.details].filter(Boolean).join(' ')
+            : (x.summary || x.definition || x.desc || x.title || x.name || x.term || '')
+          push(x.id, g.kind, x.chapter || x.year || '', text)
+          // 命中人物 → 附带关系边
+          if (g.kind === 'character') {
+            const full = (b.characters || []).find((c) => c.id === x.id)
+            if (full) pushRelations(full, nameOf)
+          }
         }
       }
       for (const c of (r.characters || []).slice(0, 4)) {
         if (seenHits.has(c.id)) continue
         seenHits.add(c.id)
-        push(c.id, 'character', '', c.summary || c.details || '')
+        push(c.id, 'character', '', charText(c))
+        const full = (b.characters || []).find((x) => x.id === c.id)
+        if (full) pushRelations(full, nameOf)
       }
     }
   } catch { /* 检索失败不阻断问答，用其它来源 */ }
@@ -266,33 +332,90 @@ function collectFromEngine(engine, q, sink) {
   // ①b 反向匹配（P6）：中文问句无空格，「孙悟空谁更厉害」这类复合问法
   // 用「实体名 ⊂ 问题」反查，而不是「问题 ⊂ 实体名」（searchAll 的方向）。
   // 只对 ≥2 字的名字反查，避免「一/人」等虚词误命中。
+  // 任务1：人物命中时用 summary+details，并附 relations。
   try {
     const b = engine.bundle()
+    const nameOf = (id) => {
+      const c = (b.characters || []).find((x) => x.id === id)
+      return c ? (c.name || id) : id
+    }
     const pools = [
-      ['character', b.characters || [], 'name', 'alias', 'summary'],
-      ['place', b.places || [], 'name', 'summary'],
-      ['artifact', b.artifacts || [], 'name', 'summary'],
-      ['glossary', b.glossary || [], 'term', 'definition'],
+      ['character', b.characters || [], 'name', 'alias'],
+      ['place', b.places || [], 'name', null],
+      ['artifact', b.artifacts || [], 'name', null],
+      ['glossary', b.glossary || [], 'term', null],
     ]
-    for (const [kind, list, nameKey, aliasKey, descKey] of pools) {
+    for (const [kind, list, nameKey, aliasKey] of pools) {
       for (const item of list) {
         if (sink.out.length >= sink.limit) break
         const names = [item[nameKey], ...(Array.isArray(item[aliasKey]) ? item[aliasKey] : [])]
           .filter((x) => typeof x === 'string' && x.length >= 2)
         if (!names.some((nm) => q.includes(nm))) continue
-        push(item.id, kind, '', item[descKey] || item.summary || '')
+        const text = kind === 'character' ? charText(item) : (item.summary || item.definition || '')
+        push(item.id, kind, '', text)
+        if (kind === 'character') pushRelations(item, nameOf)
       }
     }
   } catch { /* 反向匹配失败不影响其它来源 */ }
 
-  // ② 原文段落：按问题里出现的人名筛（粗略但确定）
+  // ②b 高价值素材池（2026-12-16 任务2）：events / differences / quotes。
+  // 此前这三个池完全不在检索范围——实测「赤壁之战的经过」只命中 1 条地名
+  // summary，而 chibi-battle 的 desc 里有全书最好的史源对照素材，却进不了
+  // AI 的 context。匹配语义与反向匹配一致：问题里出现完整 title/topic/text
+  // 才命中（机械可判，不做模糊匹配）。
   try {
+    const b = engine.bundle()
+    // 事件：desc 含史源对照，是最有价值的素材
+    for (const ev of (b.events || [])) {
+      if (sink.out.length >= sink.limit) break
+      const title = ev.title || ''
+      if (typeof title !== 'string' || title.length < 2 || !q.includes(title)) continue
+      push(ev.id, 'event', ev.year || '', ev.desc || title)
+    }
+    // 史源差异：本插件核心卖点，labelA/versionA + labelB/versionB
+    for (const d of (b.differences || [])) {
+      if (sink.out.length >= sink.limit) break
+      const topic = d.topic || ''
+      if (typeof topic !== 'string' || topic.length < 2 || !q.includes(topic)) continue
+      const text = [
+        d.labelA ? d.labelA + '：' + (d.versionA || '') : '',
+        d.labelB ? d.labelB + '：' + (d.versionB || '') : '',
+      ].filter(Boolean).join(' ‖ ')
+      push(d.id, 'difference', '', (topic ? topic + ' —— ' : '') + (text || d.impact || ''))
+    }
+    // 名句：原文直引
+    for (const qt of (b.quotes || [])) {
+      if (sink.out.length >= sink.limit) break
+      const text = qt.text || ''
+      if (typeof text !== 'string' || text.length < 4 || !q.includes(text)) continue
+      push(qt.id, 'quote', '', text + (qt.speaker && qt.speaker !== 'narrator' ? '（' + nameOf(qt.speaker) + '）' : ''))
+    }
+  } catch { /* 高价值池失败不影响其它来源 */ }
+
+  // ③ 原文段落（2026-12-16 任务3 修复）：此前用 q.includes(eid) 匹配英文 id，
+  //   中文问题永远不命中——passages 这个 P5 核心卖点在 AI 问答里是死代码。
+  //   改为两级匹配：
+  //   a) 段落 entities 的「中文名/别名」出现在问题里（id→名称经 bundle 映射）；
+  //   b) 段落原文包含问题里的 ≥2 字分词（保留原语义并增强）。
+  try {
+    const b = engine.bundle()
+    // id → [中文名, ...别名] 映射（人物/地点/器物通用）
+    const nameIndex = new Map()
+    for (const c of (b.characters || [])) nameIndex.set(c.id, [c.name, ...(c.alias || [])].filter(Boolean))
+    for (const p of (b.places || [])) if (!nameIndex.has(p.id)) nameIndex.set(p.id, [p.name].filter(Boolean))
+    for (const a of (b.artifacts || [])) if (!nameIndex.has(a.id)) nameIndex.set(a.id, [a.name].filter(Boolean))
     const passages = engine.passages({}) || []
+    const kwParts = parts.slice(1) // 除整句外的分词（≥2 字）
     for (const p of passages) {
       if (sink.out.length >= sink.limit) break
-      const hit = (p.entities || []).some((eid) => q.includes(eid)) ||
-        (p.text || '').includes(q)
-      if (hit) push(p.id, 'passage', p.chapter, p.text)
+      // a) 实体名称匹配：段落关联的实体，其中文名出现在问题里
+      const byEntity = (p.entities || []).some((eid) => {
+        const names = nameIndex.get(eid) || []
+        return names.some((nm) => typeof nm === 'string' && nm.length >= 2 && q.includes(nm))
+      })
+      // b) 原文包含问题分词（≥4 字，避免「之战」这类通用词误命中太多段落）
+      const byText = kwParts.some((kw) => kw.length >= 4 && (p.text || '').includes(kw))
+      if (byEntity || byText) push(p.id, 'passage', p.chapter, p.text)
     }
   } catch { /* 同上 */ }
 }
