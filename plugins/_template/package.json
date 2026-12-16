@@ -23,7 +23,7 @@
     "url": "https://github.com/naturalth2012/__WORK_SLUG__/issues"
   },
   "engines": {
-    "dsh": "^0.2.3-alpha.2"
+    "dsh": "^0.3.0-rc.2"
   },
   "scripts": {
     "test": "node scripts/selfcheck.mjs",

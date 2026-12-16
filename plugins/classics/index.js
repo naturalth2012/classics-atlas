@@ -394,8 +394,22 @@ function workFromOpPath(req, opPrefix, fallbackPath) {
 }
 
 /**
- * 访问检查：优先用 DSH 自己的 requestRejection（信任判断 + 身份认证）；
- * connection 服务缺失时退回放行（不拒绝所有请求，否则面板会空）。
+ * 访问检查（2026-12-16 DSH 0.3.0 适配）。
+ *
+ * DSH 0.2.2-rc.2 起 `connection.requestRejection` 已移除（升级指南
+ * v0.2.2-rc.2/connection-page-peer：「Use `admit` instead of `requestRejection`」），
+ * 且 `webServer.register` 现在接受 `auth: 'anonymous' | 'required' | 'deny'`
+ * 并**默认 `required`**：宿主的 `webserver/authorize` 在 handler 之前完成认证，
+ * 通过后把 `peer` 作为 handler 的第三个参数传入（源码
+ * dsh-host-webserver/src/index.ts:784-794 `authorize()` + 637/724 行 deny 分支）。
+ *
+ * 因此 0.3.0 的正确做法是：**路由声明 `auth: 'required'`，认证交给宿主**，
+ * 插件不再自己调 `requestRejection` / `admit`（再调 `admit` 是重复认证，
+ * 每次会新建一个 Peer，无意义且有泄漏风险）。
+ *
+ * 本函数保留为「0.3.0 之前的旧 DSH 兼容层」：
+ *   - 0.3.x：connection 没有 requestRejection，直接返回 undefined（宿主已准入）；
+ *   - 0.2.x：有 requestRejection 时仍调用（老版本宿主不做路由级 auth）。
  */
 function makeGuard(connection) {
   return function reject(req) {
@@ -1015,15 +1029,18 @@ export function apply(ctx, config = {}) {
   ctx.inject(['webServer', 'connection'], (webCtx) => {
     const reject = makeGuard(webCtx.connection)
 
+    // 2026-12-16 DSH 0.3.0：`webServer.register` 默认 auth 已是 'required'，
+    // 这里显式声明，避免将来默认值变化时静默开放（升级指南
+    // v0.2.2-rc.2/connection-page-peer：注册现在接受 auth: anonymous|required|deny）。
     const exact = (path, handler, label) => {
       webCtx.effect(
-        () => webCtx.webServer.register({ kind: 'exact', path, handler }),
+        () => webCtx.webServer.register({ kind: 'exact', path, handler, auth: 'required' }),
         label,
       )
     }
     const prefix = (path, handler, label) => {
       webCtx.effect(
-        () => webCtx.webServer.register({ kind: 'prefix', path, handler }),
+        () => webCtx.webServer.register({ kind: 'prefix', path, handler, auth: 'required' }),
         label,
       )
     }
@@ -1339,4 +1356,3 @@ const OPS = {
   faction: (e, p) => e.factionDetail(pick(p, 'id', 'name', 'faction', 'query') || ''),
   factions: (e) => e.factionOverview(),
 }
-

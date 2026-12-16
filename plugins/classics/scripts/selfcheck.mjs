@@ -127,7 +127,8 @@ assert(!!pkg.dsh?.client?.platform, '声明 dsh.client.platform')
 assert(!pkg.private, '无 private 字段（否则不能发布）')
 
 const host = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8')
-assert(host.includes('requestRejection'), '路由接入访问检查')
+// 2026-12-16 DSH 0.3.0：路由声明 auth: required，认证由宿主 webserver/authorize 完成
+assert(host.includes("auth: 'required'"), '路由声明 auth: required')
 assert(host.includes("ctx.inject(['tools']"), '注册 Agent 工具')
 assert(host.includes("ctx.inject(['webServer'"), '注册 HTTP 路由')
 

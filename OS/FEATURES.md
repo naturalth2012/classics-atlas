@@ -13,7 +13,7 @@
 |---|---|---|---|
 | Agent 工具注册 | 10 个工具（search/detail/relation/timeline/graph/levels/journey/theme/meta/ask），**全部接受可选 `work` 参数**；面板与工具走同一 engine 聚合入口 | ✅ | G8 / G17 |
 | HTTP 路由 | **恒定 19 条**：1 条 `exact` 书架 + 18 条 `prefix` 操作路由（`/<op>/<work>`）。DSH 不支持 `:param`，故 op 段静态、work 段由 handler 切。不随书数增长 | ✅ | 实例 selfcheck |
-| 路由访问检查 | `ctx.connection.requestRejection`，未认证 401 / 跨站 403 | ✅ | — |
+| 路由访问检查 | DSH 0.3.0：路由声明 `auth: 'required'`，宿主 `webserver/authorize` 完成认证（未认证 401）；旧版 `requestRejection` 仅留兼容兜底 | ✅ | 实测未认证 curl 返回 401 |
 | 同源数据 | 面板与工具共用 engine，不可能「显示 A 答 B」 | ✅ | G8 |
 | 多书隔离 | 每本书一份 `createEngine(data)`，缓存于 `engines.js`。查三国不会命中西游记 | ✅ | 实例 selfcheck |
 | 实体解析统一 | `resolveId(kind,key)` 接受 id / 中文名 / 英文名 / 别名；所有入口共用 | ✅ | G19 |

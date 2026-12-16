@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.12：25 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.13：27 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（86 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（99 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g27-*.mjs            25 条门禁，各自独立
+│  │  └─ g1…g29-*.mjs            27 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 25 条
+node OS/gates/run.mjs                      # 全部 27 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -139,7 +139,7 @@ node OS/gates/extract-contract.mjs
 
 ## 5. 硬约束（违反必出问题）
 
-1. **路由必须做访问检查**。`webServer.register` 把原始 `IncomingMessage` 直接交给 handler，**不检查 cookie / Host / Origin**（其 `readResource` 注释原文："This method checks no cookie, Host, or Origin"）。`dsh web` 的 401 准入在 SPA fallback 里，而**命名路由的匹配优先于 fallback** —— 不做检查就等于把全量数据开放给任何本地进程与任何 `curl`。母版用 `ctx.connection.requestRejection`。（实测：中土图鉴 23 条路由缺此检查，对无浏览器头部的请求返回 200 全量数据。）
+1. **路由必须声明访问策略**（DSH 0.3.0 起）。`webServer.register` 的 `auth` 字段接受 `'anonymous' | 'required' | 'deny'`（或同步选择器），**默认 `'required'`**；宿主的 `webserver/authorize` 在 handler 之前完成认证，通过后把 `peer` 作为 handler 的第三个参数传入。母版显式写 `auth: 'required'`（不依赖默认值变化）。**旧 API `ctx.connection.requestRejection` 在 DSH 0.2.2-rc.2 已被移除**（升级指南：Use `admit` instead of `requestRejection`），不要再依赖它做准入；`makeGuard` 里只保留对旧版本 DSH 的兼容兜底。`auth: 'anonymous'` 只用于免凭据的资源/登录端点，`'deny'` 用于封禁路由。（实测：中土图鉴 23 条路由缺此检查，对无浏览器头部的请求返回 200 全量数据。）
 
 2. **面板与工具必须调同一批 engine 入口**。不是「差不多就行」——G8 会判。母版的做法是把分派集中到 `searchAny` / `detailAny` 聚合入口，让同源成为**结构事实**而非人工承诺。计算同理：面板的分析页与 `classics_compute` 工具都走 `engine.compute()`。
 
@@ -159,7 +159,7 @@ node OS/gates/extract-contract.mjs
 
 10. **不要给核心圈塞人**。进图谱（有 ≥1 条关系、非 `silent`）的人物数 ≤ 150（G5）。三国的正确做法是核心 120 进图谱、其余 1080 进名录（`silent: true`）。
 
-11. **`npm` 包名用 scoped + `publishConfig.access: public`**，否则市场读不到。`engines.dsh` 用运行版本作下界并带 prerelease 后缀（当前 `^0.2.3-alpha.2`），**不要用 `>=`**——它会接受 0.3.0，而 0.3 换 API 时这个声明拦不住任何东西。
+11. **`npm` 包名用 scoped + `publishConfig.access: public`**，否则市场读不到。`engines.dsh` 用**当前运行版本作下界并带 prerelease 后缀**（2026-12-16 起 `^0.3.0-rc.2`；DSH 运行版本用 `cordis_inspect Runtime.getVersion` 查，不要从 profile 的 node_modules 猜），**不要用裸 `>=`**——那会接受 0.4.0，而 0.4 换 API 时声明拦不住。`^0.3.0-rc.2` 等价 `>=0.3.0-rc.2 <0.4.0-0`：接受 0.3.0-rc.2 及后续 0.3.x，拒绝 0.4。升级大版本时同步改这里与 `_template/package.json`（走母版盖章+刷新）。
 
 12. **`plugin_manager` 会改 profile**。`install_bundle` / `remove_bundle` / `set_plugin` 影响该 profile 下**全部会话**，执行前必须用户确认。
 
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 25 条门禁速查
+## 6. 27 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -196,8 +196,10 @@ node OS/gates/extract-contract.mjs
 | **G25** | 关卡字段实质内容 | `scene` 不得等于 `title`、`desc` 不得等于 `insight`（占比 ≤10%） | 字段填了但都是占位，81 关看起来完整实为 61 关空壳 |
 | **G26** | 同类别同名实体 | 同作品同类别内 `name`/`title`/`term` 不得重复 | 同一实体被建了两个 id，G3 看不到（两个 id 都唯一） |
 | **G27** | 面板交互密度下限 | 交互元素 ≥40、输入控件 ≥9、CSS 规则 ≥100；三态齐全；有抽屉+Esc；有 focus-visible 与 prefers-reduced-motion | 数据全对但页面只能看不能操作（本项目「合法但不正确」第三次） |
+| **G28** | 引用字段语义唯一性 | 同一引用字段跨作品必须解析到同一实体类别 | 字段名相同但含义分裂（已抓 3 次） |
+| **G29** | 数据可加载性 | 登记作品的 dataModules 必须存在、可 import、导出非空 | 数据语法损坏时其余门禁静默跳过，假绿 |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 25 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 27 条必须能同时通过同一份完整 fixture**。
 
 > **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 86 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 

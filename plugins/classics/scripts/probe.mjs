@@ -49,7 +49,8 @@ ok(/aria-selected/.test(client), '标签有 aria-selected')
 
 // ── 宿主半部 ──────────────────────────────────────────────
 ok(/export function apply\(ctx/.test(host), 'index.js 导出 apply(ctx)（Host 侧是 ESM，正确）')
-ok(host.includes('requestRejection'), '路由接入访问检查')
+// 2026-12-16 DSH 0.3.0：路由声明 auth: required，认证由宿主 webserver/authorize 完成
+ok(host.includes("auth: 'required'"), '路由声明 auth: required')
 ok(/ctx\.inject\(\['tools'\]/.test(host), '注册 Agent 工具')
 ok(/ctx\.inject\(\['webServer'/.test(host), '注册 HTTP 路由')
 

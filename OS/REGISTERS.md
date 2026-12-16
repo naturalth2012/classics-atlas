@@ -37,7 +37,7 @@
 | T-6 | `EDITION_FREE` 与契约同步靠人守，无机器判据 | 错配会重新制造 G2×G6 死锁 | 加一条「两处集合相等」的自检（需 G6 反读契约） | 🟡 建议 |
 | T-7 | 缺字段消费点门禁（如 `tier` 无人读） | 装饰性字段泛滥，读者/作者误解 | 新增 G19：数据字段若在 engine/index/spoiler 零消费点 → WARN | 🔵 待实施 |
 | T-9 | **「契约形态/入口一致性无人校验」是反复出现的缺陷族（已 6 次）**：`tier` 无消费点（T-1）、`input` vs `parameters`（R-1b）、client `export function apply`（T-2）、`ask` 正则不处理标点（R-1c）、`relationPath` 只认 id（R-1d）、`resolveId` 的 `kind` 传单数致静默失效（R-1e） | 每次都要等真实运行才暴露；第 6 次尤其危险——**代码看起来完全正确，只有实际调用才暴露**（`INDEX["character"]` 为 undefined 就 return 原值） | 已立 **G16/G17/G19**；G19 覆盖「引擎入口的 id/姓名/别名一致性」。**仍缺 G20（字段消费点）**，`tier` 仍是装饰字段 | 🟡 G19 已落地，G20 待补 |
-| T-8 | 中土图鉴 23 条路由缺 `ctx.connection.requestRejection` | 独立安全问题，与系列 OS 无关 | 作为独立修复项，不塞进系列门禁 | ⚪ 范围外 |
+| T-8 | 中土图鉴 23 条路由缺访问策略（`auth` 声明） | 独立安全问题，与系列 OS 无关 | 作为独立修复项，不塞进系列门禁；DSH 0.3.0 路由默认 `auth: 'required'`，旧 `requestRejection` 已移除 | ⚪ 范围外 |
 
 ---
 

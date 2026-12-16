@@ -51,6 +51,9 @@
 | [0042](0042-graph-alignment.md) | P7 图谱 tab 对齐三体：中文图例 + 540px + 悬停卡 | 已采纳 | 2026-12-09 |
 | [0043](0043-ui-patterns-from-atlases.md) | P8 吸收三体/中土六项：时间轴竖轨+tab图标分组+导语+搜索+焦点+hash | 已采纳 | 2026-12-09 |
 | [0044](0044-white-screen-hooks.md) | 事故复盘：hash effect 写在骨架屏 return 后导致白屏 + hooks 顺序探针 | 已采纳 | 2026-12-09 |
+| [0045](0045-g26-quotes-and-near-titles.md) | G26 扩展到名句与近似标题 | 已采纳 | 2026-12-09 |
+| [0046](0046-g29-data-loadability.md) | G29 数据可加载性门禁 | 已采纳 | 2026-12-10 |
+| [0047](0047-dsh-0.3.0-adaptation.md) | 适配 DSH 0.3.0：engines.dsh 升级 + 路由 auth 策略迁移 | 已采纳 | 2026-12-16 |
 
 ## 2. 何时必须写 ADR
 
