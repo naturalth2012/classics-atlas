@@ -43,6 +43,8 @@ export const BOOKS = [
   {
     id: 'xiyouji',
     title: '西游记',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'xiyouji',
     titleEn: 'Journey to the West',
     dynasty: '明',
     paradigm: 'task-chain',
@@ -59,6 +61,8 @@ export const BOOKS = [
   {
     id: 'sanguo',
     title: '三国演义',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'sanguo',
     titleEn: 'Romance of the Three Kingdoms',
     dynasty: '明',
     paradigm: 'faction-chronicle',
@@ -86,6 +90,8 @@ export const BOOKS = [
   {
     id: 'shanhaijing',
     title: '山海经',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'shanhaijing',
     titleEn: 'Classic of Mountains and Seas',
     dynasty: '先秦',
     paradigm: 'gazetteer',
@@ -97,6 +103,8 @@ export const BOOKS = [
   {
     id: 'shuihu',
     title: '水浒传',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'shuihu',
     titleEn: 'Water Margin',
     dynasty: '明',
     paradigm: 'relation-community',
@@ -108,6 +116,8 @@ export const BOOKS = [
   {
     id: 'hongloumeng',
     title: '红楼梦',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'hongloumeng',
     titleEn: 'Dream of the Red Chamber',
     dynasty: '清',
     paradigm: 'relation-community',
@@ -122,6 +132,8 @@ export const BOOKS = [
   {
     id: 'liaozhai',
     title: '聊斋志异',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'liaozhai',
     titleEn: 'Strange Tales from a Chinese Studio',
     dynasty: '清',
     paradigm: 'anthology',
@@ -133,6 +145,8 @@ export const BOOKS = [
   {
     id: 'jinpingmei',
     title: '金瓶梅',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'jinpingmei',
     titleEn: 'The Plum in the Golden Vase',
     dynasty: '明',
     paradigm: 'relation-community',
@@ -144,6 +158,8 @@ export const BOOKS = [
   {
     id: 'rulinsh',
     title: '儒林外史',
+    // 程序化 SVG 封面 key，对应 client.js 的 COVERS 表（2026-12-16）
+    cover: 'rulinsh',
     titleEn: 'The Scholars',
     dynasty: '清',
     paradigm: 'anthology',

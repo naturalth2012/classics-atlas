@@ -126,7 +126,20 @@ DSH 运行时升到 **0.3.0-rc.2**（`cordis_inspect Runtime.getVersion` 实测�
 
 **踩坑记录**：探针脚手架按注册顺序命中路由，被 `/ai-history` 抢走 `/ai-history-delete`——DSH 真实语义是最长前缀优先，改后全过（同坑二踩，P9 的 /ask vs /ask-ai 同源）。
 
----------
+
+### 2026-12-16 · 每本书程序化 SVG 封面
+
+用户问「能否给每本书找一个合适的封面？」——先做可行性分析（[ADR-0053](adr/0053-book-covers.md)），排除网络图片（泄露 IP/离线不可用）、公有领域插图（来源核对工作量大）、AI 生成（不可复现），选 **8 张程序化 SVG**（原创无版权、离线、可审查）。
+
+**技术取舍**：DSH 支持 `require.asset()` 但内容修订版路径需构建工具生成（我们是**无构建手写 bundle**）；G12 会扫含 CJK 的字面量——封面必须**纯图形无文字**。最终用 **data URI 内联**在 client.js 的 `COVERS` 表（8 张共 9.5KB，无 CSP 外链问题）。
+
+**改动**：client.js 加 COVERS + 书架卡片左侧 52×73 竖版缩略图（装饰性 alt=''）；catalog.js 8 本加 `cover` key（CONTENT 白名单，refresh 不覆盖）；/catalog 两分支透传 cover。
+
+**验证**：`_verify-covers.mjs` 8 张全部结构合规（viewBox/尺寸/无 text/script/≥3 图形元素/无 CJK），生成浏览器预览 `progress/reports/covers-preview.html`；/catalog 实测 8 本 cover 正确；门禁 27 PASS、selftest 99/99、selfcheck 673/0、probe 44/0。
+
+**限制**：真实浏览器视觉未验证（边界 23）——手绘观感、窄屏排版需用户确认。
+
+------------
 
 ## 已完成
 

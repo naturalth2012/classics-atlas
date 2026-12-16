@@ -59,6 +59,7 @@
 | [0050](0050-reasoning-display.md) | 显示模型思考过程（reasoning-delta + 折叠面板 + 思考强度） | 已采纳 | 2026-12-16 |
 | [0051](0051-ai-material-depth.md) | AI 对比阅读素材厚度修复（六项：details/relations/事件/差异/名句/passages/互指边/对比增强/透明化） | 已采纳 | 2026-12-16 |
 | [0052](0052-history-delete.md) | 对比阅读历史删除（单条+清空本书，双击确认+aiCurrent 连带清理） | 已采纳 | 2026-12-16 |
+| [0053](0053-book-covers.md) | 每本书程序化 SVG 封面（8 张 data URI + 书架缩略图） | 已采纳 | 2026-12-16 |
 
 ## 2. 何时必须写 ADR
 
