@@ -153,6 +153,50 @@ const rate = (unv.length / all.length) * 100
 check('未核率 < 10%', rate < 10, `${unv.length}/${all.length} = ${rate.toFixed(1)}%`)
 if (unv.length) console.log(`     未核: ${unv.map((x) => x.id).join(', ')}`)
 
+// ── 10. 2026-12-16 修复的缺陷回归 ──
+console.log('\n【10】works 引用 / factionLabel / 事件关联 / 议题术语富集')
+
+// D1: characters[].works 的对象键必须都是真实 WORKS id（G4 不查对象键，这里补）
+const badWorkKeys = []
+for (const c of m.CHARACTERS) {
+  for (const k of Object.keys(c.works || {})) if (!workIds.has(k)) badWorkKeys.push(c.id + ':' + k)
+}
+check('人物 works 对象键都是真实版本 id', badWorkKeys.length === 0,
+  badWorkKeys.length ? badWorkKeys.slice(0, 5).join(', ') + ` 等 ${badWorkKeys.length} 处` : '全部可解析')
+
+// D2: factionLabel 必须与 FACTIONS 中该 id 的 name 一致
+const facName = new Map(m.FACTIONS.map((f) => [f.id, f.name]))
+const badLabels = m.CHARACTERS.filter((c) => facName.get(c.faction) !== c.factionLabel)
+check('人物 factionLabel 与势力名一致', badLabels.length === 0,
+  badLabels.map((c) => c.name + ':' + c.factionLabel).join(', '))
+
+// D3: order 必须与回目单调（回目号从 title 中抽取首个数字）
+const huiOf = (e) => { const mm = String(e.year || '').match(/(\d+)/); return mm ? Number(mm[1]) : null }
+const byOrder = [...m.EVENTS].sort((a, b) => a.order - b.order)
+let inversions = 0
+for (let i = 1; i < byOrder.length; i++) {
+  const a = huiOf(byOrder[i - 1]), b = huiOf(byOrder[i])
+  if (a !== null && b !== null && b < a) inversions++
+}
+check('事件 order 与回目单调', inversions === 0, `${inversions} 处倒挂`)
+
+// 内容缺口补齐
+const withPlace = m.EVENTS.filter((e) => e.place)
+check('事件挂了 place', withPlace.length >= 12, `${withPlace.length}/${m.EVENTS.length}`)
+const badPlace = withPlace.filter((e) => !placeIds.has(e.place))
+check('事件 place 都可解析', badPlace.length === 0, badPlace.map((e) => e.id + ':' + e.place).join(', '))
+const withCause = m.EVENTS.filter((e) => e.cause)
+check('事件挂了 cause', withCause.length >= 2, `${withCause.length} 条`)
+const badCause = withCause.filter((e) => !m.EVENTS.some((x) => x.id === e.cause))
+check('事件 cause 都可解析', badCause.length === 0, badCause.map((e) => e.id + ':' + e.cause).join(', '))
+check('地点都标了 faction', m.PLACES.every((p) => declared.has(p.faction)), `${m.PLACES.filter((p) => p.faction).length}/${m.PLACES.length}`)
+check('议题都有 discussion', m.THEMES.every((t) => t.discussion && t.discussion.length > 20), `${m.THEMES.filter((t) => t.discussion).length}/${m.THEMES.length}`)
+check('议题都有 relatedCharacters', m.THEMES.every((t) => (t.relatedCharacters || []).length > 0), `${m.THEMES.filter((t) => (t.relatedCharacters || []).length).length}/${m.THEMES.length}`)
+const relTermChars = m.GLOSSARY.filter((g) => (g.relatedCharacters || []).length)
+check('术语有 relatedCharacters', relTermChars.length >= 12, `${relTermChars.length}/${m.GLOSSARY.length}`)
+const badGlossChar = relTermChars.flatMap((g) => g.relatedCharacters.filter((c) => !charIds.has(c)))
+check('术语 relatedCharacters 都可解析', badGlossChar.length === 0, badGlossChar.join(', '))
+
 console.log(`\n${'═'.repeat(50)}`)
 console.log(`${pass} 项通过，${fail} 项失败`)
 process.exit(fail ? 1 : 0)

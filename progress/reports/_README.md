@@ -19,6 +19,9 @@
 | **`_verify-g4-foreignkeys.mjs`** | **G4 对外键字段的实际覆盖（真跑，不靠正则猜）** | `node progress/reports/_verify-g4-foreignkeys.mjs` |
 | **`_measure-tool-schema.mjs`** | 工具 schema 的 token 开销（从 cordis_inspect spill 文件量） | `node progress/reports/_measure-tool-schema.mjs` |
 | **`_measure-form-scale.mjs`** | **当前形态离「几十本」红线还有多远**（ROADMAP 触发点用它判） | `node progress/reports/_measure-form-scale.mjs` |
+| **`_verify-cause-direction.mjs`** | **事件 `cause` 是否指向更早事件**（悬空/自指/倒置；倒置只 WARN，因 order 是叙事顺序） | `node progress/reports/_verify-cause-direction.mjs` |
+| **`_verify-level-fields.mjs`** | **关卡 scene/desc/insight 是否各司其职**（用二元组重合率抓「换说法复述」） | `node progress/reports/_verify-level-fields.mjs` |
+| **`_verify-iter-fields.mjs`** | **`levels.map((l) => l.xxx)` 这类迭代变量读的字段是否真实存在**（G21 的盲区：它只查 `data.*`） | `node progress/reports/_verify-iter-fields.mjs` |
 
 ## 用法约定
 
@@ -26,6 +29,21 @@
   单门禁的 selftest 无法证明「多门禁同时成立」（见 ADR-0009）。
 - `_simulate-enforce.mjs` 的产出**绝大多数是「口径不同」而非缺陷**，判读前先看它的「根因归并」段。
 - 新增探针请以 `_` 开头，并在此表登记。
+
+## 已知假失败（2026-12-16 全量探针扫描）
+
+以下 4 个探针**当前恒定失败，但不是数据回归**，是断言没跟上其它会话的内容变更
+（边界 52「契约/内容改了，探针没跟」的又一处实证）。判读全量探针结果时请跳过，或先把断言更新到实测值：
+
+| 探针 | 过时断言 | 实测 | 根因 |
+|---|---|---|---|
+| `_verify-p0p3.mjs` | 「西游 0 条议题」 | 4 条 | 12-12 补了西游 THEMES |
+| `_verify-p2-passages.mjs` | 「多数 passage verbatim」 | 3/15 | 12-12 把未核段落降级为 `verbatim:false` |
+| `_verify-p2c.mjs` | 「三国 12 条因果边」 | 32 条 | 12-09 扩了三国 cause |
+| `_verify-quiz.mjs` | 「生成 12 题」 | 16 题 | 测验题集扩充 |
+
+**这些不属于红楼梦 2026-12-16 完善的范围**，未在本轮修改——改它们会扩大范围且有掩盖真回归的风险。
+真正的回归防线是门禁 27 条 + `selfcheck` + `probe` + `_verify-hlm`（本轮 47 项）。
 
 ## 历史
 

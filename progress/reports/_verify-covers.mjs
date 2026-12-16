@@ -1,5 +1,16 @@
 import fs from 'node:fs'
-const covers = JSON.parse(fs.readFileSync('D:/DeepSeekBook/progress/reports/_covers.json', 'utf8'))
+// 2026-12-16：从 client.js 的 COVERS 表直接解析 data URI（不再依赖中间产物
+// _covers.json）——验证的是「真正嵌入面板的封面」，比读生成中间文件更可靠。
+const cl = fs.readFileSync('D:/DeepSeekBook/plugins/classics/client.js', 'utf8')
+const covers = {}
+for (const m of cl.matchAll(/^\s*(xiyouji|sanguo|shuihu|hongloumeng|shanhaijing|liaozhai|jinpingmei|rulinsh): '(data:image\/svg\+xml,[^']+)'/gm)) {
+  covers[m[1]] = m[2]
+}
+const idsExpected = ['xiyouji', 'sanguo', 'shuihu', 'hongloumeng', 'shanhaijing', 'liaozhai', 'jinpingmei', 'rulinsh']
+const allEmbedded = idsExpected.every((id) => !!covers[id])
+console.log('═══ COVERS 表嵌入检查 ═══')
+console.log('  已嵌入: ' + Object.keys(covers).length + '/8  ' + (allEmbedded ? '✓' : '✗'))
+if (!allEmbedded) process.exit(1)
 let html = `<!doctype html><html><head><meta charset="utf-8"><title>名著封面预览</title>
 <style>body{font-family:system-ui;background:#f5f5f5;padding:24px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:900px}.card{background:#fff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 2px 8px #0001}.card img{width:100px;height:140px;border-radius:6px}.card h4{margin:8px 0 0;font-size:14px}</style></head><body>
 <h2>8 本名著程序化 SVG 封面预览</h2><div class="grid">`
