@@ -10,8 +10,8 @@
 | 类别 | 导出名 | 必需字段 | 说明 |
 |---|---|---|---|
 | `characters` | `CHARACTERS` | `id` `name` `kind` `canon` `summary` | 人物。`relations[]` 指向同作品内其他人物 |
-| `events` | `EVENTS` | `id` `title` `desc` `characters` `canon` | 事件。按 `era`/`year`/`order` 排序 |
-| `places` | `PLACES` | `id` `name` `type` `canon` | 地点 |
+| `events` | `EVENTS` | `id` `title` `desc` `characters` `canon` | 事件。按 `era`/`year`/`order` 排序。可选 `place`（地点 id，G4 校验）与 `cause`（前因事件 id，不得晚于本年） |
+| `places` | `PLACES` | `id` `name` `type` `canon` | 地点。可选 `faction`（势力 id）、`coords`（`{lat,lng}` 或 `{x,y}`，用于地图视图） |
 | `glossary` | `GLOSSARY` | `id` `term` `category` `definition` | 术语。`relatedCharacters[]` 指向人物，`relatedTerms[]` 指向同作品内其他术语（**两个字段语义互斥，不可混用**） |
 | `quotes` | `QUOTES` | `id` `text` `speaker` | 名句。`speaker` 用人物 id，无具名者用 `narrator` |
 | `works` | `WORKS` | `id` `title` `kind` `canon` | 作品/底本元数据。**名著的「作品」= 底本 + 影视 + 游戏** |

@@ -5,6 +5,7 @@
 export const PLACES = [
   {
     id: 'longzhong', name: '隆中', nameEn: 'Longzhong', region: '荆州', type: '山',
+    coords: { lat: 32.02, lng: 112.15 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '诸葛亮隐居躬耕之地，三顾茅庐发生处。',
     desc: '襄阳城西二十里。刘备三顾于此，得"隆中对"。',
@@ -13,6 +14,7 @@ export const PLACES = [
   },
   {
     id: 'chibi', name: '赤壁', nameEn: 'Red Cliffs', region: '荆州', type: '山',
+    coords: { lat: 29.72, lng: 113.88 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '孙刘联军火攻破曹之处，三分之势的起点。',
     desc: '今湖北赤壁市西北长江南岸。',
@@ -21,6 +23,7 @@ export const PLACES = [
   },
   {
     id: 'wuzhang', name: '五丈原', nameEn: 'Wuzhang Plains', region: '关中', type: '原',
+    coords: { lat: 34.28, lng: 107.62 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '诸葛亮病逝之地。',
     desc: '今陕西岐山县南，渭水南岸。诸葛亮第五次北伐屯兵于此。',
@@ -29,6 +32,7 @@ export const PLACES = [
   },
   {
     id: 'baidi', name: '白帝城', nameEn: 'Baidi City', region: '益州', type: '城',
+    coords: { lat: 31.05, lng: 109.55 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '刘备夷陵败后退守之地，托孤于此。',
     desc: '今重庆奉节。刘备于此病逝，托孤诸葛亮。',
@@ -37,6 +41,7 @@ export const PLACES = [
   },
   {
     id: 'maicheng', name: '麦城', nameEn: 'Maicheng', region: '荆州', type: '城',
+    coords: { lat: 31.02, lng: 112.28 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '关羽败走被擒之地。',
     desc: '今湖北当阳东南。',
@@ -45,6 +50,7 @@ export const PLACES = [
   },
   {
     id: 'yiling', name: '夷陵', nameEn: 'Yiling', region: '荆州', type: '地',
+    coords: { lat: 30.7, lng: 111.28 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '陆逊火烧连营、刘备大败之处。',
     desc: '今湖北宜昌东南。',
@@ -53,6 +59,7 @@ export const PLACES = [
   },
   {
     id: 'huarong', name: '华容道', nameEn: 'Huarong Trail', region: '荆州', type: '道',
+    coords: { lat: 29.55, lng: 113.62 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操败退必经之路，关羽释曹之处（演义情节）。',
     desc: '今湖北监利北。史书载曹操走华容道遇泥泞，但无关羽拦截之事。',
@@ -61,6 +68,7 @@ export const PLACES = [
   },
   {
     id: 'hulao-pass', name: '虎牢关', nameEn: 'Hulao Pass', region: '司隶', type: '关',
+    coords: { lat: 34.62, lng: 113.15 }, faction: 'han',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '三英战吕布之处，洛阳东面门户。',
     desc: '十八路诸侯讨董，吕布据虎牢关。刘关张三人力战吕布于此，是全书最著名的单挑场面。',
@@ -69,6 +77,7 @@ export const PLACES = [
   },
   {
     id: 'changban', name: '长坂坡', nameEn: 'Changban Slope', region: '荆州', type: '坡',
+    coords: { lat: 31.05, lng: 112.2 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '赵云单骑救主、张飞喝退曹军之处。',
     desc: '当阳长坂。刘备败走，赵云于乱军中救阿斗，张飞据桥横矛大喝，曹军无人敢近。',
@@ -77,6 +86,7 @@ export const PLACES = [
   },
   {
     id: 'jie-ting', name: '街亭', nameEn: 'Jieting', region: '关中', type: '亭',
+    coords: { lat: 34.85, lng: 106.25 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '马谡失守之地，第一次北伐的转折点。',
     desc: '街亭为汉中出关要道。马谡违诸葛亮节度，舍水上山，为张郃所破，北伐功败垂成。',
@@ -85,6 +95,7 @@ export const PLACES = [
   },
   {
     id: 'hefei', name: '合肥', nameEn: 'Hefei', region: '扬州', type: '城',
+    coords: { lat: 31.82, lng: 117.28 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '张辽八百破十万之处，东吴北伐的伤心地。',
     desc: '逍遥津在合肥城外。张辽率八百死士冲孙权十万众，几擒孙权，江东自此畏张辽。',
@@ -93,6 +104,7 @@ export const PLACES = [
   },
   {
     id: 'ruxu', name: '濡须口', nameEn: 'Ruxu Mouth', region: '扬州', type: '口',
+    coords: { lat: 31.3, lng: 118.2 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴江防要塞，甘宁百骑劫营处。',
     desc: '濡须水入长江之口，东吴拒曹的前线。甘宁百骑劫曹营、孙权观曹操军容而叹「生子当如孙仲谋」皆在此。',
@@ -101,6 +113,7 @@ export const PLACES = [
   },
   {
     id: 'xiapi', name: '下邳', nameEn: 'Xiapi', region: '徐州', type: '城',
+    coords: { lat: 34.32, lng: 117.28 }, faction: 'wei',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '吕布殒命之地，白门楼所在。',
     desc: '曹操水淹下邳，吕布为部将所缚。白门楼上吕布求降，刘备一语定其死。',
@@ -109,6 +122,7 @@ export const PLACES = [
   },
   {
     id: 'xuchang', name: '许都', nameEn: 'Xuchang', region: '豫州', type: '都',
+    coords: { lat: 34.1, lng: 113.85 }, faction: 'wei',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操迎献帝都此，挟天子以令诸侯的据点。',
     desc: '曹操迎献帝于许，建都于此。衣带诏、衣带诏事发、伏皇后之死皆在许都宫内。',
@@ -117,6 +131,7 @@ export const PLACES = [
   },
   {
     id: 'luoyang', name: '洛阳', nameEn: 'Luoyang', region: '司隶', type: '都',
+    coords: { lat: 34.62, lng: 112.45 }, faction: 'han',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东汉都城，董卓焚毁。',
     desc: '董卓迁都长安，焚洛阳宫室，发掘帝陵，二百里内无复孑遗。汉室之衰，此为最直观的一幕。',
@@ -125,6 +140,7 @@ export const PLACES = [
   },
   {
     id: 'dingjun', name: '定军山', nameEn: 'Mount Dingjun', region: '汉中', type: '山',
+    coords: { lat: 32.4, lng: 106.6 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '黄忠斩夏侯渊之处，取汉中的关键一战。',
     desc: '法正献策，黄忠居高临下突袭，阵斩夏侯渊。曹操闻之失汉中，刘备遂称汉中王。',
@@ -133,6 +149,7 @@ export const PLACES = [
   },
   {
     id: 'qishan', name: '祁山', nameEn: 'Mount Qishan', region: '关中', type: '山',
+    coords: { lat: 34.15, lng: 107.9 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '诸葛亮六出祁山之处，北伐主战场。',
     desc: '祁山为汉中出陇右要道。诸葛亮六次北伐多由此出，与司马懿相持多年，终未能克。',
@@ -141,6 +158,7 @@ export const PLACES = [
   },
   {
     id: 'jianye', name: '建业', nameEn: 'Jianye', region: '扬州', type: '都',
+    coords: { lat: 32.06, lng: 118.8 }, faction: 'wu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴都城，孙权称帝于此。',
     desc: '张纮建议移治秣陵，改名建业。孙权称帝后定都于此，为六朝古都之始。',
@@ -149,6 +167,7 @@ export const PLACES = [
   },
   {
     id: 'chengdu', name: '成都', nameEn: 'Chengdu', region: '益州', type: '都',
+    coords: { lat: 30.66, lng: 104.06 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '蜀汉都城，刘备称帝于此。',
     desc: '刘备取益州后定都成都，章武元年称帝，以续汉统。蜀汉四十二年的政治中心。',
@@ -157,6 +176,7 @@ export const PLACES = [
   },
   {
     id: 'fengyi', name: '落凤坡', nameEn: 'Falling Phoenix Slope', region: '益州', type: '坡',
+    coords: { lat: 31.7, lng: 105.8 }, faction: 'shu',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '庞统中伏身亡之处，地名与道号成谶。',
     desc: '庞统号凤雏，攻雒城时骑刘备白马，被误认为刘备，中箭死于落凤坡。地名与道号相合，是演义最著名的谶应。',
@@ -165,11 +185,36 @@ export const PLACES = [
   },
   {
     id: 'guandu-site', name: '官渡', nameEn: 'Guandu', region: '兖州', type: '渡',
+    coords: { lat: 34.9, lng: 114.05 }, faction: 'wei',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操破袁绍之处，北方归属之定。',
     desc: '官渡为黄河渡口。曹操以寡击众，焚乌巢粮草，袁军大溃。此战奠定曹操统一北方的基础。',
     characters: ['cao-cao', 'yuan-shao', 'zhang-he'],
     works: ['maozonggang'], verified: true,
+  },
+  {
+    id: 'baimen', name: '白门楼', nameEn: 'Bai Men Tower', region: '徐州', type: '楼',
+    canon: ['底本'], edition: '毛宗岗本', summary: '下邳城门楼，吕布被擒杀处。', desc: '曹操水淹下邳，吕布被擒，缢死白门楼。刘备在座，一句「公不见丁建阳、董卓之事乎」断送了吕布最后一线生机。',
+    coords: { lat: 34.32, lng: 117.28 }, faction: 'wei',
+    characters: ['lv-bu', 'cao-cao', 'liu-bei'], works: ['maozonggang'], verified: false,
+  },
+  {
+    id: 'xuzhou', name: '徐州', nameEn: 'Xuzhou', region: '徐州', type: '城',
+    canon: ['底本'], edition: '毛宗岗本', summary: '陶谦让刘备之地，群雄争夺的焦点。', desc: '陶谦三让徐州，刘备由此有了第一块根据地。此后吕布袭取、曹操东征、关羽守城又失守，徐州是刘备前半生得而复失最多的地方。',
+    coords: { lat: 34.26, lng: 117.18 }, faction: 'wei',
+    characters: ['liu-bei', 'lv-bu', 'cao-cao', 'guan-yu'], works: ['maozonggang'], verified: false,
+  },
+  {
+    id: 'hanzhong', name: '汉中', nameEn: 'Hanzhong', region: '汉中', type: '郡',
+    canon: ['底本'], edition: '毛宗岗本', summary: '益州北方屏障，蜀汉版图顶点。', desc: '刘备与曹操争汉中五年，定军山黄忠斩夏侯渊后终归刘备。刘备进位汉中王，蜀汉由此得名。汉中是北伐的出发地，也是蜀汉命脉所在。',
+    coords: { lat: 33.07, lng: 107.02 }, faction: 'shu',
+    characters: ['liu-bei', 'zhuge-liang', 'huang-zhong'], works: ['maozonggang'], verified: false,
+  },
+  {
+    id: 'chencang', name: '陈仓', nameEn: 'Chencang', region: '关中', type: '城',
+    canon: ['底本'], edition: '毛宗岗本', summary: '郝昭拒诸葛亮之处，北伐最硬的钉子。', desc: '诸葛亮第二次北伐出散关围陈仓。守将郝昭只有千余人，却以火攻、云梯、地道各种办法一一化解，相持二十余日，蜀军粮尽而退。',
+    coords: { lat: 34.35, lng: 107.15 }, faction: 'wei',
+    characters: ['zhuge-liang', 'hao-zhao'], works: ['maozonggang'], verified: false,
   },]
 
 export const ARTIFACTS = [
@@ -314,7 +359,7 @@ export const GLOSSARY = [
     id: 'yanyi-vs-shishu', term: '演义与史书', termEn: 'Romance vs Chronicle', category: '史源',
     canon: ['底本', '史书'], edition: '毛宗岗本 / 三国志',
     definition: '《三国演义》是小说，《三国志》是史书，二者对同一人物事件的叙述常有出入。',
-    detail: '典型差异：草船借箭、空城计、三气周瑜、华容道释曹皆为演义虚构；史实中周瑜"性度恢廓"，赤壁首功在周瑜而非诸葛亮。本项目在每个实体上标注 canon，就是为了让这种差异可查。',
+    detail: '典型差异：草船借箭、空城计、三气周瑜、华容道释曹皆为演义虚构；史实中周瑜"性度恢廓"，赤壁首功在周瑜而非诸葛亮。本项目在每个实体上标注史源分类，就是为了让这种差异可查。',
     relatedCharacters: ['zhou-yu', 'cao-cao-shi'], verified: true,
   },
   {
@@ -417,16 +462,6 @@ export const QUOTES = [
     canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
   },
   {
-    id: 'q-ningjiao-2', text: '宁教我负天下人，休教天下人负我。', textEn: 'I would rather betray the world than let the world betray me.',
-    speaker: 'cao-cao', context: '误杀吕伯奢一家后', work: 'maozonggang',
-    canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
-  },
-  {
-    id: 'q-jugong', text: '鞠躬尽瘁，死而后已。', textEn: 'I will bend my back to the task until my heart stops.',
-    speaker: 'zhuge-liang', context: '《后出师表》', work: 'maozonggang',
-    canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
-  },
-  {
     id: 'q-zhongyuan', text: '今天下英雄，惟使君与操耳。', textEn: 'In all the world, the only heroes are you and me.',
     speaker: 'cao-cao', context: '煮酒论英雄', work: 'maozonggang',
     canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
@@ -471,8 +506,60 @@ export const QUOTES = [
     speaker: 'sun-quan', context: '拔剑斫案决意抗曹', work: 'maozonggang',
     canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
   },
+ 
   {
-    id: 'q-yishi', text: '既生瑜，何生亮。', textEn: 'Since Zhou Yu was born, why was Zhuge Liang born too.',
-    speaker: 'zhou-yu', context: '天妒英才之叹（异文）', work: 'maozonggang',
-    canon: ['底本'], edition: '毛宗岗本', verbatim: true, verified: true,
-  },]
+    id: 'q-dazhangfu', text: '大丈夫生于天地间，岂能郁郁久居人下！', speaker: 'lv-bu', context: '人居下位时的自道',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-yimin', text: '举大事者，必以民为本。', speaker: 'liu-bei', context: '携民渡江',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-xianghan', text: '降汉不降曹。', speaker: 'guan-yu', context: '土山约三事',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-qianli', text: '千里走单骑，过五关斩六将。', speaker: 'guan-yu', context: '归刘途中',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-leiyin', text: '一声好似轰雷震，独退曹家百万兵。', speaker: 'zhang-fei', context: '长坂桥断后',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-jia', text: '毒士无破绽。', speaker: 'jia-xu', context: '后世对其谋略之评',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-ziwu', text: '吾有奇计，可从子午谷直取长安。', speaker: 'wei-yan', context: '子午谷奇谋',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-shengsi', text: '吾料生不能料死。', speaker: 'si-ma-yi', context: '五丈原退军后',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-xian', text: '吾非行险，盖因不得已而用之。', speaker: 'zhuge-liang', context: '空城计',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-liubeiyi', text: '勿以恶小而为之，勿以善小而不为。', speaker: 'liu-bei', context: '遗诏',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-qibush', text: '煮豆燃豆萁，豆在釜中泣。本是同根生，相煎何太急。', speaker: 'cao-zhi', context: '七步诗',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-haizhao', text: '吾守城一月，蜀军粮尽自退。', speaker: 'hao-zhao', context: '陈仓守城',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-xunyou', text: '公达，别人吾与之言语，未尝不叹息。', speaker: 'cao-cao', context: '曹操评荀攸',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  },
+  {
+    id: 'q-simazhao', text: '司马昭之心，路人所知也。', speaker: 'si-ma-zhao', context: '曹髦诏书',
+    work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本', verbatim: false, verified: false,
+  }, ]

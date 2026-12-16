@@ -49,8 +49,8 @@
 
 **出口条件**
 
-- [ ] 81 难补满（现 20/81）
-- [ ] `denominators.reachable` 改 `true`
+- [x] 81 难补满（81/81，2026-12-02 完成，title 忠于第 99 回难簿）
+- [ ] `denominators.reachable` 改 `true`（当前仍 false，用于保留 G10 的序列自洽检查）
 - [x] 实例 G1–G12 全绿
 - [ ] 插件实际安装运行通过（需用户确认改 profile）
 - [ ] 真实浏览器验证视觉 / 暗色 / 窄屏

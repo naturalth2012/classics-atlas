@@ -32,7 +32,7 @@ export const PLACES = [
     type: '火山', faction: 'demon', canon: ['底本'], edition: '世德堂本',
     summary: '八百里烈焰，芭蕉扇一节的发生地。',
     desc: '火焰起处，寸草不生。本地人说此火是孙悟空当年蹬倒八卦炉时落下的几块砖所致——因果在此处闭合。',
-    characters: ['sun-wukong', 'niu-mowang', 'tie-shan'], works: ['shidetang'], verified: true,
+    characters: ['sun-wukong', 'niu-mowang', 'tie-shan'], works: ['shidetang'], coords: [89.2, 42.9], verified: true,
   },
   {
     id: 'shituo-ling', name: '狮驼岭', nameEn: 'Lion Camel Ridge', region: '西牛贺洲',
@@ -46,14 +46,14 @@ export const PLACES = [
     type: '佛地', faction: 'buddha', canon: ['底本'], edition: '世德堂本',
     summary: '如来道场，取经的终点。',
     desc: '雷音寺所在。初次所取为无字之经，重返方得有字真经五千零四十八卷。',
-    characters: ['rulai', 'guanyin', 'tang-seng'], works: ['shidetang'], verified: true,
+    characters: ['rulai', 'guanyin', 'tang-seng'], works: ['shidetang'], coords: [85.4, 25], verified: true,
   },
   {
     id: 'tongtian-he', name: '通天河', nameEn: 'Tongtian River', region: '车迟国',
     type: '大河', faction: 'mortal', canon: ['底本'], edition: '世德堂本',
     summary: '灵感大王（金鱼精）据此，也是归途沉经之处。',
     desc: '取经归途，老鼋驮众过河，因唐僧未践代为问寿之诺而沉水，经卷湿损——第八十一难由此凑足。',
-    characters: ['tang-seng', 'sun-wukong'], works: ['shidetang'], verified: false,
+    characters: ['tang-seng', 'sun-wukong'], works: ['shidetang'], coords: [97, 33.5], verified: false,
   },
   {
     id: 'huaguo', name: '花果山', nameEn: 'Mount Huaguo', region: '东胜神洲', type: '山',
@@ -61,7 +61,7 @@ export const PLACES = [
     summary: '孙悟空的出生地与旧部所在。',
     desc: '十洲之祖脉，三岛之来龙。山顶仙石产一石卵，见风化作石猴。水帘洞为其称王处。取经途中孙悟空多次回山。',
     characters: ['sun-wukong'],
-    works: ['shidetang'], verified: true,
+    works: ['shidetang'], coords: [119.3, 34.7], verified: true,
   },
   {
     id: 'wuxing', name: '五行山', nameEn: 'Five Elements Mountain', region: '南赡部洲', type: '山',
@@ -344,11 +344,6 @@ export const QUOTES = [
   {
     id: 'q-wuzi', text: '无字之经，也是真经。', textEn: 'Scriptures without words are scriptures all the same.',
     speaker: 'rulai', context: '第九十八回，初次所取无字经时如来的说法，大意概括',
-    work: 'shidetang', canon: ['底本'], edition: '世德堂本', verbatim: false, verified: false,
-  },
-  {
-    id: 'q-bajie-chisan', text: '你回你的流沙河，我回我的高老庄。', textEn: 'You go back to the Flowing Sands, I go back to Gao Village.',
-    speaker: 'zhu-bajie', context: '八戒在遇难时的散伙论，全书反复出现的心态',
     work: 'shidetang', canon: ['底本'], edition: '世德堂本', verbatim: false, verified: false,
   },
   {

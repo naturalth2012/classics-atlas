@@ -36,6 +36,26 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
+    /**
+     * 8 本书的程序化 SVG 封面（2026-12-16）。
+     * 纯图形、无文字（书名由卡片标题显示）、无外部依赖、离线可用。
+     * 用 data URI 而非 assets：本 client.js 是无构建手写 bundle，
+     * require.asset 的内容修订版路径无法在手写下生成；data URI 不受
+     * CSP 外链限制（DSH 明示远程图标会泄露 IP），且随代码可审查。
+     * 用户可用「清空历史」等交互不需要封面参数——封面只读。
+     */
+    const COVERS = {
+      xiyouji: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%232b1f14%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2242%22%20r%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%222%22%20opacity%3D%22.85%22%2F%3E%0A%3Cpath%20d%3D%22M30%2062q20-14%2040%200%22%20fill%3D%22none%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M50%2020v60%22%20stroke%3D%22%23e8c46a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M46%2022h8M46%2078h8%22%20stroke%3D%22%238c2f2f%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M15%20118l20-30%2015%2020%2015-28%2020%2038z%22%20fill%3D%22%238c2f2f%22%20opacity%3D%22.6%22%2F%3E%3C%2Fsvg%3E',
+      sanguo: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%2320161a%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23c0392b%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M32%2050h36l-4%2030H36z%22%20fill%3D%22%23c0392b%22%20opacity%3D%22.75%22%2F%3E%0A%3Cpath%20d%3D%22M28%2048h44%22%20stroke%3D%22%23e08b6a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M42%2084l-5%2022M58%2084l5%2022%22%20stroke%3D%22%23e08b6a%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M50%2014v30%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M50%2016l22%206-22%206z%22%20fill%3D%22%23d4a017%22%2F%3E%0A%3Cpath%20d%3D%22M14%20118l18-24%2018%2024zM50%20118l18-24%2018%2024z%22%20fill%3D%22%238c2f2f%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
+      shuihu: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%2313211f%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%233fa88f%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M20%2032h60l-8%2014H28z%22%20fill%3D%22%233fa88f%22%20opacity%3D%22.8%22%2F%3E%0A%3Cpath%20d%3D%22M30%2046v40M70%2046v40%22%20stroke%3D%22%233fa88f%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M24%2086h52%22%20stroke%3D%22%237fd6b8%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cx%3D%2238%22%20cy%3D%2226%22%20r%3D%222%22%20fill%3D%22%23d4a017%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2222%22%20r%3D%222.5%22%20fill%3D%22%23d4a017%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2226%22%20r%3D%222%22%20fill%3D%22%23d4a017%22%2F%3E%0A%3Cpath%20d%3D%22M10%20104q10-8%2020%200t20%200t20%200t20%200%22%20fill%3D%22none%22%20stroke%3D%22%233fa88f%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22%2F%3E%0A%3Cpath%20d%3D%22M10%20118q10-8%2020%200t20%200t20%200t20%200%22%20fill%3D%22none%22%20stroke%3D%22%233fa88f%22%20stroke-width%3D%222%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
+      hongloumeng: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%23241b28%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23c98b9e%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M22%2044h56l-8%2012H30z%22%20fill%3D%22%23c98b9e%22%20opacity%3D%22.75%22%2F%3E%0A%3Cpath%20d%3D%22M32%2056v40M68%2056v40%22%20stroke%3D%22%23e0b3c0%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M26%2096h48%22%20stroke%3D%22%23e0b3c0%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20cx%3D%2238%22%20cy%3D%2228%22%20r%3D%223%22%20fill%3D%22%23d4a017%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%222.5%22%20fill%3D%22%23c98b9e%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23e0b3c0%22%2F%3E%0A%3Cpath%20d%3D%22M44%2020q6%206%200%2012M56%2022q6%206%200%2012%22%20fill%3D%22none%22%20stroke%3D%22%23c98b9e%22%20stroke-width%3D%221.5%22%20opacity%3D%22.7%22%2F%3E%0A%3Cpath%20d%3D%22M16%20118q18-16%2034%200%22%20fill%3D%22none%22%20stroke%3D%22%238a7a90%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E',
+      shanhaijing: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%231a2620%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%236fa87f%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M8%20112l24-46%2014%2024%2020-42%2026%2064z%22%20fill%3D%22%236fa87f%22%20opacity%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M8%20122l30-30%2018%2022%2022-26%2014%2034z%22%20fill%3D%22%233f7a55%22%20opacity%3D%22.8%22%2F%3E%0A%3Ccircle%20cx%3D%2262%22%20cy%3D%2244%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20cx%3D%2262%22%20cy%3D%2244%22%20r%3D%223%22%20fill%3D%22%23d4a017%22%2F%3E%0A%3Cpath%20d%3D%22M50%2030l-6-8M74%2030l6-8%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E',
+      liaozhai: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%23141c2c%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%237a9fd4%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2234%22%20r%3D%2214%22%20fill%3D%22%23e8d9a8%22%20opacity%3D%22.85%22%2F%3E%0A%3Cellipse%20cx%3D%2242%22%20cy%3D%2260%22%20rx%3D%2212%22%20ry%3D%2218%22%20fill%3D%22%237a9fd4%22%20opacity%3D%22.7%22%2F%3E%0A%3Cpath%20d%3D%22M42%2042q-8-10-14-4M42%2042q8-10%2014-4%22%20fill%3D%22none%22%20stroke%3D%22%237a9fd4%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M20%2076h20v22H20z%22%20fill%3D%22%23c0392b%22%20opacity%3D%22.8%22%2F%3E%0A%3Cpath%20d%3D%22M24%2076v-6h12v6M30%2098v10%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M12%20120q14-10%2028%200t28%200t24%200%22%20fill%3D%22none%22%20stroke%3D%22%237a9fd4%22%20stroke-width%3D%222%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
+      jinpingmei: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%232a1a1a%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23b06a6a%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M40%2062h20l6%2012v34H34V74z%22%20fill%3D%22%23b06a6a%22%20opacity%3D%22.75%22%2F%3E%0A%3Cpath%20d%3D%22M44%2058h12v6H44z%22%20fill%3D%22%238c2f2f%22%2F%3E%0A%3Cpath%20d%3D%22M50%2058V38M50%2048l-10-8M50%2044l10-8%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2236%22%20r%3D%223%22%20fill%3D%22%23d4a017%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2239%22%20r%3D%222.5%22%20fill%3D%22%23e0b3a0%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2235%22%20r%3D%222.5%22%20fill%3D%22%23e0b3a0%22%2F%3E%0A%3Cpath%20d%3D%22M16%2020h30v34H16zM54%2020h30v34H54z%22%20fill%3D%22none%22%20stroke%3D%22%238a6a6a%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22%2F%3E%0A%3Cpath%20d%3D%22M31%2020v34M69%2020v34%22%20stroke%3D%22%238a6a6a%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
+      rulinsh: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20140%22%20width%3D%22100%22%20height%3D%22140%22%3E%3Crect%20width%3D%22100%22%20height%3D%22140%22%20rx%3D%226%22%20fill%3D%22%231c2230%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%22130%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%236f86b0%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M30%2044h40l-6-12H36z%22%20fill%3D%22%236f86b0%22%20opacity%3D%22.8%22%2F%3E%0A%3Crect%20x%3D%2244%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%2214%22%20fill%3D%22%238fa5c8%22%2F%3E%0A%3Cpath%20d%3D%22M20%2070h60l-6%2040H26z%22%20fill%3D%22%23e8dcc0%22%20opacity%3D%22.82%22%2F%3E%0A%3Cpath%20d%3D%22M32%2080h36M32%2088h36M32%2096h24%22%20stroke%3D%22%236f86b0%22%20stroke-width%3D%222%22%20opacity%3D%22.8%22%2F%3E%0A%3Cpath%20d%3D%22M14%2024h24v34H14z%22%20fill%3D%22none%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%221.5%22%20opacity%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M20%2032h12M20%2040h12M20%2048h8%22%20stroke%3D%22%23d4a017%22%20stroke-width%3D%221.5%22%20opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E',
+    }
+    const coverOf = (id) => COVERS[id] || null
+
     const CSS = `
 .jcp-page{display:flex;flex-direction:column;gap:14px;padding:20px 22px 44px;height:100%;overflow:auto;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font-size:14px}
 .jcp-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -61,6 +81,11 @@ window.__ModuleLoader__.load({
 .jcp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .jcp-input{flex:1 1 220px;min-width:160px;padding:7px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px}
 .jcp-book{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:18px 20px;cursor:pointer;transition:border-color .12s,transform .12s;display:flex;flex-direction:column;gap:8px}
+/* 2026-12-16：程序化 SVG 封面缩略图（左侧竖版小图，纯装饰） */
+.jcp-book-cover{width:52px;height:73px;flex:0 0 52px;object-fit:cover;border-radius:5px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);display:block}
+.jcp-book-planned .jcp-book-cover{filter:grayscale(.55);opacity:.75}
+.jcp-book-cover-row{display:flex;gap:12px;align-items:flex-start}
+.jcp-book-cover-row > :last-child{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
 .jcp-book:hover{border-color:var(--dsw-alias-label-secondary);transform:translateY(-1px)}
 .jcp-book-title{font-size:17px;font-weight:650;margin:0}
 .jcp-book-meta{font-size:12px;color:var(--dsw-alias-label-secondary)}
@@ -1718,6 +1743,19 @@ aiTab: 'Compare Read',
             ? undefined
             : (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(b.id) } },
         },
+          // 2026-12-16：程序化 SVG 封面缩略图（左侧竖版小图，纯意象无文字）。
+          // cover key 来自 /catalog，映射到 client 内的 COVERS 表（data URI）。
+          h('div', { className: 'jcp-book-cover-row' },
+          coverOf(b.cover)
+            ? h('img', {
+                className: 'jcp-book-cover',
+                src: coverOf(b.cover),
+                alt: '', // 装饰性图片：书名已由标题文字呈现，避免读屏重复
+                'aria-hidden': 'true',
+                loading: 'lazy',
+              })
+            : null,
+          h('div', null,
           h('div', { className: 'jcp-book-top' },
             h('h2', { className: 'jcp-book-title' }, b.title || b.id),
             h('button', {
@@ -1761,7 +1799,8 @@ aiTab: 'Compare Read',
             ? h('div', { className: 'jcp-book-updated' },
                 `${t('updatedAt')} ${b.updatedAt}`,
                 b.updateNote ? ` · ${b.updateNote}` : '')
-            : null)
+            : null))
+          )
       }
 
       const section = (title, children, extra) => h('div', { className: 'jcp-section' },
@@ -4873,4 +4912,3 @@ function QuizView(props) {
     }
   },
 })
-

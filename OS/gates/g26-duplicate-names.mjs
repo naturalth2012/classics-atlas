@@ -37,7 +37,19 @@ export const NAME_FIELD = {
   eras: 'name',
   factions: 'name',
   levels: 'title',
+  // 2026-12-09（ADR-0045）：名句文本也算「同类别内的名字」。
+  // 实测三国 17 条名句里唯一文本只有 14 条，G26 此前完全看不到。
+  quotes: 'text',
 }
+
+/**
+ * 归一化只去掉「纯分隔符」——间隔号与空白。
+ *
+ * ⚠ 刻意不做模糊匹配（ADR-0045）：「华容道」vs「华容道·关羽释曹」是合法的
+ *   总事件/子事件区分，不能用编辑距离或子串去抓。这里只抓「华 容 道」这类
+ *   肉眼同一、仅分隔符不同的写法。
+ */
+export const normalizeTitle = (s) => String(s ?? '').replace(/[·・\s]/g, '')
 
 export async function run(ctx) {
   const errors = []
@@ -66,6 +78,31 @@ export async function run(ctx) {
           actual: `「${name}」→ ${ids.join(' / ')}`,
         }))
       }
+
+      // 2026-12-09（ADR-0045）：事件标题的「纯分隔符差异」也判重复。
+      // 只归一化间隔号与空白 —— 带限定词后缀的标题（「华容道·关羽释曹」）
+      // 归一化后仍不同，不会被误报。
+      if (kind === 'events') {
+        const byNorm = new Map()
+        for (const x of list) {
+          if (!x || x.silent === true) continue
+          const raw = x[field]
+          if (typeof raw !== 'string' || !raw.trim()) continue
+          const key = normalizeTitle(raw)
+          if (!key) continue
+          if (!byNorm.has(key)) byNorm.set(key, [])
+          byNorm.get(key).push({ id: x.id ?? '?', raw })
+        }
+        for (const [key, items] of byNorm) {
+          if (items.length < 2) continue
+          // 完全相同的已在上面报过，这里只报「仅分隔符不同」的情况
+          if (new Set(items.map((i) => i.raw)).size < 2) continue
+          errors.push(issue(RULE, work.id, 'events[].title', '事件标题仅差分隔符（疑似同一事件的两种写法）', {
+            expected: '标题写法唯一',
+            actual: items.map((i) => `「${i.raw}」(${i.id})`).join(' / '),
+          }))
+        }
+      }
     }
   }
   return errors
@@ -79,6 +116,7 @@ const EXPORT_OF = {
   artifacts: 'ARTIFACTS',
   tech: 'TECH',
   glossary: 'GLOSSARY',
+  quotes: 'QUOTES',
   works: 'WORKS',
   eras: 'ERAS',
   factions: 'FACTIONS',

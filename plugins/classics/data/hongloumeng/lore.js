@@ -284,6 +284,7 @@ export const GLOSSARY = [
     definition: '第五回太虚幻境中，金陵十二钗各册上的诗句，预示人物命运。',
     detail:
       '判词是全书的结构核心：**结局在开头就写完了**。十二钗正册十一首（黛玉宝钗合一首）、副册一首（香菱）、又副册二首（晴雯、袭人）。判词多用拆字、谐音、嵌名： 「玉带林」倒读谐林黛玉，「金簪雪」谐薛宝钗，「子系」合为孙，「人木」合为休，「两地生孤木」合为桂。读懂判词，全书就没有悬念——**这正是曹雪芹的设计：他要写的不是「后来怎样」，而是「明知如此仍要如此」。**',
+    relatedCharacters: ['lin-daiyu', 'xue-baochai', 'wang-xifeng'],
     relatedTerms: ['g-taixu', 'g-jinling'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -297,6 +298,7 @@ export const GLOSSARY = [
     definition: '宝玉梦中所入的幻境，藏有金陵十二钗判词与〈红楼梦曲〉。',
     detail:
       '第五回宝玉在秦可卿房中入睡，梦入太虚幻境。宫门对联「假作真时真亦假，无为有处有还无」——这是全书的叙事宣言：真假本无界限。警幻仙子受宁荣二公之托，以「情欲声色」警醒宝玉，反而使其陷得更深。**这是中国小说史上最精巧的「元叙事」装置。**',
+    relatedCharacters: ['jia-baoyu', 'qin-keqing'],
     relatedTerms: ['g-panci', 'g-honglouqu'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -310,6 +312,7 @@ export const GLOSSARY = [
     definition: '太虚幻境中演唱的十四支曲子，与判词互为表里。',
     detail:
       '共十四支（引子 + 十二支 + 尾声），逐一点明十二钗命运。与判词相比更直白：〈终身误〉写宝钗「纵然是齐眉举案，到底意难平」，〈枉凝眉〉写黛玉「一个是水中月，一个是镜中花」。**判词是谜语，曲子是谜底。**',
+    relatedCharacters: ['lin-daiyu', 'xue-baochai'],
     relatedTerms: ['g-panci', 'g-taixu'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -323,6 +326,7 @@ export const GLOSSARY = [
     definition: '正册十二人、副册十二人、又副册十二人，共三十六位女性。',
     detail:
       '正册：黛玉、宝钗、元春、探春、湘云、妙玉、迎春、惜春、凤姐、巧姐、李纨、可卿。副册与又副册在原著中未列全，仅透露香菱（副册）、晴雯与袭人（又副册）。**这个分级本身就是全书最冷的判断：同为「薄命」，也分三六九等。**',
+    relatedCharacters: ['lin-daiyu', 'xue-baochai', 'jia-yuanchun'],
     relatedTerms: ['g-panci'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -336,6 +340,7 @@ export const GLOSSARY = [
     definition: '宝玉（神瑛侍者/石）与黛玉（绛珠仙草/木）的前世之约。',
     detail:
       '黛玉前世是绛珠仙草，宝玉前世是神瑛侍者。侍者以甘露灌溉仙草，仙草修成人形后誓以一生眼泪偿还。**「还泪」是全书的动力机制：黛玉的每一次哭泣都是还债，债还完，人就死。** 这与「金玉良缘」（宝钗的金锁配宝玉的通灵玉）构成全书最大的对立。',
+    relatedCharacters: ['lin-daiyu', 'jia-baoyu'],
     relatedTerms: ['g-jinyu', 'g-huanlei'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -349,6 +354,7 @@ export const GLOSSARY = [
     definition: '宝钗的金锁与宝玉的通灵玉相配，是「合乎礼法」的婚姻。',
     detail:
       '金锁是癞头和尚给的，说「等日后有玉的方可结为婚姻」。**关键在于：这个说法最早是从丫鬟莺儿嘴里说出来的**，而宝钗的母亲薛姨妈与王夫人是姐妹。所以「金玉良缘」既是天命，也是人事——这正是全书最刻薄的地方：它让你分不清哪部分是命，哪部分是算计。',
+    relatedCharacters: ['xue-baochai', 'jia-baoyu'],
     relatedTerms: ['g-mushi', 'g-tongling'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -362,6 +368,7 @@ export const GLOSSARY = [
     definition: '绛珠仙草下世为人，以一生眼泪偿还神瑛侍者的灌溉之恩。',
     detail:
       '第一回僧道对话已明言：「只因尚未酬报灌溉之德，故甚至五内郁结着一段缠绵不尽之意……把我一生所有的眼泪还他，也偿还得过他了。」**所以黛玉的死法不是「病死」，是「泪尽」。** 脂批暗示的原稿是泪尽而亡，程高本改成焚稿断痴情——后者更激烈，但失去了「债还完」的精确性。',
+    relatedCharacters: ['lin-daiyu', 'jia-baoyu'],
     relatedTerms: ['g-mushi', 'g-panci'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -375,6 +382,7 @@ export const GLOSSARY = [
     definition: '宝玉衔之而生的玉，本是大荒山青埂峰下的顽石。',
     detail:
       '正面刻「莫失莫忘，仙寿恒昌」，背面刻「一除邪祟，二疗冤疾，三知祸福」。与宝钗金锁上的「不离不弃，芳龄永继」正好成对——**这就是「金玉良缘」的物证。** 玉是全书的核心象征：它既是宝玉的命（失玉则疯），也是他的枷锁（有玉则不能出家）。',
+    relatedCharacters: ['jia-baoyu'],
     relatedTerms: ['g-jinyu', 'g-mushi'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -388,6 +396,7 @@ export const GLOSSARY = [
     definition: '为元春省亲所建的园林，后成为众女儿居住的「乌托邦」。',
     detail:
       '「天上人间诸景备」——它是全书的中心舞台，也是全书最大的反讽：**为迎接一个嫁入深宫的女儿而建，最后住进去的是一群注定薄命的少女。** 抄检大观园是它的死亡，此后园子荒废，女儿们一个个散去。',
+    relatedCharacters: ['jia-baoyu', 'lin-daiyu', 'jia-tanchun'],
     relatedTerms: ['g-panci'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -401,6 +410,7 @@ export const GLOSSARY = [
     definition: '第七十四回因绣春囊事件搜查各房丫鬟，是全书转折点。',
     detail:
       '傻大姐拾得绣春囊，王夫人震怒，命王熙凤带人抄检。**这是贾府「自杀自灭」的开始**——探春当场抗辩：「我们这样大族人家，若从外头杀来，一时是杀不死的……必须先从家里自杀自灭起来，才能一败涂地。」此后晴雯被撵死、司棋被逐、入画被撵，园中气象尽失。',
+    relatedCharacters: ['jia-tanchun', 'qing-wen', 'wang-furen'],
     relatedTerms: ['g-daguanyuan'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -427,6 +437,7 @@ export const GLOSSARY = [
     definition: '宁国府与荣国府两府，全书的主要舞台。',
     detail:
       '宁国府为长房（贾演之后），荣国府为次房（贾源之后）。**「造衅开端实在宁」**——曹雪芹把败落的源头放在宁国府，而宁国府的荒淫（贾珍、贾蓉）与荣国府的虚伪（贾政、王夫人）正好互补。柳湘莲说「你们东府里除了那两个石头狮子干净，只怕连猫儿狗儿都不干净」，是对宁府的定评。',
+    relatedCharacters: ['jia-mu', 'jia-zheng', 'wang-xifeng'],
     relatedTerms: ['g-daguanyuan'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -440,6 +451,7 @@ export const GLOSSARY = [
     definition: '甄士隐与贾雨村两个名字的谐音，是全书叙事策略的宣言。',
     detail:
       '「甄士隐」= 真事隐，「贾雨村」= 假语存（一说「假语村言」）。**这两个人物一开篇就出现，一个看破出家，一个钻营入世，是同一件事的两面。** 曹雪芹用名字告诉读者：这本书里的事，真的被藏起来了，你看到的是假话。而「假作真时真亦假」的对联，则把这个逻辑推到了自我消解。',
+    relatedCharacters: ['zhen-shixian', 'jia-yucun'],
     relatedTerms: ['g-taixu'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -453,6 +465,7 @@ export const GLOSSARY = [
     definition: '第四回门子出示的名单，列出贾史王薛四大家族的权势。',
     detail:
       '「贾不假，白玉为堂金作马。阿房宫，三百里，住不下金陵一个史。东海缺少白玉床，龙王来请金陵王。丰年好大雪，珍珠如土金如铁。」**这是全书唯一直接交代四大家族政治基础的地方**，也是贾雨村徇私枉法的依据——他不是不知道英莲被拐，是不敢管。',
+    relatedCharacters: ['jia-she', 'jia-zheng', 'xue-pan'],
     relatedTerms: ['g-jiafu'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -466,6 +479,7 @@ export const GLOSSARY = [
     definition: '大观园中众女儿结成的诗社，前后有海棠社、桃花社。',
     detail:
       '第三十七回探春倡议成立海棠社，各人取别号：探春蕉下客、宝钗蘅芜君、黛玉潇湘妃子、湘云枕霞旧友、李纨稻香老农、宝玉怡红公子。**诗社是大观园「乌托邦」性质最集中的体现**：一群少女在园中写诗、评诗、争胜，暂时忘掉了外面的世界。诗社的衰落与园子的荒废同步。',
+    relatedCharacters: ['jia-tanchun', 'lin-daiyu', 'xue-baochai'],
     relatedTerms: ['g-daguanyuan'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -574,6 +588,7 @@ export const PLACES = [
     nameEn: 'Grand View Garden',
     region: '荣国府',
     type: '园林',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '为元春省亲所建的园林，后为众女儿居所，全书中心舞台。',
@@ -588,6 +603,7 @@ export const PLACES = [
     nameEn: 'Happy Red Court',
     region: '大观园',
     type: '居所',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '贾宝玉的住所，大观园中最华丽的院落。',
@@ -602,6 +618,7 @@ export const PLACES = [
     nameEn: 'Bamboo Lodge',
     region: '大观园',
     type: '居所',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '林黛玉的住所，遍植翠竹，清幽孤寂。',
@@ -616,6 +633,7 @@ export const PLACES = [
     nameEn: 'Alpinia Court',
     region: '大观园',
     type: '居所',
+    faction: 'hlm-xue',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '薛宝钗的住所，院中无花，尽是香草。',
@@ -630,6 +648,7 @@ export const PLACES = [
     nameEn: 'Green Lattice Nunnery',
     region: '大观园',
     type: '寺庵',
+    faction: 'hlm-temple',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '妙玉修行之所，园中唯一的宗教空间。',
@@ -644,6 +663,7 @@ export const PLACES = [
     nameEn: 'Rice-Fragrance Village',
     region: '大观园',
     type: '居所',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '李纨的住所，仿农家村舍而建，是大观园中的「异类」。',
@@ -658,6 +678,7 @@ export const PLACES = [
     nameEn: 'Ningguo Mansion',
     region: '贾府',
     type: '府邸',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '贾府长房，贾珍、贾蓉所居，全书败落的源头。',
@@ -672,6 +693,7 @@ export const PLACES = [
     nameEn: 'Rongguo Mansion',
     region: '贾府',
     type: '府邸',
+    faction: 'hlm-jia',
     canon: ['底本'],
     edition: '庚辰本',
     summary: '贾府次房，贾母、贾政、贾赦所居，全书主要舞台。',

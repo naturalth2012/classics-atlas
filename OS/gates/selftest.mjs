@@ -1131,6 +1131,46 @@ export function apply(ctx) {
   { id: 'cao-cao-shi', name: '曹操（史）', kind: '主公', canon: '史书', edition: '三国志', verified: true, summary: '史书曹操', relations: [] },
 ]`)))
     await check('G26', 'golden(同名但加限定词区分)', run, ctxFor(golden2), false)
+
+    // 2026-12-09（ADR-0045）：名句文本也算「同类别内的名字」
+    const qGolden = makeMinimal('g26-quotes-golden', (d) => {
+      writeData(d, 'data/lore.js', `export const QUOTES = [
+  { id: 'q1', text: '宁教我负天下人。', speaker: 'cao-cao', canon: ['底本'], edition: '毛宗岗本', verified: true },
+  { id: 'q2', text: '鞠躬尽瘁。', speaker: 'zhuge-liang', canon: ['底本'], edition: '毛宗岗本', verified: true },
+]
+`)
+    })
+    await check('G26', 'golden(名句文本各异)', run, ctxFor(qGolden), false)
+
+    const qMutant = makeMinimal('g26-quotes-mutant', (d) => {
+      writeData(d, 'data/lore.js', `export const QUOTES = [
+  { id: 'q1', text: '宁教我负天下人。', speaker: 'cao-cao', canon: ['底本'], edition: '毛宗岗本', verified: true },
+  { id: 'q2', text: '宁教我负天下人。', speaker: 'cao-cao', canon: ['底本'], edition: '毛宗岗本', verified: true },
+]
+`)
+    })
+    await check('G26', 'mutant(名句文本重复)', run, ctxFor(qMutant), true)
+
+    // 事件标题：纯分隔符差异要报；带限定词后缀是合法的，不该报
+    const eGolden = makeMinimal('g26-events-golden', (d) => {
+      writeData(d, 'data/timeline.js', `export const ERAS = []
+export const EVENTS = [
+  { id: 'e1', title: '华容道', canon: ['底本'], edition: '毛宗岗本', verified: true },
+  { id: 'e2', title: '华容道·关羽释曹', canon: ['底本'], edition: '毛宗岗本', verified: true },
+]
+`)
+    })
+    await check('G26', 'golden(事件带限定词后缀是合法的)', run, ctxFor(eGolden), false)
+
+    const eMutant = makeMinimal('g26-events-mutant', (d) => {
+      writeData(d, 'data/timeline.js', `export const ERAS = []
+export const EVENTS = [
+  { id: 'e1', title: '华容道', canon: ['底本'], edition: '毛宗岗本', verified: true },
+  { id: 'e2', title: '华 容 道', canon: ['底本'], edition: '毛宗岗本', verified: true },
+]
+`)
+    })
+    await check('G26', 'mutant(事件仅差分隔符)', run, ctxFor(eMutant), true)
   }
 
   // ── G27 面板交互密度下限 ─────────────────────────────────────
@@ -1282,6 +1322,35 @@ ${clicks}
     await check('G28', 'golden(advisory 不参与判定)', run, advCtx, false)
   }
 
+  // ── G29 数据可加载性（2026-12-09 交付审核）──────────────────
+  // 起因：plot.js 一个未转义单引号让整本书 import 失败，但 16 条数据型门禁
+  // 全 `if (!data.ok) continue` 静默跳过，run.mjs 仍 PASS（假绿）。
+  {
+    const { run } = await import('./g29-data-loadable.mjs')
+
+    const golden = makeMinimal('g29-golden', (d) => {
+      writeData(d, 'data/characters.js', CHARS(`[
+  { id: 'c1', name: '甲', kind: '主角', canon: '底本', edition: '甲本', verified: true, summary: 'x', relations: [] },
+]`))
+    })
+    await check('G29', 'golden(数据可加载)', run, ctxFor(golden), false)
+
+    // mutant：语法损坏 —— 这正是昨晚真实踩到的形态
+    const mutant = makeMinimal('g29-mutant', (d) => {
+      writeData(d, 'data/characters.js', `export const CHARACTERS = [
+  { id: 'c1', name: '未闭合的引号', canon: ['底本', edition: '甲本' },
+]
+`)
+    })
+    await check('G29', 'mutant(数据语法损坏)', run, ctxFor(mutant), true)
+
+    // mutant2：数据模块入口缺失
+    const missing = makeMinimal('g29-mutant-missing', (d) => {
+      fs.rmSync(path.join(d, 'data', 'characters.js'))
+    })
+    await check('G29', 'mutant(数据入口文件缺失)', run, ctxFor(missing), true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——
@@ -1386,6 +1455,41 @@ export const THEMES = [
     discussion: 'd', verified: true },
 ]
 `)
+
+      // README 散文必须与 fixture 数据一致。
+      // makeReal 复制真实实例，会连带继承真实 README 里的散文（如「81 难」），
+      // 而 fixture 的 LEVELS 只有 1 条 → G11 散文扫描误判「声称 81 > 实测 1」。
+      // 这不是被测代码的缺陷，是 fixture 的脆弱点：fixture 必须自带与自身数据相符的散文。
+      // （2026-12-12 实测踩到：西游记 README 补写「81 难完整任务链」后 V5 变红。）
+      writeData(d, 'README.md', [
+        '# Fixture',
+        '',
+        '<!-- CLAIMS:BEGIN · 由 OS/gates/gen-claims.mjs 生成，勿手改（G11 对拍） -->',
+        '',
+        '| 项 | 实测 |',
+        '|---|---:|',
+        '| 人物 | **2** |',
+        '| 关系 | **2** |',
+        '| 事件 | **1** |',
+        '| 地点 | **1** |',
+        '| 宝物 | **1** |',
+        '| 技术 | **0** |',
+        '| 术语 | **1** |',
+        '| 名句 | **1** |',
+        '| 作品 | **3** |',
+        '| 纪元 | **1** |',
+        '| 关卡 | **1** |',
+        '| 议题 | **1** |',
+        '| 差异条目 | **1** |',
+        '| 可扮演角色 | **0** |',
+        '',
+        '<!-- CLAIMS:END -->',
+        '',
+        '## 它能做什么',
+        '',
+        '本 fixture 只有 1 关、2 位人物、1 个事件。',
+        '',
+      ].join('\n'))
     })
     await syncClaimsAsync(dir)
 

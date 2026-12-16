@@ -176,7 +176,7 @@
       "middle-earth-atlas": 0.02,
       "xiyouji": 0.35,
       "sanguo": 0.35,
-      "hongloumeng": 0
+      "hongloumeng": 0.021
     }
   },
   "denominators": {
@@ -187,7 +187,16 @@
         "export": "LEVELS",
         "expected": 81,
         "reachable": false,
-        "debt": "M2 阶段先做 20 难骨架，余 61 难随内容批补；每批更新此值。"
+        "debt": "已补齐 81/81（2026-12-02），标题按原著第 99 回难簿原名；reachable 仍标 false 以保留 G10 的序列自洽检查（标题忠于难簿另由 _verify-81.mjs 人工复跑）。"
+      }
+    ],
+    "sanguo": [
+      {
+        "label": "120 核心圈 / 1080 名录",
+        "export": "CHARACTERS",
+        "expected": 124,
+        "reachable": false,
+        "debt": "核心圈已扩至 124 人（五虎/五子/四大都督/四相/司马氏/三曹/二荀骨架齐）；名录层 1080 人未建，不凭记忆编造无法核实的名字。此处登记为欠账，与 81 难同等处理。"
       }
     ]
   },

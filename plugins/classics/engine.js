@@ -415,7 +415,10 @@ function characterDetail(query, { maxTier } = {}) {
         return {
           index: index + 1,
           work: step.work,
-          title: work ? work.title : step.work,
+          // 2026-12-09：steps[].label 是契约已有字段（paths.steps.allow），
+          // 但此前引擎一直用 work.title —— 于是三本书共 27 步全显示同一行标题。
+          // 有 label 时优先用它；没有时退回作品名（兼容旧数据）。
+          title: step.label || (work ? work.title : step.work),
           kind: work ? work.kind : '',
           year: work ? work.year : null,
           canon: work ? work.canon : [],

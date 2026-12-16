@@ -62,6 +62,8 @@ export async function run(ctx) {
       // 2026-12-06 P2：events[].cause 指向同作品事件 id。
       // 不登记就是「数据有引用、门禁不检查」。
       if (e?.cause) check(e.cause, eventIds, `events[${e.id}].cause`, 'cause')
+      // 2026-12-09：events[].place 指向同作品地点 id。
+      if (e?.place) check(e.place, placeIds, `events[${e.id}].place`, 'place')
     }
     for (const p of places) {
       for (const cid of Array.isArray(p?.characters) ? p.characters : []) {

@@ -61,7 +61,8 @@
       "edition",
       "verified",
       "tier",
-      "cause"
+      "cause",
+      "place"
     ]
   },
   "places": {
@@ -72,6 +73,7 @@
       "region",
       "type",
       "faction",
+      "coords",
       "canon",
       "edition",
       "summary",

@@ -251,6 +251,9 @@ export const THEMES = [
         view: '既非命也非人，而是制度：嫡庶制、科举制、包办婚姻、大家族共财。这些人放在任何位置上都会做出同样的选择。**曹雪芹写的是制度如何吃掉人，不是人如何做错事。**',
       },
     ],
+    relatedCharacters: ['jia-zhen', 'wang-xifeng', 'jia-tanchun'],
+    discussion:
+      '曹雪芹把败因写在家里：宁府「造衅开端实在宁」，荣府则是「如今的儿孙，竟一代不如一代了」。三条立场分别落到判词（命）、人物（人）、制度（制），原文都给了证据，但作者没有替任何一条做结论——这是议题而非答案。',
     relatedThemes: ['t-qing', 't-nvxing'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -278,6 +281,9 @@ export const THEMES = [
         view: '不必二选一。绛珠还泪的设定本身就是：情（爱）与空（死）是同一件事的两面。泪还完＝债清＝人死＝情灭。**曹雪芹把「情」写成了有量的东西，用完就没了。**',
       },
     ],
+    relatedCharacters: ['jia-baoyu', 'lin-daiyu', 'miao-yu'],
+    discussion:
+      '「因空见色……自色悟空」十六字把情与空写成同一条路，但宝玉的「情不情」偏偏对无情之物也有情。情是不是终必成空，全书给了结局（出家），却没给动机——这正是读者必须自己判断的地方。',
     relatedThemes: ['t-shengshuai', 't-zhenjia'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -305,6 +311,9 @@ export const THEMES = [
         view: '宝玉的「尊重」有边界：他尊重的是「未出嫁的女儿」，对已婚妇人（如赵姨娘、周瑞家的）则嫌恶。这种「少女崇拜」本身也是一种物化。**曹雪芹写出了宝玉的真诚，也写出了这份真诚的限度。**',
       },
     ],
+    relatedCharacters: ['lin-daiyu', 'qing-wen', 'ying-er'],
+    discussion:
+      '宝玉说女儿「水做的骨肉」，但他尊重的是未嫁的女儿：赵姨娘、周瑞家的这类已婚妇人被写成「鱼眼睛」。赞美与物化在同一个人身上并存——这是议题的难点，不是可以一句话带过的立场。',
     relatedThemes: ['t-shengshuai', 't-zhenjia'],
     canon: ['底本'],
     edition: '庚辰本',
@@ -332,6 +341,9 @@ export const THEMES = [
         view: '真与假不是二元对立，而是互相生成：正因为有假，才有真；正因为真被隐藏，假才有意义。**这个结构本身就是全书的主题，不需要外部答案。**',
       },
     ],
+    relatedCharacters: ['zhen-shixian', 'jia-yucun', 'jia-baoyu'],
+    discussion:
+      '「假作真时真亦假」既是叙事宣言，也是索隐派与小说本体派争论的战场。曹雪芹把真事藏进假语，究竟是密码还是文学自觉？原文没有回答——它只保证：你读到的每一层「真」，都可能是下一层「假」。',
     relatedThemes: ['t-qing', 't-nvxing'],
     canon: ['底本'],
     edition: '庚辰本',

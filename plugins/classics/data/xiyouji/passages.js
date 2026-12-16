@@ -18,16 +18,16 @@ export const PASSAGES = [
   {
     id: 'xy-p02', chapter: '第一回', order: 2,
     text: '那座山正当顶上，有一块仙石……每受天真地秀，日精月华，感之既久，遂有灵通之意。内育仙胞，一日迸裂，产一石卵，似圆球样大。因见风，化作一个石猴。',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
-    entities: ['sun-wukong'], verified: true,
-    note: '孙悟空出世。注意：他是「感之既久」自然化生的，没有父母，也没有人给他取名。',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    entities: ['sun-wukong'], verified: false,
+    note: '（摘引，中间有省略）孙悟空出世。注意：他是「感之既久」自然化生的，没有父母，也没有人给他取名。',
   },
   {
     id: 'xy-p03', chapter: '第一回', order: 3,
     text: '众猴拍手称扬道：「好水！好水！原来此处远通山脚之下，直接大海之波。」又道：「那一个有本事的，钻进去寻个源头出来，不伤身体者，我等即拜他为王。」',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['sun-wukong'], verified: false,
-    note: '水帘洞。他当上猴王靠的不是力气，是第一个敢跳——这是全书唯一一次「纯粹靠自己」获得地位。',
+    note: '水帘洞。他当上猴王靠的不是力气，是第一个敢跳——这是全书唯一一次「纯粹靠自己」获得地位。（未逐字核对）',
   },
   {
     id: 'xy-p04', chapter: '第七回', order: 4,
@@ -46,9 +46,9 @@ export const PASSAGES = [
   {
     id: 'xy-p06', chapter: '第八回', order: 6,
     text: '如来讲罢，对众言曰：「我观四大部洲，众生善恶，各方不一……我今有三藏真经，可以劝人为善。」',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['rulai', 'guanyin'], verified: false,
-    note: '取经项目的立项书。注意措辞：是「劝人为善」，不是「救苦救难」——这是一个传播任务。',
+    note: '（摘引，中间有省略）取经项目的立项书。注意措辞：是「劝人为善」，不是「救苦救难」——这是一个传播任务。',
   },
   {
     id: 'xy-p07', chapter: '第十四回', order: 7,
@@ -67,9 +67,9 @@ export const PASSAGES = [
   {
     id: 'xy-p09', chapter: '第二十七回', order: 9,
     text: '行者道：「师父，我回去便也罢了，只是不曾报得你的恩哩。」',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['tang-seng', 'sun-wukong'], verified: false,
-    note: '被逐时他说的是「恩没报完」，不是「你冤枉我」。这一句把整段的性质变了。',
+    note: '被逐时他说的是「恩没报完」，不是「你冤枉我」。这一句把整段的性质变了。（未逐字核对）',
   },
   {
     id: 'xy-p10', chapter: '第五十七回', order: 10,
@@ -88,29 +88,29 @@ export const PASSAGES = [
   {
     id: 'xy-p12', chapter: '第九十八回', order: 12,
     text: '阿傩、伽叶引唐僧看遍经名，对唐僧道：「圣僧东土到此，有些甚么人事送我们？快拿出来，好传经与你去。」',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['tang-seng', 'rulai'], verified: false,
-    note: '索要「人事」。全书最尖锐的一笔：连灵山传经也要打点，而且如来还说「经不可轻传」。',
+    note: '索要「人事」。全书最尖锐的一笔：连灵山传经也要打点，而且如来还说「经不可轻传」。（未逐字核对）',
   },
   {
     id: 'xy-p13', chapter: '第九十八回', order: 13,
     text: '如来道：「经不可轻传，亦不可以空取。」',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['rulai'], verified: false,
-    note: '如来为索贿辩护的一句话。它是全书对「神圣」最不留情的一次处理。',
+    note: '如来为索贿辩护的一句话。它是全书对「神圣」最不留情的一次处理。（未逐字核对）',
   },
   {
     id: 'xy-p14', chapter: '第一百回', order: 14,
     text: '孙悟空，汝因大闹天宫，吾以甚深法力，压在五行山下，幸天灾满足，归于释教，且喜汝隐恶扬善，在途中炼魔降怪有功，全终全始，加升大职正果，汝为斗战胜佛。',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: ['sun-wukong', 'rulai'], verified: false,
-    note: '封佛。他得到的不是自由，是一个编制——与第七回要的「位置」达成了，但方式完全不同。',
+    note: '封佛。他得到的不是自由，是一个编制——与第七回要的「位置」达成了，但方式完全不同。（未逐字核对）',
   },
   {
     id: 'xy-p15', chapter: '第九十八回', order: 15,
     text: '盖天地之数，有十二万九千六百岁为一元。',
-    verbatim: true, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
+    verbatim: false, edition: '世德堂本', canon: ['底本'], work: 'shidetang',
     entities: [], verified: false,
-    note: '开篇第一句的数术框架。吴承恩先给了一个宇宙周期，再让一只猴子跳出来——这个尺度对比本身就是全书的态度。',
+    note: '开篇第一句的数术框架。吴承恩先给了一个宇宙周期，再让一只猴子跳出来——这个尺度对比本身就是全书的态度。（未逐字核对）',
   },
 ]

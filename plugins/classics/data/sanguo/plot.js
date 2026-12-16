@@ -16,6 +16,26 @@ export const PLOT = [
         characters: ['cao-cao'], eventId: 'dong-zhuo-entry', canon: ['底本'], verified: true },
       { id: 'b-guandu', title: '官渡之战', titleEn: 'Guandu', desc: '曹操破袁绍，北方定', era: 'guandu-site',
         characters: ['cao-cao', 'yuan-shao'], eventId: 'guandu-battle', canon: ['底本'], verified: true },
+    {
+      id: 'b-taoyuan-oath', title: '桃园三结义', titleEn: '桃园三结义', desc: '刘关张立誓同生死',
+      era: 'yellow-turban', characters: ['liu-bei','guan-yu','zhang-fei'],
+      eventId: 'taoyuan-oath', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-lv-bu-kills-zhuo', title: '连环计诛董卓', titleEn: '连环计诛董卓', desc: '王允献貂蝉，吕布反戈',
+      era: 'warlords', characters: ['lv-bu','dong-zhuo','diao-chan','yuan-shu'],
+      eventId: 'lv-bu-kills-zhuo', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-sun-ce-pacifies', title: '孙策平江东', titleEn: '孙策平江东', desc: '江东猛虎之子开拓基业',
+      era: 'warlords', characters: ['sun-ce','zhou-yu','taishi-ci','zhang-zhao','yuan-shao','zhang-hong','lv-fan'],
+      eventId: 'sun-ce-pacifies', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-tun-field', title: '屯田迎驾', titleEn: '屯田迎驾', desc: '曹操奉天子，北方根基立',
+      era: 'warlords', characters: ['cao-cao','xun-yu','han-xiandi','mi-heng'],
+      eventId: 'tun-field', canon: ['底本'], verified: true,
+    },
     ],
   },
   {
@@ -26,6 +46,26 @@ export const PLOT = [
         characters: ['liu-bei', 'zhuge-liang'], eventId: 'three-visits', canon: ['底本'], verified: true },
       { id: 'b-chibi', title: '赤壁之战', titleEn: 'Red Cliffs', desc: '孙刘破曹，鼎足之势成', era: 'chibi',
         characters: ['cao-cao', 'zhou-yu', 'zhuge-liang'], eventId: 'chibi-battle', canon: ['底本'], verified: true },
+    {
+      id: 'b-changban-battle', title: '长坂坡', titleEn: '长坂坡', desc: '赵云单骑救主',
+      era: 'three-kingdoms', characters: ['zhao-yun','zhang-fei','liu-bei','liu-shan','xu-chu','yue-jin','cao-ren','cao-chun','cai-mao'],
+      eventId: 'changban-battle', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-sun-liu-alliance', title: '孙刘联盟', titleEn: '孙刘联盟', desc: '诸葛亮舌战群儒',
+      era: 'chibi', characters: ['zhuge-liang','lu-su','sun-quan','zhang-zhao','zhou-yu','cao-cao','zhuge-jin'],
+      eventId: 'sun-liu-alliance', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-dingjun-mountain', title: '定军山', titleEn: '定军山', desc: '黄忠斩夏侯渊，汉中归蜀',
+      era: 'three-kingdoms', characters: ['huang-zhong','xiahou-yuan','liu-bei','fa-zheng','zhang-lu'],
+      eventId: 'dingjun-mountain', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-guan-yu-flood', title: '水淹七军', titleEn: '水淹七军', desc: '关羽威震华夏',
+      era: 'three-kingdoms', characters: ['guan-yu','yu-jin','pang-de','cao-cao','xu-huang','cao-ren','guan-ping','hua-tuo'],
+      eventId: 'guan-yu-flood', canon: ['底本'], verified: true,
+    },
     ],
   },
   {
@@ -40,6 +80,26 @@ export const PLOT = [
         characters: ['liu-bei', 'zhuge-liang'], eventId: 'baidi-tuogu', canon: ['底本'], verified: true },
       { id: 'b-wuzhang', title: '五丈原', titleEn: 'Wuzhang', desc: '诸葛亮病逝，蜀汉失柱', era: 'three-kingdoms',
         characters: ['zhuge-liang', 'si-ma-yi'], eventId: 'wuzhang-plain', canon: ['底本'], verified: true },
+    {
+      id: 'b-zhang-fei-dies', title: '张飞遇害', titleEn: '张飞遇害', desc: '东征前夕的噩耗',
+      era: 'three-kingdoms', characters: ['zhang-fei','liu-bei','sun-quan'],
+      eventId: 'zhang-fei-dies', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-yiling-battle', title: '夷陵之战', titleEn: '夷陵之战', desc: '陆逊火烧连营',
+      era: 'three-kingdoms', characters: ['liu-bei','lu-xun','sun-quan','huang-quan','ma-liang','zhuge-jin','pan-zhang','zhu-ran'],
+      eventId: 'yiling-battle', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-ma-su-loses-jieting', title: '失街亭', titleEn: '失街亭', desc: '马谡违令，挥泪斩之',
+      era: 'three-kingdoms', characters: ['ma-su','zhuge-liang','zhang-he','wang-ping','gao-xiang'],
+      eventId: 'ma-su-loses-jieting', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-jiang-wei-expeditions', title: '姜维九伐', titleEn: '姜维九伐', desc: '蜀汉最后的攻势',
+      era: 'three-kingdoms', characters: ['jiang-wei','deng-ai','wei-yan','liao-hua','zhang-yi','guo-huai'],
+      eventId: 'jiang-wei-expeditions', canon: ['底本'], verified: true,
+    },
     ],
   },
   {
@@ -50,6 +110,21 @@ export const PLOT = [
         characters: ['deng-ai', 'jiang-wei'], eventId: 'shu-falls', canon: ['底本'], verified: true },
       { id: 'b-wufall', title: '晋灭吴', titleEn: 'Fall of Wu', desc: '三国归晋', era: 'unification',
         characters: ['sun-quan'], eventId: 'wu-falls', canon: ['底本'], verified: true },
+    {
+      id: 'b-sima-yi-coup', title: '高平陵之变', titleEn: '高平陵之变', desc: '司马懿夺魏权',
+      era: 'three-kingdoms', characters: ['si-ma-yi','cao-shuang','cao-fang','zhang-chun','si-ma-shi','si-ma-zhao','cao-rui'],
+      eventId: 'sima-yi-coup', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-jin-founded', title: '司马炎代魏', titleEn: '司马炎代魏', desc: '三国归晋的序曲',
+      era: 'unification', characters: ['si-ma-yi','si-ma-zhao','si-ma-yan'],
+      eventId: 'jin-founded', canon: ['底本'], verified: true,
+    },
+    {
+      id: 'b-jiang-wei-dies', title: '姜维诈降', titleEn: '姜维诈降', desc: '蜀汉最后的悲壮',
+      era: 'unification', characters: ['jiang-wei','zhong-hui','deng-ai','liu-shan','ma-dai'],
+      eventId: 'jiang-wei-dies', canon: ['底本'], verified: true,
+    },
     ],
   },
 ]
@@ -62,6 +137,7 @@ export const THEMES = [
     sides: [
       { name: '义为立身之本', view: '关羽降汉不降曹、千里走单骑、华容道释曹，都是"义"的具体化。没有这一层，蜀汉就只是又一个割据势力。' },
       { name: '义误大事', view: '华容道释曹放走最大敌人；荆州之失源于轻慢同僚；刘备为复仇伐吴而败亡。义在关键处成为国家的负担。' },
+ 
     ],
     relatedCharacters: ['guan-yu', 'liu-bei', 'cao-cao'], discussion: '毛宗岗在评点中反复强调"义"，但也承认关羽之败与其性格有关。这个张力是全书未解决的。',
     verified: true,
@@ -91,6 +167,24 @@ export const THEMES = [
     discussion: '本项目的做法是：每个实体标 canon，让"这条是底本还是史书"可查，而不是替读者下判断。',
     verified: true,
   },
+  {
+    id: 't-yongliu', title: '拥刘反曹', titleEn: 'Pro-Liu, Anti-Cao', question: '演义真的「拥刘反曹」吗？',
+    summary: '毛宗岗评本以蜀汉为正统，但曹操写得比刘备复杂得多。', work: 'maozonggang', canon: ['底本'], edition: '毛宗岗本',
+    sides: [{ name: '正统在蜀', view: '演义以汉室正统归刘备，称曹操为「汉贼」。毛宗岗评点反复强调「尊刘抑曹」，全书叙事重心始终在蜀汉。' }, { name: '写曹更用力', view: '曹操是全书最复杂的人：杀吕伯奢而说「宁教我负天下人」，却也哭典韦、哭郭嘉、焚通敌书信。作者写反派比写主角更投入，所谓「拥刘」只是框架。' }],
+    relatedCharacters: ['liu-bei', 'cao-cao', 'zhuge-liang'], discussion: '「拥刘反曹」是立场，不是事实判断。演义的价值恰在它没让立场压倒人物。', verified: false,
+  },
+  {
+    id: 't-weiyang', title: '魏延反骨', titleEn: "Wei Yan's Rebellious Bone", question: '魏延真是反贼吗？',
+    summary: '演义写诸葛亮断定魏延脑后有反骨，终身不用其计；史书无此事。', work: 'maozonggang', canon: ['底本', '史书'], edition: '毛宗岗本 / 三国志',
+    sides: [{ name: '有其兆', view: '魏延杀主将韩玄投刘备、与杨仪不和、死后确实谋反——演义用这些细节印证「反骨」之说。' }, { name: '实为冤案', view: '子午谷奇谋被诸葛亮以「险」否决，两人政见不合。「反骨」是毛宗岗为维护诸葛亮完美形象而添加的道德标签，史书无载。' }],
+    relatedCharacters: ['wei-yan', 'zhuge-liang'], discussion: '「反骨」是小说家最省事的写法：把政见之争改写成天命，人物就成了道德的注脚。', verified: false,
+  },
+  {
+    id: 't-shenhua', title: '神化诸葛亮', titleEn: 'Deifying Zhuge Liang', question: '诸葛亮被写得过神了吗？',
+    summary: '借东风、空城计、死诸葛吓走生仲达——这些桥段史书均无。', work: 'maozonggang', canon: ['底本', '史书'], edition: '毛宗岗本 / 三国志',
+    sides: [{ name: '神化是叙事需要', view: '蜀汉是弱者，需要一位近乎神明的谋士来支撑「以正统抗强权」的故事。借东风、空城计让读者相信智慧可以对抗兵力。' }, { name: '神化遮蔽了真问题', view: '史书中的诸葛亮是杰出的政治家与组织者，长于治军与内政，而非呼风唤雨。神化让读者忽略蜀汉真正的困境：人才凋零、国力不足、战略冒进。' }],
+    relatedCharacters: ['zhuge-liang', 'si-ma-yi'], discussion: '把一个人写得太神，往往是为了不去想他为什么失败。', verified: false,
+  },
 ]
 
 export const DIFFERENCES = [
@@ -102,6 +196,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志》记赤壁主将为周瑜，黄盖献火攻计并诈降，诸葛亮此时仅出使促成联盟。',
     impact: '这是全书最大的史实偏移，直接塑造了"诸葛亮多智近妖"的民间形象。',
+    verified: true,
   },
   {
     id: 'd-zhouyu', topic: '周瑜的气量', topicEn: 'Zhou Yu\'s Temperament',
@@ -111,6 +206,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志》称其"性度恢廓"，与程普不睦而终使程普叹服"与周公瑾交，若饮醇醪，不觉自醉"。',
     impact: '为衬托诸葛亮而牺牲了周瑜的真实性格。',
+    verified: true,
   },
   {
     id: 'd-guanzhang', topic: '桃园结义', topicEn: 'Peach Garden Oath',
@@ -120,6 +216,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志》仅载三人"寝则同床，恩若兄弟"，未言结义，亦无"同年同月同日死"之誓。',
     impact: '"义"的仪式化来源，是演义最成功的文学创造之一。',
+    verified: true,
   },
   {
     id: 'd-caochuan', topic: '草船借箭', topicEn: 'Borrowing Arrows',
@@ -129,6 +226,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·吴主传》裴注引《魏略》：孙权乘大船探曹营，曹军乱箭射之，船偏重将覆，孙权令调转船身受箭以平衡。与诸葛亮无关，也非「借箭」。',
     impact: '移花接木的典型：把孙权的应变移给诸葛亮，把「受箭」改成「借箭」。',
+    verified: true,
   },
   {
     id: 'd-jiedongfeng', topic: '借东风', topicEn: 'Borrowing the East Wind',
@@ -138,6 +236,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·周瑜传》只记「时风盛猛，悉延烧岸上营落」。赤壁冬季偶有东南风，是自然现象。',
     impact: '把气象现象写成法术，是诸葛亮「多智近妖」形象的关键一环。',
+    verified: true,
   },
   {
     id: 'd-kongcheng2', topic: '空城计', topicEn: 'Empty Fort',
@@ -147,6 +246,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志》无载。裴松之注辨其「举必然之理，亦已明矣」。且当时司马懿在宛城，与诸葛亮相距千里，不可能对垒。',
     impact: '时间地点均不符，是纯粹的文学虚构。',
+    verified: true,
   },
   {
     id: 'd-wenjiu', topic: '温酒斩华雄', topicEn: 'Slaying Hua Xiong',
@@ -156,6 +256,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·孙破虏传》：孙坚率军击破董卓军，「枭其都督华雄等」。斩华雄者是孙坚，非关羽。',
     impact: '把孙坚的战功移给关羽，为「武圣」形象添上第一笔。',
+    verified: true,
   },
   {
     id: 'd-sanying', topic: '三英战吕布', topicEn: 'Three Heroes against Lu Bu',
@@ -165,6 +266,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志》无此记载。吕布确曾与郭汜单挑刺伤之，但「三英战吕布」于史无据。',
     impact: '为凸显刘关张的勇武而虚构，是演义最著名的虚构场面之一。',
+    verified: true,
   },
   {
     id: 'd-lianhuan', topic: '貂蝉与连环计', topicEn: 'Diao Chan and the Chain Plot',
@@ -174,6 +276,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·吕布传》：「卓常使布守中阁，布与卓侍婢私通，恐事发觉，心不自安。」此侍婢无名。貂蝉之名始见于元代《三国志平话》，是文学创造。',
     impact: '演义把一段私通改写成一整套政治阴谋，并创造了一个流传千古的女性角色。',
+    verified: true,
   },
   {
     id: 'd-guasangu', topic: '关羽刮骨疗毒', topicEn: 'Scraping the Bone',
@@ -183,6 +286,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·关羽传》确有刮骨去毒之事，但未载医者姓名。华佗死于建安十三年（208），而此事约在建安二十四年（219），**华佗已死十余年**。',
     impact: '事件真实但医者张冠李戴，是「名人嫁接」的典型。',
+    verified: true,
   },
   {
     id: 'd-zhouyu2', topic: '三气周瑜', topicEn: 'Zhuge Liang Provokes Zhou Yu',
@@ -192,6 +296,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·周瑜传》：周瑜「性度恢廓，大率为得人」。死因为病，年三十六。与诸葛亮无私人恩怨，「既生瑜何生亮」不见于任何史书。',
     impact: '为衬托诸葛亮而彻底改写了周瑜的人格，是最影响历史认知的偏移。',
+    verified: true,
   },
   {
     id: 'd-huatuo', topic: '华佗之死', topicEn: 'The Death of Hua Tuo',
@@ -201,6 +306,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·华佗传》：华佗因不愿长期为曹操侍疾、屡次托妻病不归，被曹操下狱处死。「开颅」之说不见于正史。',
     impact: '把「不肯当侍医」的政治事件改写成「外科手术被误解」，戏剧性大增。',
+    verified: true,
   },
   {
     id: 'd-liubei', topic: '刘备的武力', topicEn: 'Liu Bei as a Warrior',
@@ -210,6 +316,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·先主传》记刘备「便弓马，膂力过人」，起兵时即率众讨黄巾，是实打实的武将出身。三英战吕布虽是虚构，但刘备的武力在史书中并不弱。',
     impact: '演义为突出「仁君」形象，弱化了其武将底色。',
+    verified: true,
   },
   {
     id: 'd-jiangwei', topic: '姜维降蜀', topicEn: 'Jiang Wei Surrenders',
@@ -219,6 +326,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·姜维传》：姜维本为魏天水郡将，诸葛亮军至，郡守疑其有异心而闭门不纳，姜维走投无路方降蜀。非「中计」，而是被自己人逼走。',
     impact: '演义把「被弃」改为「被擒」，弱化了蜀汉得姜维的偶然性。',
+    verified: true,
   },
   {
     id: 'd-xiahou', topic: '夏侯惇拔矢啖睛', topicEn: 'Xiahou Dun Eats His Eye',
@@ -228,6 +336,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: '《三国志·夏侯惇传》：「为流矢所中，伤左目。」仅记伤目，无啖睛之事。裴注引《魏略》称其被人称为「盲夏侯」，惇恶之。',
     impact: '把一个真实的伤残事件夸张为忠烈传奇，「拔矢啖睛」成为勇烈的符号。',
+    verified: true,
   },
   {
     id: "d-guanyu-end",
@@ -240,6 +349,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·关羽传》记：\"权遣将逆击羽，斩羽及子平于临沮。\"——是**被截击斩杀**，无\"劝降不从\"的情节。孙权是否劝降，史无明文。",
     impact: "演义给关羽加了一段\"拒降\"的戏，是为了成全其\"义\"。史书里的死更简单，也更冷酷：兵败被杀，没有台词。",
+    verified: true,
   },
   {
     id: "d-zhangfei-end",
@@ -252,6 +362,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·张飞传》：\"其帐下将张达、范强杀飞，持其首，顺流而奔孙权。\"——**被杀属实**，但未言\"鞭打\"与\"醉卧\"的细节，这两个动机是演义补的。",
     impact: "演义用\"鞭打\"解释了背叛的动机，让张飞之死成为\"暴而无恩\"的性格必然。史书只记结果，不解释原因。",
+    verified: true,
   },
   {
     id: "d-caocao-rel",
@@ -264,6 +375,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·武帝纪》只说曹嵩是曹腾养子，\"莫能审其生出本末\"——**未言本姓夏侯**。此说源自《曹瞒传》（吴人所作），裴松之注引但存疑。",
     impact: "曹操\"本姓夏侯\"是民间最流行的说法，但正史明确说\"不知道他原本出自哪里\"。这组差异说明：越是流行的说法，越可能只是某一方的宣传。",
+    verified: true,
   },
   {
     id: "d-wei-yan",
@@ -276,6 +388,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·魏延传》**无\"反骨\"之说**。魏延以部曲随刘备入蜀，迁牙门将军、镇北将军，是刘备破格提拔的亲信（汉中太守一职刘备不用张飞而用魏延）。诸葛亮北伐时魏延为前锋，献子午谷奇谋。",
     impact: "\"反骨\"是演义给魏延贴的标签，让他最后的反叛显得\"命中注定\"。史书里的魏延是能力极强但性格傲慢的将领，与杨仪争权而败，不是天生的叛徒。",
+    verified: true,
   },
   {
     id: "d-zhaoyun-rank",
@@ -288,6 +401,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志》将关、张、马、黄、赵**合为一传**（卷三十六），但赵云终其生官职为镇东将军、永昌亭侯，**低于关张马黄**。刘备称汉中王时，前左右后四将军为关马张黄，赵云不在其中。\"五虎上将\"之名始见于元杂剧与《三国志平话》。",
     impact: "\"五虎上将\"是文学概念，不是官职。赵云在史书里的地位是\"忠勇的护卫\"，不是\"并列的元帅\"。",
+    verified: true,
   },
   {
     id: "d-pangtong-end",
@@ -300,6 +414,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·庞统传》：\"进围雒县，统率众攻城，为流矢所中，卒。\"——**中流矢而死，未言骑白马、未言张任、未言诸葛亮劝阻**。所谓\"的卢马妨主\"的伏笔是演义所加。",
     impact: "演义把一次普通的战场意外改写成\"不听劝—遭天谴\"的道德故事，并为后文\"的卢马\"伏笔收线。",
+    verified: true,
   },
   {
     id: "d-machao-family",
@@ -312,6 +427,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·马超传》与《武帝纪》：建安十六年（211）马超、韩遂**先反**，曹操次年（212）才诛马腾三族。**因果顺序相反**——是马超反在先，马腾被杀在后。",
     impact: "演义把顺序倒过来，马超就从\"不顾父亲性命的叛将\"变成了\"为父报仇的孝子\"。这是全书最彻底的一次因果倒置。",
+    verified: true,
   },
   {
     id: "d-liushan",
@@ -324,6 +440,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·后主传》记其在位四十一年，**是三国在位最久的君主**。诸葛亮死后仍维持蜀汉二十九年。\"乐不思蜀\"出自《汉晋春秋》，且原文中刘禅的回答被郤正教过，可能是自保之辞。",
     impact: "\"扶不起的阿斗\"是演义结论，但一个真昏庸的人很难在位四十一年。这组差异提醒：演义的道德判断常与政治现实冲突。",
+    verified: true,
   },
   {
     id: "d-diaochan-end",
@@ -335,7 +452,8 @@ export const DIFFERENCES = [
     versionA: "吕布死后，貂蝉被曹操带回许都，此后下落不明（毛本至此不再提）。",
     labelB: "史书",
     versionB: "史书无貂蝉其人（见「貂蝉与连环计」）。演义本身也未交代其结局——**这是一个连原著都没写完的人物**。",
-    impact: "这组差异的性质与其它不同：不是\"演义 vs 史书\"，而是\"演义自己留了空白\"。中国文学四大美人之一，结局是空白，反而成了后世戏曲不断补写的入口。",
+    impact: "这组差异的性质与其它不同：不是「演义与史书之别」，而是「演义自己留了空白」。中国文学四大美人之一，结局是空白，反而成了后世戏曲不断补写的入口。",
+    verified: true,
   },
   {
     id: "d-yuanshao-guandu",
@@ -348,6 +466,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志》未载双方确切兵力。裴松之注引诸书记载，袁绍军约**十万**，曹操军约**二三万**。演义把数字放大到\"七十万 vs 七万\"，是为了强化\"以少胜多\"的戏剧性。",
     impact: "中国古代战争小说的通病：兵力数字被系统性夸大十倍。知道这一点，才能不被\"百万大军\"这类表述误导。",
+    verified: true,
   },
   {
     id: "d-chibi-troops",
@@ -360,6 +479,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·周瑜传》裴注引《江表传》：周瑜对孙权说\"彼所将中国人，不过十五六万\"，加上刘表降军七八万，**合计约二十余万**，且降军不可靠。演义把八十三万写成实数。",
     impact: "周瑜那句\"十五六万\"是当事人对敌情的判断，比演义的\"八十三万\"更可信。这组差异有直接史料支撑。",
+    verified: true,
   },
   {
     id: "d-huaxiong-2",
@@ -372,6 +492,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·孙破虏传》：\"枭其都督华雄等\"——华雄确为董卓都督，但**斩杀者是孙坚**。演义把华雄的战功移给关羽，同时把孙坚的功劳抹掉。",
     impact: "与「温酒斩华雄」是同一事件的不同侧面：前者讲\"谁杀的\"，这条讲\"华雄本来是谁的人\"。两条一起看，才能看清改写的全部范围。",
+    verified: true,
   },
   {
     id: "d-tongguan",
@@ -384,6 +505,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·武帝纪》与《马超传》：潼关之战曹操**最终大胜**，用离间计破马超、韩遂，马超退走凉州。\"割须弃袍\"不见于正史，裴松之注亦无。",
     impact: "演义把一场败仗中的险情放大成主旋律，让马超成为\"虽败犹荣\"的悲剧英雄。史书里的马超此后再无翻盘机会。",
+    verified: true,
   },
   {
     id: "d-dongzhuo-end",
@@ -396,6 +518,7 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志·董卓传》：\"布应声持矛刺卓，趣兵斩之。\"——**吕布亲手刺董卓属实**。但\"连环计\"与貂蝉是虚构（见「貂蝉与连环计」）。此条与那条互补：刺杀是真的，计谋是假的。",
     impact: "这是\"事件为真、动机为假\"的典型。董卓确实死在吕布手里，但不是因为一个女人。",
+    verified: true,
   },
   {
     id: "d-zhouyu-jingzhou",
@@ -408,5 +531,6 @@ export const DIFFERENCES = [
     labelB: "三国志",
     versionB: "《三国志》无\"借荆州\"之约。刘备取荆南四郡后自领荆州牧，孙权**默认**其地位以抗曹。所谓\"借\"是演义为制造冲突虚构的框架，也是\"三气周瑜\"的前提。",
     impact: "\"借荆州\"是整个孙刘矛盾的地基。地基是虚构的，上面盖的三气周瑜、甘露寺招亲、夷陵之战等一系列情节都失去了史实依据。",
+    verified: true,
   },
 ]

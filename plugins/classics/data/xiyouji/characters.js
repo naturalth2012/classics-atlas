@@ -110,6 +110,7 @@ export const CHARACTERS = [
     id: 'guanyin', name: '观音菩萨', nameEn: 'Guanyin', alias: ['观世音', '南海观音'],
     faction: 'buddha', factionLabel: '灵山', kind: '核心', canon: ['底本'], edition: '世德堂本',
     summary: '取经工程的发起与调度者，五次亲自出手解厄。',
+    fate: '取经功成，仍居南海，未另受封。原著未明写其结局。',
     details: '奉如来之命东寻取经人，沿途预先点化孙悟空、猪八戒、沙僧、白龙马。赐唐僧锦襕袈裟与九环锡杖，赐孙悟空三根救命毫毛。全书的关键调度者：她不代打，只在恰好的时候出现。',
     relations: [
       { to: 'rulai', type: 'servant', label: '奉佛旨' },
@@ -125,6 +126,7 @@ export const CHARACTERS = [
     id: 'rulai', name: '如来佛祖', nameEn: 'Tathagata Buddha',
     faction: 'buddha', factionLabel: '灵山', kind: '核心', canon: ['底本'], edition: '世德堂本',
     summary: '灵山之主，压孙悟空于五行山，发起取经工程。',
+    fate: '传经功成，仍居灵山，未另叙结局。原著未明写其结局。',
     details: '与孙悟空赌赛翻不出手掌心，反手压于五行山下。取经的最终目的在他的话里说得很清楚：南赡部洲"多贪多杀"，需真经劝善。全书唯一在力量层级上无对手的存在。',
     relations: [
       { to: 'sun-wukong', type: 'conflict', label: '压五行山' },
@@ -140,6 +142,7 @@ export const CHARACTERS = [
     id: 'yu-huang', name: '玉皇大帝', nameEn: 'Jade Emperor',
     faction: 'heaven', factionLabel: '天庭', kind: '核心', canon: ['底本'], edition: '世德堂本',
     summary: '天庭之主，两度招安孙悟空又两度被闹。',
+    fate: '安坐凌霄殿，取经功成后设宴。原著未明写其结局。',
     details: '先封弼马温，再封齐天大圣虚职，均不能安置孙悟空。闹天宫时请如来救驾。他的困境是制度性的：现有神阶体系容纳不了一只不受约束的猴子。',
     relations: [
       { to: 'sun-wukong', type: 'conflict', label: '两度招安两度反' },
@@ -223,6 +226,7 @@ export const CHARACTERS = [
     id: 'baihua-xiu', name: '百花羞', nameEn: 'Baihua Xiu',
     faction: 'mortal', factionLabel: '凡间', kind: '背景', canon: ['底本'], edition: '世德堂本',
     summary: '宝象国公主，十三年前被黄袍怪摄去。',
+    fate: '黄袍怪被收后归宝象国，与父母团聚。原著未明写其后事。',
     details: '托唐僧带信回宝象国，是这一节情节的启动点。她的处境在全书里少见地具体：既是被掳者，又与掳她的人育有子女。',
     relations: [
       { to: 'huang-pao', type: 'romance', label: '夫妻十三年' },
@@ -236,6 +240,7 @@ export const CHARACTERS = [
     id: 'zhen-yuanzi', name: '镇元子', nameEn: 'Zhen Yuanzi', alias: ['镇元大仙'],
     faction: 'taoist', factionLabel: '道门', kind: '配角', canon: ['底本'], edition: '世德堂本',
     summary: '万寿山五庄观主人，人参果树之主，与孙悟空打赌。',
+    fate: '人参果树复活后与孙悟空结为兄弟。原著未明写其结局。',
     details: '地仙之祖。人参果三千年一开花、三千年一结果、三千年一成熟。孙悟空推倒果树后，遍求三岛十洲无解，最终由观音以甘露救活。这一节是全书"求人"链条最长的一段。',
     relations: [
       { to: 'sun-wukong', type: 'conflict', label: '人参果树之赌' },
@@ -250,6 +255,7 @@ export const CHARACTERS = [
     id: 'gao-cuilan', name: '高翠兰', nameEn: 'Gao Cuilan',
     faction: 'mortal', factionLabel: '凡间', kind: '背景', canon: ['底本'], edition: '世德堂本',
     summary: '高老庄高太公之女，被猪八戒所占。',
+    fate: '猪八戒随唐僧西行后，仍留高老庄。原著未明写其后事。',
     details: '猪八戒入队前的因缘。她的戏份不多，但"高老庄"是猪八戒这个人物的完整背景：他的贪与懒都有来处。',
     relations: [
       { to: 'zhu-bajie', type: 'romance', label: '夫妻（三年）' },
@@ -263,6 +269,7 @@ export const CHARACTERS = [
     id: 'tang-taizong', name: '唐太宗', nameEn: 'Emperor Taizong of Tang',
     faction: 'mortal', factionLabel: '凡间', kind: '配角', canon: ['底本', '史书'], edition: '世德堂本',
     summary: '唐朝天子，因游地府而发起取经。',
+    fate: '送唐僧出关后安居长安。原著未明写其结局。',
     details: '小说中因魏征梦斩泾河龙王、自己魂游地府，还阳后开水陆大会，派玄奘西行。史书上玄奘西行是私自出关，并非奉旨——这是"演义 vs 史书"最典型的差异之一。',
     relations: [
       { to: 'tang-seng', type: 'fate', label: '派其西行' },
@@ -277,6 +284,7 @@ export const CHARACTERS = [
     id: 'xuanzang-shi', name: '玄奘（史实）', nameEn: 'Xuanzang (historical)',
     faction: 'pilgrim', factionLabel: '取经人', kind: '背景', canon: ['史书'], edition: '《大唐西域记》《大慈恩寺三藏法师传》',
     summary: '真实历史中的玄奘，贞观年间私自出关西行求法，历时十七年。',
+    fate: '贞观十九年归长安，译经七十五部，麟德元年圆寂。此为史实，非小说情节。',
     details: '与小说中的"唐僧"是同一原型但形象迥异：史实玄奘是极强的辩才与译者，西行未获朝廷批准，归国后受太宗礼遇并主持译经。小说把他改写为柔弱而心志坚定的受保护者，这一改写是全书人物设计的支点。',
     relations: [
       { to: 'tang-seng', type: 'identity', label: '小说原型' },
@@ -922,7 +930,7 @@ export const CHARACTERS = [
     verified: true,
   },
   {
-    id: 'sai-taisui', name: '赛太岁', nameEn: 'Sai Taisui', kind: '妖魔',
+    id: 'sai-taisui', name: '赛太岁', nameEn: 'Sai Taisui', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '朱紫国麒麟山獬豸洞妖王，观音坐骑金毛犼下界。',
@@ -936,7 +944,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'bai-yan', name: '百眼魔君', nameEn: 'Hundred-Eyed Demon Lord', kind: '妖魔',
+    id: 'bai-yan', name: '百眼魔君', nameEn: 'Hundred-Eyed Demon Lord', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '黄花观道士，蜈蚣精，两胁下千眼放金光。',
@@ -950,7 +958,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'huang-mei', name: '黄眉大王', nameEn: 'Yellow Brow', kind: '妖魔',
+    id: 'huang-mei', name: '黄眉大王', nameEn: 'Yellow Brow', kind: '核心',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '小雷音寺假佛祖，弥勒佛座下黄眉童子。',
@@ -964,7 +972,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'jin-maohou', name: '金毛犼', nameEn: 'Golden-Haired Hou', kind: '妖魔',
+    id: 'jin-maohou', name: '金毛犼', nameEn: 'Golden-Haired Hou', kind: '背景',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '即赛太岁本相，观音坐骑。',
@@ -978,7 +986,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'bi-han', name: '辟寒大王', nameEn: 'King Bihan', kind: '妖魔',
+    id: 'bi-han', name: '辟寒大王', nameEn: 'King Bihan', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '青龙山玄英洞三犀之首。',
@@ -993,7 +1001,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'bi-shu', name: '辟暑大王', nameEn: 'King Bishu', kind: '妖魔',
+    id: 'bi-shu', name: '辟暑大王', nameEn: 'King Bishu', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '青龙山玄英洞三犀之二。',
@@ -1008,7 +1016,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'bi-chen', name: '辟尘大王', nameEn: 'King Bichen', kind: '妖魔',
+    id: 'bi-chen', name: '辟尘大王', nameEn: 'King Bichen', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '青龙山玄英洞三犀之三。',
@@ -1023,7 +1031,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'yin-wu', name: '隐雾山豹子精', nameEn: 'Leopard Demon of Yiwu Mountain', kind: '妖魔',
+    id: 'yin-wu', name: '隐雾山豹子精', nameEn: 'Leopard Demon of Yiwu Mountain', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '隐雾山折岳连环洞妖王，艾叶花皮豹子精。',
@@ -1038,7 +1046,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'feng-xian', name: '玉华州黄狮精', nameEn: 'Yellow Lion Demon of Yuhua', kind: '妖魔',
+    id: 'feng-xian', name: '玉华州黄狮精', nameEn: 'Yellow Lion Demon of Yuhua', kind: '配角',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '豹头山虎口洞妖王，偷三兵器。',
@@ -1053,7 +1061,7 @@ export const CHARACTERS = [
     works: { shidetang: true }, verified: true,
   },
   {
-    id: 'jiu-ling', name: '九灵元圣', nameEn: 'Nine Spirits Primordial Sage', kind: '妖魔',
+    id: 'jiu-ling', name: '九灵元圣', nameEn: 'Nine Spirits Primordial Sage', kind: '核心',
     faction: 'demon', factionLabel: '妖魔',
     canon: ['底本'], edition: '世德堂本',
     summary: '竹节山九曲盘桓洞妖祖，太乙救苦天尊坐骑九头狮子。',
