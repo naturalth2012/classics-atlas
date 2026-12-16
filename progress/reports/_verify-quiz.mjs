@@ -32,7 +32,9 @@ for (const [n, m] of Object.entries(books)) {
   const q2 = e.quiz({})
   console.log(`── ${n} ──`)
 
-  check(`${n}: 生成 12 题`, q1.length === 12, `${q1.length}`)
+  // 2026-12-16：题数随题库/数据量变化（西游 12→16），写死数字会假失败（边界 52）。
+  // 真正要验的是「有足够多的题 + 确定性 + 答案位置分布」（下面几条）。
+  check(`${n}: 生成足量题目（≥8）`, q1.length >= 8, `${q1.length}`)
   check(`${n}: 确定性（两次一致）`, JSON.stringify(q1) === JSON.stringify(q2))
 
   // ① 答案位置分布

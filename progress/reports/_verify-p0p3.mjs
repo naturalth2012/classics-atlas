@@ -34,9 +34,15 @@ const sanguo = books[1][1].THEMES || []
 const hlm = books[2][1].THEMES || []
 const xy = books[0][1].THEMES || []
 
-check('三国 3 条全部可辩论', sanguo.filter(debatable).length === 3)
-check('红楼 4 条全部可辩论', hlm.filter(debatable).length === 4)
-check('西游 0 条（tab 不显示）', xy.length === 0)
+// 2026-12-16：改为相对断言——议题数量随内容批变化（三国 3→6、西游 0→4），
+// 写死数字会让探针在内容扩充后假失败（边界 52）。质量意图是「有议题就都可辩论」。
+check('三国议题全部可辩论（且非空）', sanguo.length > 0 && sanguo.filter(debatable).length === sanguo.length,
+  `${sanguo.filter(debatable).length}/${sanguo.length}`)
+check('红楼议题全部可辩论（且非空）', hlm.length > 0 && hlm.filter(debatable).length === hlm.length,
+  `${hlm.filter(debatable).length}/${hlm.length}`)
+// 西游已有议题（P3 内容完善），同样要求「有则都可辩」，不再假设 0 条
+check('西游议题若存在则全部可辩论', xy.length === 0 || xy.filter(debatable).length === xy.length,
+  `${xy.filter(debatable).length}/${xy.length}`)
 
 // sides 内容质量：不能是空壳
 let weak = []

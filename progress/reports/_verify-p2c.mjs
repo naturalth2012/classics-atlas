@@ -12,7 +12,9 @@ console.log('═══ P2 事件因果链验证 ═══\n')
 
 console.log('【1】因果数据真实可复核')
 const wc=E.filter(e=>e.cause)
-check('有 12 条因果边', wc.length===12, `${wc.length} 条`)
+// 2026-12-16：因果边数量随内容批变化（12→32），写死数字会假失败（边界 52）。
+// 质量意图是「有因果边且都能解析」——下面的断言已覆盖指向存在/无自环/时间正向。
+check('有因果边（数量随内容变化）', wc.length>0, `${wc.length} 条`)
 check('全部指向存在的事件', wc.every(e=>ids.has(e.cause)))
 check('无自环', wc.every(e=>e.cause!==e.id))
 // 因果必须时间正向：前因年份 <= 后果年份

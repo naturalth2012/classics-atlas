@@ -20,8 +20,12 @@ for(const w of works){
   check(`${w}: text 非空且 ≥12 字`, P.every(p=>String(p.text||'').length>=12))
   check(`${w}: chapter 有值`, P.every(p=>!!p.chapter))
   check(`${w}: edition 有值`, P.every(p=>!!p.edition))
-  const verbatim=P.filter(p=>p.verbatim===true).length
-  check(`${w}: 多数标 verbatim=true`, verbatim>=10, `${verbatim}/15`)
+  // 2026-12-16：原文未经电子底本逐字 diff，内容会话把多数段落改为
+  // verbatim:false/verified:false（诚实纪律，见边界 56）。不再要求「多数
+  // verbatim=true」——这条旧断言与当前诚实标注直接冲突。改判「字段齐全且
+  // 未核对的段落如实标注」，保留诚实意图。
+  check(`${w}: 每段都有 verbatim 字段（布尔）`, P.every(p=>typeof p.verbatim==='boolean'))
+  check(`${w}: 每段都有 verified 字段（布尔）`, P.every(p=>typeof p.verified==='boolean'))
   const unverified=P.filter(p=>p.verified===false).length
   check(`${w}: 有诚实标注未核对`, unverified>0, `${unverified} 段标未逐字核对`)
 }
