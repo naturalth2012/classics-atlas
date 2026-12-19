@@ -41,7 +41,18 @@
 
 **验证**（2026-12-19 实测）：门禁 27 PASS / selftest **105**（99→105，+6 fixture）/ selfcheck 673 / probe 44 / verify-compute 全过；红楼 prophecy n=15 fulfilled=15 speakers=15，西游/三国 n=0。契约 v1.5.0。
 
-**遗留**（审核报告 §4 完整清单）：范式**选择**正确性仍无机器门禁（盲区 3，靠 ADR 双改维持）；G27 之外的视觉验证仍未做；未来五书四项登记推迟到各自开工时。
+**遗留**（审核报告 §4 完整清单）：~~范式**选择**正确性仍无机器门禁~~（已闭环：**G30** 上线，[ADR-0060](adr/0060-g30-paradigm-fit-gate.md)，appliesTo 白名单，反向实测水浒错配当场红）；G27 之外的视觉验证仍未做；未来五书四项登记推迟到各自开工时。
+
+### 2026-12-19 · G30 范式选择正确性门禁 + 文档数字全面自洽（ADE3A23）
+
+审核遗留盲区 3 的闭环，门禁 27→**28** 条、selftest 105→**108** 项：
+
+- **G30 上线**（[ADR-0060](adr/0060-g30-paradigm-fit-gate.md)）：`facts.paradigms` 升级为结构化 `{desc, appliesTo}`；每个系列作品的 paradigm 必须落在该范式的 appliesTo 白名单内。外部参照件（dir 非 `plugin:`）豁免。**反向实测**：水浒临时改回 relation-community → G30 当场红（advisory 汇总 `G30×1`），恢复后 PASS——水浒式错配从此在门禁层暴露，不再依赖人工审核。
+- **selftest +3**：G30 golden（作品在白名单内）/ mutant（不在）/ mutant2（空白名单）。实施中又抓到一个 fixture 盲区：`ctxFor` 的 dir 是临时目录绝对路径，被 G30 的参照件豁免跳过——fixture 需覆写 `dir: 'plugin:fixture'`（G30 不读文件系统，dir 是纯字符串判定）。
+- **文档数字全面自洽**：STATUS 元信息表（selftest 99→108、16 工具/31 路由/21 标签页、OS v1.14、契约 v1.5.0）；README（28 门禁/108 项/判词聚合补入统计清单）；AGENTS.md（门禁表 +G30、目录图 selftest 108）；JCP-OS v1.14（版本表补 v1.2–v1.13 中断说明 + v1.14 行，§四 G1–G30）；ROADMAP M4 出口条件对齐单条目现实（3 作品投稿/条目互链划掉并注明被 planning/06 取代，CI 已就位 ✅，剩「发现页实测」）；CI yml 28 gates。
+- **契约 §四 新增范式流程补第 2/5 步**：登记 appliesTo + 写 ADR（改 appliesTo 与改契约同级）。
+
+**验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44；G30 反向测试通过。
 
 ### 2026-12-19 · 发布前整理（方案 A：当前仓库直接上 GitHub）
 
