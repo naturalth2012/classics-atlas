@@ -2,6 +2,6 @@
   "meta": {
     "title": "__WORK_TITLE__",
     "description": "__DESCRIPTION__",
-    "detail": "docs/DETAIL.md"
+    "detail": "__DETAIL_ZH__"
   }
 }

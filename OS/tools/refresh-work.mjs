@@ -82,6 +82,10 @@ function detectSubstitutions(dir) {
     __VERSION__: pkg.version ?? '0.1.0',
     __DESCRIPTION__: zh.description ?? '',
     __DESCRIPTION_EN__: en.description ?? '',
+    // detail 路径按语言区分：实例可声明本地化详情文档（如 docs/DETAIL.zh.md）。
+    // 缺省回退 docs/DETAIL.md，保证未提供本地化文档的书仍有详情页。
+    __DETAIL_ZH__: zh.detail ?? 'docs/DETAIL.md',
+    __DETAIL_EN__: en.detail ?? 'docs/DETAIL.md',
   }
 }
 

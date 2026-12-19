@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Atlas panel placeholder: a bookshelf on the left and a relation graph on the right">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ef"/>
+      <stop offset="1" stop-color="#f2ebdd"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" fill="url(#bg)"/>
+  <rect x="28" y="34" width="256" height="232" rx="12" fill="#e8dfcb" stroke="#cfc2a6" stroke-width="1.5"/>
+  <rect x="48" y="56" width="20" height="60" rx="3" fill="#9c3b34"/>
+  <rect x="74" y="56" width="20" height="60" rx="3" fill="#3f6b8a"/>
+  <rect x="100" y="56" width="20" height="60" rx="3" fill="#6b8a3f"/>
+  <rect x="48" y="140" width="216" height="10" rx="5" fill="#cfc2a6"/>
+  <rect x="48" y="160" width="180" height="10" rx="5" fill="#d8cdb4"/>
+  <rect x="48" y="180" width="200" height="10" rx="5" fill="#d8cdb4"/>
+  <rect x="316" y="34" width="292" height="232" rx="12" fill="#fffdf8" stroke="#cfc2a6" stroke-width="1.5"/>
+  <circle cx="400" cy="110" r="16" fill="#9c3b34"/>
+  <circle cx="480" cy="90" r="12" fill="#3f6b8a"/>
+  <circle cx="540" cy="140" r="14" fill="#6b8a3f"/>
+  <circle cx="430" cy="180" r="10" fill="#b08968"/>
+  <circle cx="510" cy="200" r="12" fill="#7d5ba6"/>
+  <line x1="400" y1="110" x2="480" y2="90" stroke="#cfc2a6" stroke-width="2"/>
+  <line x1="480" y1="90" x2="540" y2="140" stroke="#cfc2a6" stroke-width="2"/>
+  <line x1="400" y1="110" x2="430" y2="180" stroke="#cfc2a6" stroke-width="2"/>
+  <line x1="430" y1="180" x2="510" y2="200" stroke="#cfc2a6" stroke-width="2"/>
+  <line x1="540" y1="140" x2="510" y2="200" stroke="#cfc2a6" stroke-width="2"/>
+  <rect x="336" y="230" width="252" height="12" rx="6" fill="#e8dfcb"/>
+</svg>

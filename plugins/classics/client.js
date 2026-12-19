@@ -944,9 +944,9 @@ const PREF_PROGRESS = 'jcp:progress'
     /** 极简双语词典。新增文案必须同时加 zh 与 en（G12）。 */
     const DICT = {
       zh: {
-        title: '名著图鉴',
-        nav: '名著图鉴',
-        panelTitle: '名著图鉴',
+        title: '名著图鉴 · Classics Atlas',
+        nav: '名著图鉴 · Classics Atlas',
+        panelTitle: '名著图鉴 · Classics Atlas',
         shelfTitle: '我的书架',
         shelfSub: '选一本书开始',
         backToShelf: '← 回到书架',
