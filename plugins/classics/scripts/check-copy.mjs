@@ -42,7 +42,7 @@ ok('names every staged book',
   planned.every((b) => zh.includes(b.title)),
   planned.filter((b) => !zh.includes(b.title)).map((b) => b.title).join(','))
 ok('does not claim only three books', !zh.includes('三部中国古典名著'))
-ok('keeps the sidebar label', zh.includes('名著图鉴'))
+ok('keeps the sidebar label', zh.includes('名著图谱'))
 ok('discloses the single model-using tool', zh.includes('classics_ask_ai'))
 
 console.log('\n[locale/en.json]')

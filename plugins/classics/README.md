@@ -1,4 +1,4 @@
-# 名著图鉴 · Classics Atlas
+# 名著图谱 · Classics Atlas
 
 > 一个插件装三本书：**西游记**、**三国演义**、**红楼梦**（另有 5 部筹备中）。本文件是「西游记」的 CLAIMS 数字块（G11 默认 claimsFile）；三国与红楼梦各自的数字块见 `README-sanguo.md` / `README-hongloumeng.md`。
 >
@@ -71,4 +71,4 @@ node OS/gates/run.mjs         # 系列门禁（在工作区根跑）
 
 ## 使用
 
-安装并启用后，点击左侧栏「📖 名著图鉴」打开书架，选一本进入。
+安装并启用后，点击左侧栏「📖 名著图谱」打开书架，选一本进入。

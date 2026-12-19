@@ -1105,7 +1105,7 @@ const PREF_PROGRESS = 'jcp:progress'
         noteSaved: '✓ 已保存',
         noteClear: '删除',
         noteChars: '字',
-        noteExportDesc: '名著图鉴 · 本地笔记导出。锚定实体 id，不依赖排版。',
+        noteExportDesc: '名著图谱 · 本地笔记导出。锚定实体 id，不依赖排版。',
         noteExport: '导出笔记',
         noteEmpty: '还没有笔记',
         passageOf: '原文出处',
@@ -3271,7 +3271,7 @@ aiTab: 'Compare Read',
         h('div', { className: 'jcp-head' },
           // 标题显示**当前这本书的书名**，不是插件名。
           // 2026-12-03 修：原来写 t('title')，打开哪本书都显示插件名，
-          // 读者进到《三国演义》页面看到的却是「名著图鉴」，无法确认自己在哪本书里。
+          // 读者进到《三国演义》页面看到的却是「名著图谱」，无法确认自己在哪本书里。
           h('h1', null, (book && book.title) || t('title')),
           h('span', { className: 'jcp-sub' },
             `${counts.characters || 0} ${t('statCharacters')} · ${counts.events || 0} ${t('statEvents')} · ${counts.differences || 0} ${t('differences')}`)),
