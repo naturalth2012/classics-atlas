@@ -2,7 +2,7 @@
   "format": 1,
   "title": {
     "en": "DeepSeekBook · Chinese Classics Atlas",
-    "zh": "名著图鉴插件索引"
+    "zh": "名著图谱插件索引"
   },
   "description": {
     "en": "Installable DeepSeek Harness plugin: explorable knowledge graphs of Chinese classic novels.",
@@ -23,7 +23,7 @@
       "name": "@naturalth2012/classics-atlas",
       "title": {
         "en": "Classics Atlas",
-        "zh": "名著图鉴"
+        "zh": "名著图谱"
       },
       "description": {
         "en": "Chinese classic novels as explorable knowledge graphs: bookshelf, atlas panels and chat tools.",
@@ -41,12 +41,12 @@
       },
       "versions": [
         {
-          "version": "0.1.0",
-          "publishTimestamp": 1797648763,
+          "version": "0.1.1",
+          "publishTimestamp": 1797680363,
           "source": {
             "type": "git",
             "url": "https://github.com/naturalth2012/classics-atlas",
-            "commit": "8647aaa4c689d1f8746fbb172da4a030cbac820c",
+            "commit": "20a52e6dc007c3239fcd8852f1c51a5d3dd3e0c5",
             "path": "plugins/classics"
           },
           "engines": {
