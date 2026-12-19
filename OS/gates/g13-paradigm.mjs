@@ -23,7 +23,7 @@ export const PARADIGM_REQUIRED = {
   'task-chain': ['characters', 'events', 'levels', 'places'],
   'faction-chronicle': ['characters', 'factions', 'events', 'places'],
   'relation-community': ['characters', 'events', 'places'],
-  anthology: ['works'],
+  anthology: ['entries', 'themes'],
   gazetteer: ['places'],
 }
 
@@ -32,7 +32,7 @@ const PARADIGM_CORE = {
   'task-chain': 'levels',
   'faction-chronicle': 'factions',
   'relation-community': 'characters',
-  anthology: 'works',
+  anthology: 'entries',
   gazetteer: 'places',
 }
 

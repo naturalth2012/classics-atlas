@@ -63,6 +63,7 @@
 | [0054](0054-hongloumeng-completeness.md) | 红楼梦内容完善：修 3 类真实缺陷 + 补 4 处关联缺口（编号由 0047 更正，0047 已被 DSH 适配占用） | 已采纳 | 2026-12-16 |
 | [0055](0055-hongloumeng-completion.md) | 红楼梦补完：31 事件 + 26 beat + RELATION_TYPES + 纪元范围 + 地点渲染 | 已采纳 | 2026-12-17 |
 | [0056](0056-rulinsh-anthology-paradigm.md) | 儒林外史范式定为 anthology + 水浒改 faction-chronicle（纠正契约适用列表错配） | 已采纳 | 2026-12-19 |
+| [0057](0057-anthology-entries-export.md) | anthology 篇目用独立 ENTRIES 导出，与版本元数据 WORKS 语义分离（解 G2×G6 范式层死锁） | 已采纳 | 2026-12-19 |
 
 ## 2. 何时必须写 ADR
 

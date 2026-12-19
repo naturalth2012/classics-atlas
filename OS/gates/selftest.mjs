@@ -324,6 +324,23 @@ async function main() {
 ]`))
     })
     await check('G6', 'mutant(多底本缺 edition)', run, ctxFor(dirC), true)
+
+    // D：2026-12-19 ADR-0057 —— entries（anthology 篇目）含底本但无 edition 应豁免。
+    // 篇目不是版本，史源继承自所属底本 WORKS；若 G6 对 entries 索要 edition 会重演 G2×G6 死锁。
+    const dirD = makeMinimal('g6-entries-exempt', (d) => {
+      writeData(d, 'data/works.js', `export const WORKS = [
+  { id: 'base', kind: '底本', title: '某底本', canon: ['底本'], edition: '某本', summary: 'x' },
+]\n`)
+      writeData(d, 'data/plot.js', `export const PLOT = []
+export const LEVELS = []
+export const DIFFERENCES = []
+export const THEMES = []
+export const ENTRIES = [
+  { id: 'en01', title: '第一篇', order: 1, summary: 'x', canon: ['底本'], verified: true },
+]
+`)
+    })
+    await check('G6', 'golden(entries 含底本无 edition 豁免)', run, ctxFor(dirD), false)
   }
 
   // ── G7 未核率 ──────────────────────────────────────────────
@@ -523,6 +540,44 @@ export const QUOTES = []
 
     // mutant C：未登记范式
     await check('G13', 'mutant(范式缺失)', run, ctxFor(makeMinimal('g13-mutant-none'), { paradigm: undefined }), true)
+
+    // 2026-12-19 ADR-0057：anthology 篇目用 ENTRIES（不是 WORKS）。
+    // golden：anthology 且有 ENTRIES + THEMES（核心导出 entries 非空）
+    const dirAnth = makeMinimal('g13-anthology-golden', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+      writeData(d, 'data/works.js', `export const WORKS = [
+  { id: 'w-base', title: '某底本', kind: '底本', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+`)
+      writeData(d, 'data/plot.js', `export const PLOT = []
+export const LEVELS = []
+export const DIFFERENCES = []
+export const THEMES = [
+  { id: 't1', title: '母题一', question: 'x', summary: 'x', canon: ['底本'], edition: '某本', verified: true },
+]
+export const ENTRIES = [
+  { id: 'en01', title: '第一篇', order: 1, summary: 'x', canon: ['底本'], characters: ['sunwukong'], themes: ['t1'], verified: true },
+]
+`)
+    })
+    await check('G13', 'golden(anthology 有 ENTRIES+THEMES)', run, ctxFor(dirAnth, { paradigm: 'anthology' }), false)
+
+    // mutant D：anthology 把篇目塞进 WORKS（旧语义），无 ENTRIES ⇒ 核心导出 entries 为空
+    const dirAnthBad = makeMinimal('g13-anthology-mutant-works', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+      writeData(d, 'data/works.js', `export const WORKS = [
+  { id: 'story1', title: '第一篇', kind: '底本', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+`)
+      writeData(d, 'data/plot.js', `export const PLOT = []
+export const LEVELS = []
+export const DIFFERENCES = []
+export const THEMES = [
+  { id: 't1', title: '母题一', question: 'x', summary: 'x', canon: ['底本'], edition: '某本', verified: true },
+]
+`)
+    })
+    await check('G13', 'mutant(anthology 用 WORKS 当篇目，无 ENTRIES)', run, ctxFor(dirAnthBad, { paradigm: 'anthology' }), true)
   }
 
   // ── G16 client 模块形态 ────────────────────────────────────

@@ -51,7 +51,7 @@
 
 | 项 | 要求 |
 |---|---|
-| 必需导出 | `WORKS`（每篇一个 work 或一个 entry）`CHARACTERS`（可稀疏）`THEMES` |
+| 必需导出 | `ENTRIES`（每篇一个 entry，**不是 WORKS**，见 CONTRACT-data §1.0c）`THEMES`；`CHARACTERS` 可稀疏；`WORKS` 仍需提供底本元数据（≥1 条） |
 | 面板标签 | 概览 / 篇目 / 母题分类 / 名句 |
 | 核心视图 | 篇目网格 + 母题标签过滤 + 单篇详情 |
 | 特有判据 | 篇数 = `entries.length`；**不要求**关系图谱（缺失不算缺陷） |

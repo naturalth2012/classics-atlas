@@ -1,7 +1,7 @@
 {
   "_note": "数据契约的机器可读副本。allow 之外出现键即 G2 ERROR。本文件由 OS/gates/extract-contract.mjs 抽取初稿后人工裁剪定稿；改动须同步 CONTRACT-data.md。",
-  "_editionNote": "edition 只出现在「有版本语义」的 10 个类别里（characters/events/places/artifacts/glossary/quotes/works/differences/themes/levels）。eras/factions/plot/paths/avatars 刻意不含它——其史源继承自容器，不单独标版本。G6 的 EDITION_FREE 与本表严格对应；若给这五类加 edition，会同时触发 G2×G6 矛盾（2026-11-29 自审 P0-1，复现见 progress/reports/_prove-contradiction.mjs）。",
-  "version": "1.3.0",
+  "_editionNote": "edition 只出现在「有版本语义」的 10 个类别里（characters/events/places/artifacts/glossary/quotes/works/differences/themes/levels）。eras/factions/plot/paths/avatars/entries 刻意不含它——其史源继承自容器，不单独标版本。G6 的 EDITION_FREE 与本表严格对应；若给这些类别加 edition，会同时触发 G2×G6 矛盾（2026-11-29 自审 P0-1，复现见 progress/reports/_prove-contradiction.mjs）。entries 为 anthology 篇目（ADR-0057），篇目不是版本，史源继承自所属底本 WORKS。",
+  "version": "1.4.0",
   "canonClasses": [
     "底本",
     "史书",
@@ -165,6 +165,23 @@
       "tone",
       "readingHours",
       "volumes"
+    ]
+  },
+  "entries": {
+    "_note": "anthology 篇目单元（聊斋一篇/儒林一回/三言二拍一卷）。与 WORKS（版本元数据）语义分离，见 ADR-0057。不含 edition：篇目史源继承自所属底本 WORKS，G6 EDITION_FREE 含 entries。",
+    "allow": [
+      "id",
+      "title",
+      "titleEn",
+      "order",
+      "volume",
+      "summary",
+      "desc",
+      "characters",
+      "themes",
+      "canon",
+      "verified",
+      "tier"
     ]
   },
   "eras": {

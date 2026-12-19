@@ -4,7 +4,7 @@
  * 判：所有指向性字段都能解析到真实 id ——
  *   characters[].relations[].to / events[].characters[] / places[].characters[] /
  *   artifacts[].owners[] / tech[].related[] / glossary[].related[] / quotes[].speaker /
- *   plot[].beats[].characters[] / plot[].beats[].eventId
+ *   plot[].beats[].characters[] / plot[].beats[].eventId / entries[].characters[] / entries[].themes[]
  * 什么错误会让它失败：删人物忘清关系边（现两图鉴实测悬空 0，是 golden 基线）。
  *
  * 例外：silent:true 的人物不参与 relations 校验（它被明确声明为「名录级、无关系」）。
@@ -29,6 +29,8 @@ export async function run(ctx) {
     const plot = kindOf(data.exports, 'plot')
     const levels = kindOf(data.exports, 'levels')
     const passages = kindOf(data.exports, 'passages')
+    const entries = kindOf(data.exports, 'entries')
+    const themes = kindOf(data.exports, 'themes')
 
     const charIds = new Set(characters.filter((c) => c && c.silent !== true).map((c) => c.id))
     const eventIds = new Set(events.map((e) => e.id))
@@ -120,6 +122,17 @@ export async function run(ctx) {
     for (const ps of passages) {
       for (const eid of Array.isArray(ps?.entities) ? ps.entities : []) {
         check(eid, allCharIds, `passages[${ps.id}].entities[]`, 'entities')
+      }
+    }
+    // 2026-12-19 ADR-0057：entries（anthology 篇目）的 characters/themes 引用。
+    // 篇目人物可稀疏（含 silent），母题指向 THEMES。
+    const themeIds = new Set(themes.map((t) => t.id))
+    for (const en of entries) {
+      for (const cid of Array.isArray(en?.characters) ? en.characters : []) {
+        check(cid, allCharIds, `entries[${en.id}].characters[]`, 'characters')
+      }
+      for (const tid of Array.isArray(en?.themes) ? en.themes : []) {
+        check(tid, themeIds, `entries[${en.id}].themes[]`, 'themes')
       }
     }
   }

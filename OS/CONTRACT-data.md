@@ -16,7 +16,7 @@
 | `quotes` | `QUOTES` | `id` `text` `speaker` | 名句。`speaker` 用人物 id，无具名者用 `narrator` |
 | `works` | `WORKS` | `id` `title` `kind` `canon` | 作品/底本元数据。**名著的「作品」= 底本 + 影视 + 游戏** |
 
-可选实体：`artifacts`（宝物/法宝）、`tech`、`eras`、`plot`、`themes`、`differences`、`paths`、`levels`、`avatars`、`factions`。
+可选实体：`artifacts`（宝物/法宝）、`tech`、`eras`、`plot`、`themes`、`differences`、`paths`、`levels`、`avatars`、`factions`、`entries`（anthology 篇目，见 §1.0c）。
 
 ### 1.0 关联字段的语义唯一性（2026-12-03，ADR-0026）
 
@@ -75,6 +75,27 @@
 
 ---
 
+### 1.0c WORKS 与 ENTRIES 语义分离（2026-12-19，ADR-0057）
+
+**导出名与字段名一样，一个名字只能有一种含义。**
+
+| 导出 | 类别 | 语义 | 适用 | edition |
+|---|---|---|---|---|
+| `WORKS` | `works` | **版本元数据**：底本/史书/续书/影视/游戏 | 所有范式 | 底本条目必须有 |
+| `ENTRIES` | `entries` | **篇目单元**：聊斋一篇/儒林一回/三言二拍一卷 | anthology | **无**（继承自所属底本） |
+
+为什么不能复用 `WORKS` 当篇目：anthology 若把 491 篇都塞进 `WORKS` 并标 `canon:'底本'`，
+G6 规则②要求每篇给 `edition`，且 491 个底本触发 `multiEdition` ⇒ 规则③把 edition 索要扩散到全类别。
+但「篇目」不是「版本」，给每篇写 edition 语义不成立——这是 G2×G6 死锁的范式层重演。
+
+`entries` 字段：`id` `title` `titleEn` `order` `volume` `summary` `desc` `characters` `themes` `canon` `verified` `tier`。
+**不含 `edition`**：篇目史源继承自所属底本 WORKS（与 eras/factions/plot/paths 同模式），G6 `EDITION_FREE` 含 `entries`。
+`characters`/`themes` 为指向人物/母题的 id 数组（G4 校验引用完整性）。
+
+> anthology 书需同时提供 WORKS（底本元数据，≥1 条）+ ENTRIES（篇目）。G13 anthology 查 `entries`+`themes`，不查 works。
+
+---
+
 ### 1.1 两个后加的结构化字段（2026-12-02，ADR-0015）
 
 | 字段 | 所属 | 类型 | 说明 |
@@ -129,8 +150,8 @@ X2 查清真正原因是 **`levels` 与 `characters` 之间没有关联字段**�
 3. **多底本作品**（同一作品声明了 >1 个 `底本`）：有版本语义的类别里，含 `底本` 的记录必须给 `edition`。
 4. **`edition` 只存在于 10 个类别**：`characters` / `events` / `places` / `artifacts` / `glossary` /
    `quotes` / `works` / `differences` / `themes` / `levels`。
-   `eras` / `factions` / `plot` / `paths` / `avatars` **刻意不含** —— 其史源继承自容器
-   （纪元的史源来自其所属底本，阵营不是「版本」），不单独标版本。G6 的 `EDITION_FREE` 与此严格对应。
+   `eras` / `factions` / `plot` / `paths` / `avatars` / `entries` **刻意不含** —— 其史源继承自容器
+   （纪元的史源来自其所属底本，阵营不是「版本」，篇目继承自所属底本），不单独标版本。G6 的 `EDITION_FREE` 与此严格对应。
 
    > ⚠ **这两处必须同时改或同时不改**。2026-11-29 自审发现过反例：G6 曾对全部类别索要
    > `edition`，而这五类的契约里没有该字段 ⇒「写了被 G2 拒、不写被 G6 拒」，**两种写法都过不了**。

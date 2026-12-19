@@ -5,7 +5,7 @@
  *   ① 每条记录的 canon ∈ 五类取值域（底本/史书/续书/影视/游戏）；可为数组；
  *   ② `works` 里 kind='底本' 的记录**总是**必须给 edition（它是版本的定义处）；
  *   ③ **多底本作品**：有 edition 语义的类别里，含「底本」的记录必须给 edition；
- *   ④ `eras`/`factions`/`plot`/`paths`/`avatars` **豁免** —— 见下方 EDITION_FREE。
+ *   ④ `eras`/`factions`/`plot`/`paths`/`avatars`/`entries` **豁免** —— 见下方 EDITION_FREE。
  *
  * 什么错误会让它失败：
  *   ① 写「原著」「小说」「官方」这类不在取值域内的词 ⇒ 无法机检、无法对照；
@@ -26,10 +26,12 @@ export const RULE = 'G6'
 
 /**
  * 不单独标版本的类别：它们的史源继承自其容器/所属底本。
- * 与 `contract-fields.json` 里这五类 allow 不含 edition 的事实严格对应 ——
+ * 与 `contract-fields.json` 里这些类别 allow 不含 edition 的事实严格对应 ——
  * 改这里必须同时确认契约，否则又会产生 G2×G6 矛盾。
+ * `entries`（anthology 篇目）2026-12-19 加入（ADR-0057）：篇目不是版本，
+ * 其史源继承自所属底本 WORKS，复用 WORKS 会触发多底本 edition 死锁。
  */
-export const EDITION_FREE = new Set(['eras', 'factions', 'plot', 'paths', 'avatars'])
+export const EDITION_FREE = new Set(['eras', 'factions', 'plot', 'paths', 'avatars', 'entries'])
 
 /** 收集某作品声明为「底本」的 works 条目。 */
 function baseEditions(exports) {
