@@ -9,23 +9,19 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { loadFacts, resolveWorkDir } from './lib/core.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../..')
 
 // 两个既有图鉴作为校准样本（facts.json 里登记为 advisory）
-const SAMPLES = [
-  {
-    id: 'three-body-atlas',
-    dir: 'D:/DeepseekAPP/three-body-atlas',
-    modules: ['data/index.js'],
-  },
-  {
-    id: 'middle-earth-atlas',
-    dir: 'D:/DeepseekAPP/middle-earth-atlas',
-    modules: ['data.js', 'lore.js', 'journey.js'],
-  },
-]
+// 目录从 facts.json 读取，不再硬编码本机绝对路径。
+const ADVISORY_IDS = ['three-body-atlas', 'middle-earth-atlas']
+const facts = loadFacts()
+const SAMPLES = ADVISORY_IDS
+  .map((id) => facts.works?.find((w) => w.id === id))
+  .filter(Boolean)
+  .map((work) => ({ id: work.id, dir: resolveWorkDir(work), modules: work.dataModules ?? [] }))
 
 /** 实体类别 ↔ 可能的导出名（既有插件的命名并不统一，这正是契约存在的理由） */
 const KIND_EXPORTS = {

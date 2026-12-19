@@ -91,8 +91,8 @@ DeepSeekBook/
 | 形态 | 例 | 用途 |
 |---|---|---|
 | `plugin:<id>` | `plugin:classics` → `plugins/classics` | **本系列作品（推荐）**，逻辑 id 与物理路径解耦 |
-| 相对路径 | `plugins/classics` | 允许但不推荐 |
-| 绝对路径 | `D:/DeepseekAPP/three-body-atlas` | 外部参照件（advisory） |
+| 相对路径 | `../DeepseekAPP/three-body-atlas` | 外部参照件（advisory，可移植；缺失时门禁降级为 WARN） |
+| 绝对路径 | `D:/DeepseekAPP/three-body-atlas` | 允许但不推荐（换机器即失效） |
 
 `lib/core.mjs` 里的三个路径常量，改目录只改这一处：
 

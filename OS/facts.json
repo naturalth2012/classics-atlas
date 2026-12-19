@@ -19,7 +19,7 @@
       "id": "three-body-atlas",
       "name": "三体宇宙图鉴",
       "scope": "advisory",
-      "dir": "D:/DeepseekAPP/three-body-atlas",
+      "dir": "../DeepseekAPP/three-body-atlas",
       "dataModules": [
         "data/index.js"
       ],
@@ -37,7 +37,7 @@
       "id": "middle-earth-atlas",
       "name": "中土图鉴",
       "scope": "advisory",
-      "dir": "D:/DeepseekAPP/middle-earth-atlas",
+      "dir": "../DeepseekAPP/middle-earth-atlas",
       "dataModules": [
         "data.js",
         "lore.js",

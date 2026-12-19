@@ -87,7 +87,7 @@ export function loadContract() {
  * 路径规则（见 AGENTS.md §3）：
  *   `plugin:<id>` → plugins/<id>（推荐，与目录结构解耦）
  *   相对路径     → 相对 ROOT
- *   绝对路径     → 原样（外部参照件用，如 D:/DeepseekAPP/xxx）
+ *   绝对路径     → 原样（外部参照件用，如 D:/DeepseekAPP/xxx；可移植写法用相对路径）
  */
 export function resolveWorkDir(work) {
   const dir = String(work.dir ?? '')
