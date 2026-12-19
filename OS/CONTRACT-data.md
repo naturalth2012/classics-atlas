@@ -16,7 +16,7 @@
 | `quotes` | `QUOTES` | `id` `text` `speaker` | 名句。`speaker` 用人物 id，无具名者用 `narrator` |
 | `works` | `WORKS` | `id` `title` `kind` `canon` | 作品/底本元数据。**名著的「作品」= 底本 + 影视 + 游戏** |
 
-可选实体：`artifacts`（宝物/法宝）、`tech`、`eras`、`plot`、`themes`、`differences`、`paths`、`levels`、`avatars`、`factions`、`entries`（anthology 篇目，见 §1.0c）。
+可选实体：`artifacts`（宝物/法宝）、`creatures`（gazetteer 异兽，见 §1.0d）、`tech`、`eras`、`plot`、`themes`、`differences`、`paths`、`levels`、`avatars`、`factions`、`entries`（anthology 篇目，见 §1.0c）。
 
 ### 1.0 关联字段的语义唯一性（2026-12-03，ADR-0026）
 
@@ -93,6 +93,26 @@ G6 规则②要求每篇给 `edition`，且 491 个底本触发 `multiEdition` �
 `characters`/`themes` 为指向人物/母题的 id 数组（G4 校验引用完整性）。
 
 > anthology 书需同时提供 WORKS（底本元数据，≥1 条）+ ENTRIES（篇目）。G13 anthology 查 `entries`+`themes`，不查 works。
+
+---
+
+### 1.0d creatures 与 artifacts 语义分离（2026-12-19，ADR-0058）
+
+| 导出 | 类别 | 语义 | 适用 |
+|---|---|---|---|
+| `ARTIFACTS` | `artifacts` | **宝物/法宝**（有所有者、可被持有） | 西游/三国/红楼等 |
+| `CREATURES` | `creatures` | **异兽/神怪**（生物属性：形状/叫声/食性/吉凶） | gazetteer（山海经） |
+
+山海经异兽的核心信息是生物属性，artifacts 的 `owners`（所有者）语义不适用，且无 shape/sound/effect/omen 字段。
+强行挂 artifacts 会丢异兽本质信息或塞进 desc 自由文本（不可机检）。
+
+`creatures` 字段：`id` `name` `nameEn` `type` `region` `shape` `sound` `effect` `omen` `place` `canon` `edition` `summary` `desc` `verified` `tier`。
+- `region`：卷/方位（gazetteer 特有判据「每条必须有 region」）。
+- `shape`/`sound`/`effect`/`omen`：原书体例四类生物属性（「其状如X」「其音如X」「食之X」「见则X」）。
+- `place`：出现地 id（指向 PLACES，G4 校验）。
+- **含 `edition`**：异兽描述依底本，有版本语义，不进 EDITION_FREE。
+
+> gazetteer 书需提供 PLACES + CREATURES + GLOSSARY。artifacts 仍可用于真正的宝物（不死药等）。
 
 ---
 

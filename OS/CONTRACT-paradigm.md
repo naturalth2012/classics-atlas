@@ -62,7 +62,7 @@
 
 | 项 | 要求 |
 |---|---|
-| 必需导出 | `PLACES`（山川/异兽）`CREATURES` 或 `artifacts`（异兽可挂宝物类）`GLOSSARY` |
+| 必需导出 | `PLACES`（山川）`CREATURES`（异兽，**不是 artifacts**，见 CONTRACT-data §1.0d）`GLOSSARY` |
 | 面板标签 | 概览 / 地图索引 / 异兽谱 / 术语 |
 | 核心视图 | 卷-次-条目三级索引 + 方位描述 |
 | 特有判据 | 每条必须有 `region`（卷/方位）；**不要求** `EVENTS` |

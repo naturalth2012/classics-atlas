@@ -578,6 +578,42 @@ export const THEMES = [
 `)
     })
     await check('G13', 'mutant(anthology 用 WORKS 当篇目，无 ENTRIES)', run, ctxFor(dirAnthBad, { paradigm: 'anthology' }), true)
+
+    // 2026-12-19 ADR-0058：gazetteer 异兽用 CREATURES（不是 artifacts）。
+    // golden：gazetteer 且有 PLACES + CREATURES + GLOSSARY
+    const dirGaz = makeMinimal('g13-gazetteer-golden', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+      writeData(d, 'data/lore.js', `export const PLACES = [
+  { id: 'p1', name: '鹊山', region: '南山经', type: '山', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+export const ARTIFACTS = []
+export const GLOSSARY = [
+  { id: 'g1', term: '术语', category: '乙', definition: 'x', canon: ['底本'], edition: '某本', verified: true },
+]
+export const QUOTES = []
+export const CREATURES = [
+  { id: 'cr1', name: '狌狌', type: '兽', region: '南山经', shape: '其状如禺而白耳', sound: '其音如榴榴', effect: '食之善走', omen: '', place: 'p1', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+`)
+    })
+    await check('G13', 'golden(gazetteer 有 PLACES+CREATURES+GLOSSARY)', run, ctxFor(dirGaz, { paradigm: 'gazetteer' }), false)
+
+    // mutant E：gazetteer 无 CREATURES（异兽挂 artifacts 或缺失）⇒ 必需导出 creatures 为空
+    const dirGazBad = makeMinimal('g13-gazetteer-mutant-nocreatures', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+      writeData(d, 'data/lore.js', `export const PLACES = [
+  { id: 'p1', name: '鹊山', region: '南山经', type: '山', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+export const ARTIFACTS = [
+  { id: 'a1', name: '狌狌', type: '兽', canon: ['底本'], edition: '某本', summary: 'x', verified: true },
+]
+export const GLOSSARY = [
+  { id: 'g1', term: '术语', category: '乙', definition: 'x', canon: ['底本'], edition: '某本', verified: true },
+]
+export const QUOTES = []
+`)
+    })
+    await check('G13', 'mutant(gazetteer 异兽挂 artifacts，无 CREATURES)', run, ctxFor(dirGazBad, { paradigm: 'gazetteer' }), true)
   }
 
   // ── G16 client 模块形态 ────────────────────────────────────

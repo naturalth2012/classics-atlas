@@ -1,7 +1,7 @@
 {
   "_note": "数据契约的机器可读副本。allow 之外出现键即 G2 ERROR。本文件由 OS/gates/extract-contract.mjs 抽取初稿后人工裁剪定稿；改动须同步 CONTRACT-data.md。",
   "_editionNote": "edition 只出现在「有版本语义」的 10 个类别里（characters/events/places/artifacts/glossary/quotes/works/differences/themes/levels）。eras/factions/plot/paths/avatars/entries 刻意不含它——其史源继承自容器，不单独标版本。G6 的 EDITION_FREE 与本表严格对应；若给这些类别加 edition，会同时触发 G2×G6 矛盾（2026-11-29 自审 P0-1，复现见 progress/reports/_prove-contradiction.mjs）。entries 为 anthology 篇目（ADR-0057），篇目不是版本，史源继承自所属底本 WORKS。",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "canonClasses": [
     "底本",
     "史书",
@@ -96,6 +96,27 @@
       "desc",
       "owners",
       "works",
+      "verified",
+      "tier"
+    ]
+  },
+  "creatures": {
+    "_note": "gazetteer 异兽/神怪（山海经）。与 artifacts（宝物/法宝）语义分离，见 ADR-0058。含 edition：异兽描述依底本，有版本语义，不进 EDITION_FREE。shape/sound/effect/omen 为原书体例四类生物属性。",
+    "allow": [
+      "id",
+      "name",
+      "nameEn",
+      "type",
+      "region",
+      "shape",
+      "sound",
+      "effect",
+      "omen",
+      "place",
+      "canon",
+      "edition",
+      "summary",
+      "desc",
       "verified",
       "tier"
     ]

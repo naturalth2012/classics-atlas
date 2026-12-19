@@ -24,7 +24,7 @@ export const PARADIGM_REQUIRED = {
   'faction-chronicle': ['characters', 'factions', 'events', 'places'],
   'relation-community': ['characters', 'events', 'places'],
   anthology: ['entries', 'themes'],
-  gazetteer: ['places'],
+  gazetteer: ['places', 'creatures', 'glossary'],
 }
 
 /** 各范式的「核心导出」—— 缺了就不是这个范式，而是漏了内容。 */
