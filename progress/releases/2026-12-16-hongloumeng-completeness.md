@@ -1,7 +1,7 @@
 # 发布事实 · 红楼梦内容完善 · 2026-12-16
 
 > 可复核的版本事实。审计见 [`reports/红楼梦基线审计-20261216.md`](../reports/红楼梦基线审计-20261216.md)，
-> 决策见 [`adr/0047`](../adr/0047-hongloumeng-completeness.md)。
+> 决策见 [`adr/0054`](../adr/0054-hongloumeng-completeness.md)。
 
 ---
 
@@ -43,7 +43,7 @@ git checkout -- plugins/classics/data/hongloumeng/ \
   plugins/classics/README-hongloumeng.md \
   OS/facts.json progress/reports/_verify-hlm.mjs
 ```
-⚠ 注意：若同文件还有其它未提交改动，逐一 checkout 会一并撤销——本次操作事故已记录于 ADR-0047 第六节。
+⚠ 注意：若同文件还有其它未提交改动，逐一 checkout 会一并撤销——本次操作事故已记录于 ADR-0054 第六节。
 
 ---
 

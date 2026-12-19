@@ -60,6 +60,8 @@
 | [0051](0051-ai-material-depth.md) | AI 对比阅读素材厚度修复（六项：details/relations/事件/差异/名句/passages/互指边/对比增强/透明化） | 已采纳 | 2026-12-16 |
 | [0052](0052-history-delete.md) | 对比阅读历史删除（单条+清空本书，双击确认+aiCurrent 连带清理） | 已采纳 | 2026-12-16 |
 | [0053](0053-book-covers.md) | 每本书程序化 SVG 封面（8 张 data URI + 书架缩略图） | 已采纳 | 2026-12-16 |
+| [0054](0054-hongloumeng-completeness.md) | 红楼梦内容完善：修 3 类真实缺陷 + 补 4 处关联缺口（编号由 0047 更正，0047 已被 DSH 适配占用） | 已采纳 | 2026-12-16 |
+| [0055](0055-hongloumeng-completion.md) | 红楼梦补完：31 事件 + 26 beat + RELATION_TYPES + 纪元范围 + 地点渲染 | 已采纳 | 2026-12-17 |
 
 ## 2. 何时必须写 ADR
 

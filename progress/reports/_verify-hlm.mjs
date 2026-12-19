@@ -197,6 +197,49 @@ check('术语有 relatedCharacters', relTermChars.length >= 12, `${relTermChars.
 const badGlossChar = relTermChars.flatMap((g) => g.relatedCharacters.filter((c) => !charIds.has(c)))
 check('术语 relatedCharacters 都可解析', badGlossChar.length === 0, badGlossChar.join(', '))
 
+// ── 11. 2026-12-17 完善回归 ──
+console.log('\n【11】纪元范围 / 零事件 / plot 覆盖 / RELATION_TYPES')
+
+// 纪元 range 必须覆盖其下全部事件的回目（首回号 ≤ 事件回号 ≤ 末回号）
+const huiOf2 = (s) => { const mm = String(s || '').match(/(\d+)/); return mm ? Number(mm[1]) : null }
+const eraById = new Map(m.ERAS.map((e) => [e.id, e]))
+const eraRange = (r) => { const nums = String(r || '').match(/\d+/g) || []; return nums.length ? [Number(nums[0]), Number(nums[nums.length - 1])] : null }
+const eraOut = []
+for (const e of m.EVENTS) {
+  const era = eraById.get(e.era)
+  const rg = era && eraRange(era.range)
+  const hui = huiOf2(e.year)
+  if (!era || !rg || hui === null) continue
+  if (hui < rg[0] || hui > rg[1]) eraOut.push(`${e.id}(${hui})∉${era.id}(${era.range})`)
+}
+check('事件回目落在所属纪元范围内', eraOut.length === 0, eraOut.join(', ') || `${m.EVENTS.length} 条`)
+
+// 零事件人物：只允许「全书开场前已亡」的贾珠
+const evCovered = new Set(m.EVENTS.flatMap((e) => e.characters || []))
+const zeroEvent = m.CHARACTERS.filter((c) => !evCovered.has(c.id))
+check('零事件人物 ≤1（且为贾珠）', zeroEvent.length <= 1 && zeroEvent.every((c) => c.id === 'jia-zhu'),
+  `${zeroEvent.length} 人${zeroEvent.length ? '：' + zeroEvent.map((c) => c.name).join('、') : ''}`)
+
+// plot 覆盖：31 事件中至少 25 个被 beat 锚定
+const beatEvents = new Set(m.PLOT.flatMap((p) => p.beats.map((b) => b.eventId)).filter(Boolean))
+check('plot beat 锚定事件 ≥25', beatEvents.size >= 25, `${beatEvents.size}/${m.EVENTS.length}`)
+check('每个 beat 的 eventId 都可解析', m.PLOT.flatMap((p) => p.beats).every((b) => !b.eventId || m.EVENTS.some((e) => e.id === b.eventId)))
+
+// RELATION_TYPES 导出覆盖全部边类型（此前缺失 ⇒ engine.relationTypes 恒空）
+const relTypes = new Set(m.RELATION_TYPES || [])
+const edgeTypes = new Set(m.CHARACTERS.flatMap((c) => (c.relations || []).map((r) => r.type)))
+check('RELATION_TYPES 导出存在且覆盖边类型', relTypes.size > 0 && [...edgeTypes].every((t) => relTypes.has(t)),
+  `${relTypes.size} 类 / 边 ${edgeTypes.size} 种`)
+
+// 事件按回目单调（新增 7 事件后重排 order 仍须成立）
+const byOrder2 = [...m.EVENTS].sort((a, b) => a.order - b.order)
+let inv2 = 0
+for (let i = 1; i < byOrder2.length; i++) {
+  const a = huiOf2(byOrder2[i - 1].year), b = huiOf2(byOrder2[i].year)
+  if (a !== null && b !== null && b < a) inv2++
+}
+check('事件 order 与回目单调（31 事件重排后）', inv2 === 0, `${inv2} 处倒挂`)
+
 console.log(`\n${'═'.repeat(50)}`)
 console.log(`${pass} 项通过，${fail} 项失败`)
 process.exit(fail ? 1 : 0)

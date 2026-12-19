@@ -1183,6 +1183,7 @@ const PREF_PROGRESS = 'jcp:progress'
         causeHint: '因果来自原著叙事，不是史书定论。点击聚焦到前因事件。',
         causeFocus: '正在看前因事件',
         causeClear: '返回',
+        eventPlace: '地点',
         graphRelTypes: '关系类型',
         graphUntyped: '无类型',
         graphRelAll: '全部',
@@ -1493,6 +1494,7 @@ aiTab: '对比阅读',
         causeHint: 'Causality follows the novel’s narrative, not historical verdict. Click to focus the cause.',
         causeFocus: 'Viewing cause event',
         causeClear: 'Back',
+        eventPlace: 'Place',
         graphRelTypes: 'Relation types',
         graphUntyped: 'Untyped',
         graphRelAll: 'All',
@@ -2610,7 +2612,7 @@ aiTab: 'Compare Read',
         if (tab === 'timeline') {
           if (!events.length) return empty(t('noData'))
           return h(TimelineView, {
-            t, eras, events, charName, Canon,
+            t, eras, events, charName, Canon, places,
             onOpen: (id) => setDrawer({ kind: 'character', id }),
             searchBar, noMatch,
           })
@@ -3360,7 +3362,7 @@ aiTab: 'Compare Read',
      * 不写死阈值 —— 数据驱动。
      */
     function TimelineView(props) {
-      const { t, eras, events, charName, onOpen, searchBar, noMatch, Canon } = props
+      const { t, eras, events, charName, onOpen, searchBar, noMatch, Canon, places } = props
       const [era, setEra] = React.useState('')
       const [majorOnly, setMajorOnly] = React.useState(true)
       const [q, setQ] = React.useState('')
@@ -3396,6 +3398,9 @@ aiTab: 'Compare Read',
 
       const eraName = new Map(eras.map((x) => [x.id, x]))
       const eraInfo = era ? eraName.get(era) : null
+      // 2026-12-17：事件地点。数据里有 place（地点 id），此前时间线只渲染 cause ——
+      // 三本书 15–49 条 place 在面板上不可见（「建了数据没入口」，边界 49 同源）。
+      const placeName = new Map((places || []).map((p) => [p.id, p.name || p.id]))
       const castChips = (e) => {
         const list = e.characters || []
         if (!list.length) return null
@@ -3451,6 +3456,7 @@ aiTab: 'Compare Read',
         h('div', { className: 'jcp-timeline' },
           ...hit.map((e) => {
           const cause = e.cause ? byId.get(e.cause) : null
+          const place = e.place ? placeName.get(e.place) : null
           const isMajor = majorIds.has(e.id)
           return h('div', {
             className: 'jcp-card jcp-ev' + (isMajor ? ' jcp-major' : '') + (focusEvent === e.id ? ' jcp-cause-on' : ''),
@@ -3458,6 +3464,10 @@ aiTab: 'Compare Read',
           },
             h('h3', null, `${e.year || ''} ${e.title || e.id}`.trim()),
             h('div', { className: 'jcp-row', style: { marginBottom: 6 } }, h(Canon, { list: e.canon })),
+            place
+              ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } },
+                  t('eventPlace') + '：' + place)
+              : null,
             // P2：因果来自原著叙事，不是史书定论 —— 标签必须随数字一起出现
             cause
               ? h('button', {

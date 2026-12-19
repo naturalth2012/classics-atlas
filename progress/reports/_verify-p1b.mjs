@@ -15,8 +15,13 @@ for(const n of ['xiyouji','sanguo','hongloumeng']){
   const types=new Set()
   for(const c of C) for(const r of (c.relations||[])) types.add(r.type||'(无类型)')
   check(`${n}: 收集到 ${types.size} 种类型（非 RELATION_TYPES 导出）`, types.size>=5, `${types.size} 种`)
-  // 关键：红楼 RELATION_TYPES 导出为空，但边里有类型
-  if(n==='hongloumeng') check('红楼 RELATION_TYPES 空但边有类型（必须数据驱动）', (m.RELATION_TYPES||[]).length===0 && types.size>0)
+  // 2026-12-17：红楼此前没有 RELATION_TYPES 导出（engine 的 relationTypes 恒为空），已补齐。
+  // 这条断言原先写死「红楼必须为空」——是「合法但不正确」的探针侧同款：它守的是当时的缺陷。
+  // 现在改为验「导出存在且覆盖全部边类型」；面板仍从 graph.edges 收集（数据驱动，不依赖本导出）。
+  check(`${n}: RELATION_TYPES 导出覆盖全部边类型`, (() => {
+    const declared = new Set(m.RELATION_TYPES || [])
+    return declared.size > 0 && [...types].every((t) => declared.has(t))
+  })(), `${(m.RELATION_TYPES || []).length} 类`)
 }
 
 console.log('\n【2】面板交互真实存在')
