@@ -1131,6 +1131,11 @@ const PREF_PROGRESS = 'jcp:progress'
         avgLabel: '平均',
         yearsUnit: '年',
         crossCheckLabel: '演义 vs 史书对照',
+        prophecyTitle: '判词-命运',
+        prophecyLabel: '预言',
+        prophecyFulfilled: '应验',
+        prophecyFulfilledRate: '有「应验」结构化答案的比例',
+        prophecyCountUnit: '条判词',
         undatedEvents: '个事件无纪年，未计入',
         degree: '度数',
         betweenness: '介数',
@@ -1446,6 +1451,11 @@ aiTab: '对比阅读',
         avgLabel: 'Average',
         yearsUnit: 'y',
         crossCheckLabel: 'Novel vs history cross-checks',
+        prophecyTitle: 'Prophecy & fate',
+        prophecyLabel: 'Prophecy',
+        prophecyFulfilled: 'Fulfilled',
+        prophecyFulfilledRate: 'Structured fulfillment rate',
+        prophecyCountUnit: 'prophecies',
         undatedEvents: 'events have no calendar year and are excluded',
         degree: 'Degree',
         betweenness: 'Betweenness',
@@ -4916,6 +4926,38 @@ function QuizView(props) {
                 `${t('crossCheckLabel')} ${cd.crossCheck.count}`)
             : null,
           h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 4 } }, `⚠ ${cd.note}`)))
+      }
+
+      // ⑫ 判词-命运聚合（2026-12-19，兑现 ADR-0023 面板入口）
+      //
+      // 「缺则不渲染」：没有判词的书（西游/三国）连卡片都不出现——
+      // 展示一个「判词 0 条」的空卡比不给卡更让人困惑（占位书卡片同款纪律）。
+      // 人物名可点开抽屉；verified=false 的条目随行标注，不假装已核。
+      const pc = data.prophecy
+      if (pc && pc.n) {
+        blocks.push(card(`${t('prophecyTitle')} · ${t('sampleLabel')} ${pc.n}`, 'prophecy',
+          h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 8 } },
+            `${t('scopeLabel')}：${pc.scope}`),
+          ...pc.speakers.map((sp) => h('div', { key: sp.speaker, style: { marginBottom: 10 } },
+            h('div', { className: 'jcp-row', style: { justifyContent: 'space-between' } },
+              h('button', {
+                className: 'jcp-link',
+                style: { fontWeight: 600 },
+                onClick: () => onOpen && onOpen(sp.speaker),
+                title: t('openCharacter'),
+              }, sp.speakerName),
+              h('span', { className: 'jcp-muted', style: { fontSize: 12 } },
+                `${sp.count} ${t('prophecyCountUnit')}`)),
+            ...sp.items.map((it) => h('div', { key: it.id, style: { margin: '6px 0 0 12px' } },
+              h('p', { className: 'jcp-quote', style: { fontSize: 13, margin: '2px 0' } },
+                `「${it.text || ''}」`,
+                it.verified ? null : h('span', { className: 'jcp-chip jcp-chip-warn', style: { marginLeft: 6 } }, t('unverifiedLabel'))),
+              it.prophecy ? h('p', { style: { fontSize: 12.5, margin: '2px 0' } }, `${t('prophecyLabel')}：${it.prophecy}`) : null,
+              it.fulfilled ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5, margin: '2px 0' } }, `${t('prophecyFulfilled')}：${it.fulfilled}`) : null))),
+          pc.fulfilledRate != null
+            ? h('div', { className: 'jcp-muted', style: { fontSize: 11, marginTop: 4 } },
+                `${t('prophecyFulfilledRate')} ${(pc.fulfilledRate * 100).toFixed(0)}% · ⚠ ${pc.note}`)
+            : null)))
       }
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
