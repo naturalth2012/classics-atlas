@@ -43,6 +43,17 @@
 
 **遗留**（审核报告 §4 完整清单）：~~范式**选择**正确性仍无机器门禁~~（已闭环：**G30** 上线，[ADR-0060](adr/0060-g30-paradigm-fit-gate.md)，appliesTo 白名单，反向实测水浒错配当场红）；G27 之外的视觉验证仍未做；未来五书四项登记推迟到各自开工时。
 
+### 2026-12-19 · ENTRIES/CREATURES 执行面接线（多角色审核闭环，工具 16→17）
+
+多角色模拟审核发现：契约/门禁已要求 ENTRIES/CREATURES，但引擎不消费——「数据建了取不到」（边界 49）会在未来书开工当天重演。本批铺完执行面，**未来书填数据即上架**：
+
+- **engine.js 全链路**：解构 + INDEX（entries/creatures）+ entryDetail/creatureDetail（走统一 resolveId，title 候选名已覆盖）+ DETAIL_FNS 扩 entry/creature kind + searchAll 分组（异兽检索面含 shape/sound/effect/omen——按「食之善走」能搜到狌狌）+ bundle/counts。createEngine 返回对象与默认实例导出四处同查（边界 49 教训）。
+- **index.js**：`classics_place` 独立工具上线（G22 判 *_place，advisory 的 shanhaijing G22×1 **消失**）；detail 工具 kind 枚举扩 entry/creature。
+- **client.js**：lore 页加「异兽谱」区（类型筛选 + 四类体例属性 + 出现地反查，字段缺则不渲染——缺则留空不编造）；新「篇目」tab（按 volume 分组网格 + order 序号 + 人物 chips，数据驱动无空 tab）。
+- **数字同步**：README/STATUS/插件 README/locale/market-entry 的「16 工具」全部校正为 **17**（locale 是实例值，refresh 经 __DESCRIPTION__ 占位符联动 package.json）。
+
+**验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute 全过；工具 17 注册、place 路径实测命中「水帘洞」；空书 entry 查询正确返回 not found。
+
 ### 2026-12-19 · G30 范式选择正确性门禁 + 文档数字全面自洽（ADE3A23）
 
 审核遗留盲区 3 的闭环，门禁 27→**28** 条、selftest 105→**108** 项：
