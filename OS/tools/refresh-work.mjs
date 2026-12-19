@@ -73,6 +73,7 @@ function detectSubstitutions(dir) {
 
   return {
     __PLUGIN_ID__: resolvedPluginId,
+    __PLUGIN_DIR__: path.relative(ROOT, dir).replace(/\\/g, '/'),
     __PACKAGE_NAME__: pkg.name,
     __PREFIX__: prefixMatch ? prefixMatch[1] : pluginId.replace(/-atlas$/, ''),
     __WORK_TITLE__: zh.title ?? resolvedPluginId,

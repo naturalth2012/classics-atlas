@@ -17,13 +17,17 @@
   "homepage": "https://github.com/naturalth2012/classics-atlas#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/naturalth2012/classics-atlas.git"
+    "url": "git+https://github.com/naturalth2012/classics-atlas.git",
+    "directory": "plugins/classics"
   },
   "bugs": {
     "url": "https://github.com/naturalth2012/classics-atlas/issues"
   },
   "engines": {
     "dsh": "^0.3.0-rc.2"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "test": "node scripts/selfcheck.mjs",

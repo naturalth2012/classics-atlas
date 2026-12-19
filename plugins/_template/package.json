@@ -18,13 +18,17 @@
   "homepage": "https://github.com/naturalth2012/__WORK_SLUG__#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/naturalth2012/__WORK_SLUG__.git"
+    "url": "git+https://github.com/naturalth2012/__WORK_SLUG__.git",
+    "directory": "__PLUGIN_DIR__"
   },
   "bugs": {
     "url": "https://github.com/naturalth2012/__WORK_SLUG__/issues"
   },
   "engines": {
     "dsh": "^0.3.0-rc.2"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "test": "node scripts/selfcheck.mjs",

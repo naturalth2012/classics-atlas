@@ -95,6 +95,7 @@ async function main() {
   copyTree(TEMPLATE, dir)
   substitute(dir, {
     __PLUGIN_ID__: pluginId,
+    __PLUGIN_DIR__: `plugins/${id}`,
     __PACKAGE_NAME__: packageName,
     __PREFIX__: prefix,
     __WORK_TITLE__: name,
