@@ -1,7 +1,7 @@
 # STATUS · 当前状态
 
 > **本项目唯一状态源**。任何「做到哪了」只改这里，其余文档引用本文而不复制。
-> 更新时间：2026-12-17 ｜ 当前阶段：**M2 完成 + 三书内容完善 + DSH 0.3.0 适配（西游记 + 三国演义 + 红楼梦）**
+> 更新时间：2026-12-19 ｜ 当前阶段：**M2 完成 + 三书内容完善 + DSH 0.3.0 适配 + 发布前整理（准备上 GitHub / npm）**
 
 ---
 
@@ -15,7 +15,7 @@
 | 门禁 | `node OS/gates/run.mjs` → **27 条全 PASS**（G1–G13、G16–G29），V3a/V3b/V4 PASS，退出码 0 |
 | 自证 | `node OS/gates/selftest.mjs` → **99 项**通过，0 失败 |
 | 实例自检 | `selfcheck` **673** 项 / `probe` **44** 项，0 失败（2026-12-16 实测） |
-| DSH 版本 | 运行时 **0.3.0-rc.2**；插件 `engines.dsh: ^0.3.0-rc.2` |
+| DSH 版本 | 运行时 **0.3.0-rc.3**（2026-12-19 `cordis_inspect Runtime.getVersion` 实测）；插件 `engines.dsh: ^0.3.0-rc.2`（范围接受 rc.3） |
 | 文档/代码比 | **V3a 0.07**（代码面 ≤0.5）· **V3b 0.44**（过程面 ≤1.0） |
 | 目录结构 | `OS/`（机制）+ `plugins/`（产物）+ `progress/`（过程）+ 根 `AGENTS.md` |
 | OS 版本 | **v1.12**（G27 面板交互密度下限 + 力导向关系图 + 概览重做 + 书架信息架构） |
@@ -25,6 +25,30 @@
 🟢 **单插件多书 + 面板接线 + 计算层 + 两书内容细化都跑通了**：一个 `classics-atlas` 插件装西游记 + 三国演义，**12 个工具、22 条路由**（1 书架 + 21 操作）恒定不随书数增长；面板 14 个标签页；`compute.js` 做**五项**可复算统计（中心性/图谱指标/史源构成/关卡缺口/**妖怪存活率**）。
 
 **已兑现**：妖怪存活率（31 个妖魔、分母 29、**65.5%**，[ADR-0015](adr/0015-demon-outcome-and-survival-rate.md)）、判词-命运映射（[ADR-0023](adr/0023-hongloumeng-panci-mapping.md)）。**仍拒绝一项**：座次回归（水浒未开工）。**81 难已全部补齐**（81/81）。
+
+### 2026-12-19 · 发布前整理（方案 A：当前仓库直接上 GitHub）
+
+按多角色分析的结论执行：**不另建发布仓库**，当前 `D:\DeepSeekBook` 就是唯一长期仓库。7 项本地整理全部完成并逐项过审：
+
+| # | 改动 | 提交 |
+|---|---|---|
+| 1 | 提交 12-17 遗留工作树（红楼补完 + 0.3.0 适配收尾） | `9f7ae94` |
+| 2 | 仓库根补 MIT `LICENSE` | `314c03b` |
+| 3 | 重写根 `README.md` 为当前实况（27 门禁 / 3 书 / 16 工具 / 31 路由，修正旧数字） | `314c03b` |
+| 4 | advisory 外部参照件路径改为可移植相对路径（`../DeepseekAPP/...`）+ `extract-contract` 从 facts.json 读目录 | `1999f0c` |
+| 5 | 母版 `package.json` 标 `private: true`；`refresh-work` / `new-work` 实例化时**去掉**该字段，实例仍可 publish | `9df648a` |
+| 6 | 实例补 `publishConfig.access=public` + `repository.directory`（经母版占位符 `__PLUGIN_DIR__`） | `b90366e` |
+| 7 | `plugins/classics/README.md` 标题改为合集名「名著图鉴 · Classics Atlas」+ 修正使用说明 | `3a6b1fd` |
+| 8 | 新增 `.github/workflows/ci.yml`（27 门禁 + selftest + selfcheck + probe + npm pack 预检） | `50db9a0` |
+
+**审核中发现的两个坑（已修）**：
+- 母版 `package.json` 若直接加 `private:true`，`refresh-work` 会把它复制到实例 → `npm publish` 被拒。修法：refresh/new-work 实例化时 strip 掉这一行（模板私有、实例公开）。
+- 回滚 template 时 git `core.autocrlf=true` 把 LF 变 CRLF → G1 报「母版内容与 TEMPLATE-VERSION 不符」。修法：规范化回 LF 后重新盖章。
+
+**验证**（2026-12-19 实测）：门禁 27 条 PASS；selftest 99/99；selfcheck 673/0；probe 44/0；verify-compute 全过；`npm pack --dry-run` 51 文件 / 329637 B；实例 `private` 未定义、`publishConfig.access=public`、`repository.directory=plugins/classics`。
+**缺 advisory 目录模拟**：把两个外部参照件路径改成不存在 → run.mjs 仍 PASS、selftest 仍 99/99（Linux CI 可跑）。
+
+**待办（需要凭据，未执行）**：建 GitHub 仓库并 push → `npm publish ./plugins/classics` → 生成 `index.json` 发 GitHub Pages → 本地「发现」页实测。
 
 ### 2026-12-17 · 红楼梦补完（31 事件 + 26 beat + RELATION_TYPES + 地点渲染）
 
