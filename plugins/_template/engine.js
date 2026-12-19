@@ -54,6 +54,11 @@ export function createEngine(data = {}) {
   const EVENTS = data.EVENTS ?? []
   const PLACES = data.PLACES ?? []
   const ARTIFACTS = data.ARTIFACTS ?? []
+  // 2026-12-19 ADR-0057/0058：anthology 篇目（ENTRIES）与 gazetteer 异兽（CREATURES）。
+  // 门禁（G13/G22）已要求这两类导出非空；引擎此前不消费它们 ——
+  // 「数据建了取不到」（边界 49 模式）会在未来书开工当天重演。此为执行面接线。
+  const ENTRIES = data.ENTRIES ?? []
+  const CREATURES = data.CREATURES ?? []
   const GLOSSARY = data.GLOSSARY ?? []
   const QUOTES = data.QUOTES ?? []
   // 2026-12-07 P2：原文段落锚点。与 QUOTES 的区别见 data/*/passages.js 头注释。
@@ -69,6 +74,8 @@ export function createEngine(data = {}) {
     characters: new Map(CHARACTERS.map((c) => [c.id, c])),
     places: new Map(PLACES.map((p) => [p.id, p])),
     artifacts: new Map(ARTIFACTS.map((a) => [a.id, a])),
+    entries: new Map(ENTRIES.map((x) => [x.id, x])),
+    creatures: new Map(CREATURES.map((x) => [x.id, x])),
     glossary: new Map(GLOSSARY.map((g) => [g.id, g])),
     events: new Map(EVENTS.map((e) => [e.id, e])),
     works: new Map(WORKS.map((w) => [w.id, w])),
@@ -127,6 +134,8 @@ export function createEngine(data = {}) {
       paths: PATHS.length,
       differences: DIFFERENCES.length,
       factions: FACTIONS.length,
+      entries: ENTRIES.length,
+      creatures: CREATURES.length,
     }
   }
 
@@ -145,6 +154,10 @@ export function createEngine(data = {}) {
       events: maskList('event', EVENTS, tier),
       places: maskList('place', PLACES, tier),
       artifacts: maskList('artifact', ARTIFACTS, tier),
+      // 2026-12-19 ADR-0057/0058：bundle 必须带上篇目与异兽——
+      // 边界 40 的教训：bundle 是「能力建了但取不到」最容易漏的一处。
+      entries: maskList('entry', ENTRIES, tier),
+      creatures: maskList('creature', CREATURES, tier),
       glossary: maskList('glossary', GLOSSARY, tier),
       quotes: maskList('quote', QUOTES, tier),
       // 2026-12-07 P2：原文锚点。加新数据域时 bundle 是最容易漏的一处（边界 40）。
@@ -184,6 +197,17 @@ export function createEngine(data = {}) {
     if (ARTIFACTS.length) {
       const list = ARTIFACTS.filter((a) => hit(a, ['id', 'name', 'nameEn', 'summary']))
       if (list.length) groups.push({ kind: 'artifact', list: maskList('artifact', list, tier) })
+    }
+    // 2026-12-19 ADR-0057/0058：篇目与异兽进入全库检索。
+    // 异兽的检索面含原书体例四类属性（shape/sound/effect/omen）——这正是它们
+    // 结构化的理由：读者可以按「食之善走」找到狌狌。
+    if (ENTRIES.length) {
+      const list = ENTRIES.filter((x) => hit(x, ['id', 'title', 'titleEn', 'summary', 'volume']))
+      if (list.length) groups.push({ kind: 'entry', list: maskList('entry', list, tier) })
+    }
+    if (CREATURES.length) {
+      const list = CREATURES.filter((x) => hit(x, ['id', 'name', 'nameEn', 'type', 'region', 'shape', 'sound', 'effect', 'omen', 'summary']))
+      if (list.length) groups.push({ kind: 'creature', list: maskList('creature', list, tier) })
     }
     if (GLOSSARY.length) {
       const list = GLOSSARY.filter((g) => hit(g, ['id', 'term', 'termEn', 'definition']))
@@ -337,6 +361,22 @@ function characterDetail(query, { maxTier } = {}) {
     return { glossary: maskRecord('glossary', g, tier), maxTier: tier }
   }
 
+  /** anthology 篇目详情（ADR-0057）。篇目「名字」字段是 title / titleEn，resolveId 已覆盖。 */
+  function entryDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const x = INDEX.entries.get(resolveId('entries', query))
+    if (!x) return { error: 'not found', query }
+    return { entry: maskRecord('entry', x, tier), maxTier: tier }
+  }
+
+  /** gazetteer 异兽详情（ADR-0058）。 */
+  function creatureDetail(query, { maxTier } = {}) {
+    const tier = normalizeTier(maxTier)
+    const x = INDEX.creatures.get(resolveId('creatures', query))
+    if (!x) return { error: 'not found', query }
+    return { creature: maskRecord('creature', x, tier), maxTier: tier }
+  }
+
   /**
    * 按类别分派的统一详情入口。
    *
@@ -350,6 +390,8 @@ function characterDetail(query, { maxTier } = {}) {
     place: (q, o) => placeDetail(q, o),
     artifact: (q, o) => artifactDetail(q, o),
     glossary: (q, o) => glossaryDetail(q, o),
+    entry: (q, o) => entryDetail(q, o),
+    creature: (q, o) => creatureDetail(q, o),
   }
 
   function detailAny(query, { kind = 'character', maxTier } = {}) {
@@ -808,6 +850,7 @@ function characterDetail(query, { maxTier } = {}) {
     paradigm: data.paradigm,
     counts, bundle, searchAll, searchCharacters, buildGraph, neighbors,
     relationPath, characterDetail, placeDetail, artifactDetail, glossaryDetail,
+    entryDetail, creatureDetail,
     detailAny, searchAny, timeline, plot, paths, quiz, levels, themes, differences,
     characterJourney, tierSummary, ask, suggestions, compute, passages,
     factionDetail, factionOverview,
@@ -834,6 +877,8 @@ export const characterDetail = (...a) => defaultEngine.characterDetail(...a)
 export const placeDetail = (...a) => defaultEngine.placeDetail(...a)
 export const artifactDetail = (...a) => defaultEngine.artifactDetail(...a)
 export const glossaryDetail = (...a) => defaultEngine.glossaryDetail(...a)
+export const entryDetail = (...a) => defaultEngine.entryDetail(...a)
+export const creatureDetail = (...a) => defaultEngine.creatureDetail(...a)
 export const detailAny = (...a) => defaultEngine.detailAny(...a)
 export const searchAny = (...a) => defaultEngine.searchAny(...a)
 export const timeline = (...a) => defaultEngine.timeline(...a)

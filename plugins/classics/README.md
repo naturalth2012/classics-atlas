@@ -41,10 +41,11 @@
 
 ## 与对话打通
 
-插件注册 16 个工具，与面板共用同一套数据：
+插件注册 17 个工具，与面板共用同一套数据：
 
 - `classics_search` — 全库检索
-- `classics_detail` — 任一实体的完整档案
+- `classics_detail` — 任一实体的完整档案（含篇目 / 异兽）
+- `classics_place` — 地点/山川详情（gazetteer 范式核心查询）
 - `classics_relation` — 两人最短关系路径
 - `classics_timeline` — 按纪元 / 人物筛选
 - `classics_graph` — 图谱统计 / 邻居 / 路径

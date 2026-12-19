@@ -999,6 +999,10 @@ const PREF_PROGRESS = 'jcp:progress'
         statEvents: '事件',
         statRelations: '关系',
         statPlaces: '地点',
+        entries: '篇目',
+        creatures: '异兽谱',
+        searchEntries: '搜篇目',
+        lorePlace: '出现地',
         statQuotes: '名句',
         canonMix: '史源构成',
         factions: '阵营',
@@ -1310,6 +1314,10 @@ aiTab: '对比阅读',
         statEvents: 'events',
         statRelations: 'relations',
         statPlaces: 'places',
+        entries: 'Entries',
+        creatures: 'Creatures',
+        searchEntries: 'Search entries',
+        lorePlace: 'Seen at',
         statQuotes: 'quotes',
         canonMix: 'Source mix',
         factions: 'Factions',
@@ -2030,6 +2038,8 @@ aiTab: 'Compare Read',
       // 概念页：三个类型筛选 + 术语互链定位
       const [lorePlaceType, setLorePlaceType] = React.useState('')
       const [loreArtType, setLoreArtType] = React.useState('')
+      // 2026-12-19 ADR-0058：异兽谱的类型筛选（兽/鸟/鱼/虫/神…）
+      const [loreCreatureType, setLoreCreatureType] = React.useState('')
       const [loreTermCat, setLoreTermCat] = React.useState('')
       const [loreFocus, setLoreFocus] = React.useState('')
       // 导读：当前展开的路径 id（一次只看一条，避免九条路径一起铺开）
@@ -2160,6 +2170,10 @@ aiTab: 'Compare Read',
       const eras = data.eras || []
       const places = data.places || []
       const artifacts = data.artifacts || []
+      // 2026-12-19 ADR-0057/0058：篇目与异兽——bundle 已带上（engine 同批接线），
+      // 面板不读它们就还是「建了数据没入口」。anthology/gazetteer 书开工即生效。
+      const entries = data.entries || []
+      const creatures = data.creatures || []
       const glossary = data.glossary || []
       const quotes = data.quotes || []
       const levels = data.levels || []
@@ -2237,12 +2251,14 @@ aiTab: 'Compare Read',
       if (quotes.length) TABS.push(['quotes', '❝ ' + t('quotes'), 'read'])
       // 版本页：史源分层的核心载体，之前有数据没入口
       if (works.length) TABS.push(['works', '📚 ' + t('works'), 'read'])
+      // 2026-12-19 ADR-0057：anthology 篇目网格（聊斋/儒林）。数据驱动：无篇目不显示空 tab。
+      if (entries.length) TABS.push(['entries', '🗂️ ' + t('entries'), 'read'])
       // 情节页：段落级骨架，与时间线互补
       if (plots.length) TABS.push(['plot', '📖 ' + t('plot'), 'read'])
       // 问答页：工具早已存在，之前只缺面板入口
       TABS.push(['ask', '💡 ' + t('ask'), 'practice'])
       TABS.push(['quiz', '🎯 ' + t('quiz'), 'practice'])
-      if (places.length || artifacts.length || glossary.length) TABS.push(['lore', '🏔️ ' + t('lore'), 'read'])
+      if (places.length || artifacts.length || glossary.length || creatures.length) TABS.push(['lore', '🏔️ ' + t('lore'), 'read'])
       if (levels.length) TABS.push(['levels', '🗺️ ' + t('levels'), 'read'])
 
       // 分组顺序与标签（标签是 span 不是按钮 —— 分组只做视觉分隔）
@@ -2966,6 +2982,40 @@ aiTab: 'Compare Read',
                   t('author') + '：' + w.author) : null))))
         }
 
+        // ── 篇目（anthology，ADR-0057）：聊斋一篇/儒林一回的网格视图 ──
+        // 按卷次分组（volume），人物 chips 可点开抽屉。数据驱动：无篇目书不进此分支。
+        if (tab === 'entries') {
+          if (!entries.length) return empty(t('noData'))
+          const q = pageQuery.trim().toLowerCase()
+          const hit = q
+            ? entries.filter((x) => matches(x.title, x.titleEn, x.volume, x.summary, x.desc))
+            : entries
+          const byVol = new Map()
+          for (const x of hit) {
+            const v = x.volume || ''
+            if (!byVol.has(v)) byVol.set(v, [])
+            byVol.get(v).push(x)
+          }
+          return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+            searchBar(t('searchEntries'), hit.length, entries.length),
+            !hit.length ? noMatch(t('entries')) : null,
+            ...[...byVol.entries()].map(([vol, list]) =>
+              h('div', { className: 'jcp-card', key: vol || '_all' },
+                vol ? h('h3', null, vol) : null,
+                h('div', { className: 'jcp-grid' },
+                  ...list.map((x) => h('div', { className: 'jcp-card', key: x.id },
+                    h('h3', null, x.title || x.id),
+                    h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
+                      x.order ? h('span', { className: 'jcp-chip' }, '#' + x.order) : null,
+                      h(Canon, { list: x.canon })),
+                    h('p', { style: { fontWeight: 600, marginBottom: 4 } }, x.summary || ''),
+                    x.desc && x.desc !== x.summary
+                      ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, x.desc)
+                      : null,
+                    charChips(x.characters, 6))))))
+          )
+        }
+
         // ── 名物：地点 / 器物 / 术语 ──
         // 三类各自可搜，搜索词跨类共用（读者不必记住「这东西算器物还是术语」）。
         if (tab === 'ai') {
@@ -2986,8 +3036,11 @@ aiTab: 'Compare Read',
           const fPlaces = places.filter((p) => matches(p.name, p.nameEn, p.region, p.type, p.desc, p.summary))
           const fArtifacts = artifacts.filter((a) => matches(a.name, a.nameEn, a.type, a.desc, a.summary))
           const fGlossary = glossary.filter((g) => matches(g.term, g.termEn, g.category, g.definition, g.detail))
-          const total = places.length + artifacts.length + glossary.length
-          const shown = fPlaces.length + fArtifacts.length + fGlossary.length
+          // 2026-12-19 ADR-0058：异兽谱。检索面含原书体例四类属性——
+          // 读者可以按「食之善走」或「见则天下大水」搜到那只兽。
+          const fCreatures = creatures.filter((c) => matches(c.name, c.nameEn, c.type, c.region, c.shape, c.sound, c.effect, c.omen, c.summary, c.desc))
+          const total = places.length + artifacts.length + glossary.length + creatures.length
+          const shown = fPlaces.length + fArtifacts.length + fGlossary.length + fCreatures.length
 
           // 反查表：人物 id → 他出现在哪些地点、持有哪些器物。
           // 数据里只有正向（地点→人物），反查在面板侧建，避免为了展示改数据结构。
@@ -3109,6 +3162,32 @@ aiTab: 'Compare Read',
                   ? h('div', { className: 'jcp-muted', style: { fontSize: 11.5, marginTop: 4 } },
                       `${t('loreOwner')}：${(a.owners || []).length}`)
                   : null)),
+
+            // ── 异兽谱（gazetteer，ADR-0058）：形状/叫声/食性/吉凶 四类体例属性 ──
+            // 字段缺的留空不显示（诚实边界：缺则留空不编造）。
+            fCreatures.length
+              ? section(t('creatures'), fCreatures, 'type', loreCreatureType, setLoreCreatureType,
+                (c) => h('div', { className: 'jcp-card', key: c.id },
+                  h('h3', null, c.name || c.id),
+                  c.nameEn ? h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 6 } }, c.nameEn) : null,
+                  h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
+                    c.type ? h('span', { className: 'jcp-chip' }, c.type) : null,
+                    c.region ? h('span', { className: 'jcp-chip' }, c.region) : null,
+                    h(Canon, { list: c.canon })),
+                  h('p', { style: { fontWeight: 600, marginBottom: 4 } }, c.summary || ''),
+                  c.shape ? h('p', null, c.shape) : null,
+                  c.sound ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, c.sound) : null,
+                  c.effect ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, c.effect) : null,
+                  c.omen ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, c.omen) : null,
+                  c.desc && c.desc !== c.summary
+                    ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, c.desc)
+                    : null,
+                  // 异兽 → 出现地（place id，数据侧由 G4 校验）
+                  c.place && places.some((p) => p.id === c.place)
+                    ? h('div', { className: 'jcp-muted', style: { fontSize: 11.5, marginTop: 4 } },
+                        t('lorePlace') + '：' + (places.find((p) => p.id === c.place)?.name ?? c.place))
+                    : null))
+              : null,
 
             // ── 术语：定义 + 考据 + 互链 ──
             section(t('category'), fGlossary, 'category', loreTermCat, setLoreTermCat,

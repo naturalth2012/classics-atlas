@@ -667,12 +667,12 @@ export function apply(ctx, config = {}) {
 
     register({
       name: '__PREFIX___detail',
-      description: '任一实体的完整档案（人物 / 地点 / 宝物 / 术语）。',
+      description: '任一实体的完整档案（人物 / 地点 / 宝物 / 术语 / 篇目 / 异兽）。',
       parameters: {
         type: 'object',
         properties: {
           query: { type: 'string' },
-          kind: { type: 'string', enum: ['character', 'place', 'artifact', 'glossary'] },
+          kind: { type: 'string', enum: ['character', 'place', 'artifact', 'glossary', 'entry', 'creature'] },
           work: WORK_PROP,
           maxTier: { type: 'number' },
         },
@@ -684,13 +684,46 @@ export function apply(ctx, config = {}) {
         if (!got.engine) return { text: got.text }
         const r = got.engine.detailAny(args.query, { kind: args.kind ?? 'character', maxTier: args.maxTier })
         if (r.error) return { text: `没有找到「${args.query}」。` }
-        const rec = r.character ?? r.place ?? r.artifact ?? r.glossary
-        const label = rec.name ?? rec.term ?? rec.id
+        const rec = r.character ?? r.place ?? r.artifact ?? r.glossary ?? r.entry ?? r.creature
+        const label = rec.name ?? rec.term ?? rec.title ?? rec.id
         const body = rec.details ?? rec.desc ?? rec.definition ?? rec.summary ?? ''
         const rel = (r.relations ?? []).map((x) => `${x.name ?? x.to}（${x.label ?? x.type}）`).join('、')
         return { text: `# ${label}\n\n${body}${rel ? `\n\n关系：${rel}` : ''}` }
       },
     }, 'detail')
+
+    // 2026-12-19 ADR-0058：gazetteer 范式的契约工具（G22 判 *_place）。
+    // 此前 place 查询只能走 detail(kind='place')——G22 的 toolSuffixes 不认它，
+    // advisory 汇总里挂着 G22×1。山海经开工时本工具自动生效（空书返回 not found 提示）。
+    register({
+      name: '__PREFIX___place',
+      description: '地点/山川详情：按 id、名称或别名查一处地点（gazetteer 范式核心查询）。',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: '地点 id、名称或别名' },
+          work: WORK_PROP,
+          maxTier: { type: 'number' },
+        },
+        required: ['query'],
+      },
+      output: textOutput,
+      async execute(args) {
+        const got = await needEngine(args.work)
+        if (!got.engine) return { text: got.text }
+        const r = got.engine.detailAny(args.query, { kind: 'place', maxTier: args.maxTier })
+        if (r.error) return { text: `没有找到地点「${args.query}」。` }
+        const p = r.place
+        const parts = [
+          `# ${p.name ?? p.id}`,
+          p.type ? `类型：${p.type}` : null,
+          p.region ? `方位：${p.region}` : null,
+          p.summary ?? '',
+          p.desc ?? '',
+        ].filter(Boolean)
+        return { text: parts.join('\n') }
+      },
+    }, 'place')
 
     register({
       name: '__PREFIX___relation',
