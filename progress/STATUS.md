@@ -54,6 +54,17 @@
 
 **验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute 全过；工具 17 注册、place 路径实测命中「水帘洞」；空书 entry 查询正确返回 not found。
 
+### 2026-12-19 · 审核方案落地批次一（A1/A2/B1/D2，无新书无市场发布）
+
+按审核方案四工作流执行，用户决策：不开新书、不发布市场。
+
+- **A1 · 判词-命运面板卡片**（`49b3c4b`）：AnalysisView 第 ⑫ 块读 `data.prophecy`——人物名可点开抽屉、判词原文/预言/应验三行、verified=false 随行警示标签、应验率尾注；**缺则不渲染**（西游/三国 n=0 整卡不出现）。DICT 增 5 键 × 双语。G21 真实探路由自动覆盖（AnalysisView→compute 已登记），无需改 G21。
+- **A2 · 视觉验证归档**（[报告](reports/视觉验证-20261219.md)）：用户真实浏览器核对 9 项全过（含 A1 新增的两书对照卡）；**诚实边界 23 关闭**，AGENTS 边 23 改写并留教训：欠账要么执行要么改判据。
+- **B1 · start-work.mjs 开工登记脚本**（`40331a9`）：边界 39 机械化——四项登记 + 范式必需导出空骨架 + claimsFile（CLAIMS 全 0 + 人工开工清单）一次完成，denominators 有意留给人工（分母须按底本核对）。**实测抓真坑**：dataModules 误指 `data/index.js`（默认书转发入口）→ G3 报 258 条 id 跨作品重复；修正为 `data/<id>/index.js`（与三国/红楼同构）。liaozhai 端到端验证后**按用户决策回退占位态**，脚本保留。
+- **D2 · 西游 differences 核对**（8/8 全翻 verified:true）：8 条逐条与权威来源对照（大慈恩寺三藏法师传/大唐西域记卷四卷十一/胡适鲁迅学术公案/原著回目/游戏公开设定），每条补 `verifyNote` 核对依据——**契约 v1.5.1**：differences.allow +verifyNote（转述类条目的核对依据，与直引类的 verbatim 对应），CONTRACT-data §1.0b 表同步。西游未核率 12.0%→**8.7%**。
+
+**验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute 全过；G21 对新卡片字段探测通过。
+
 ### 2026-12-19 · G30 范式选择正确性门禁 + 文档数字全面自洽（ADE3A23）
 
 审核遗留盲区 3 的闭环，门禁 27→**28** 条、selftest 105→**108** 项：
