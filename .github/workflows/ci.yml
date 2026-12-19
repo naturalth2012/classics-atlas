@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  gates:
+    name: Gates + selftest + instance checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JCP gates (27 gates, exit 0 = no ERROR)
+        run: node OS/gates/run.mjs
+
+      - name: Gate selftest (golden pass / mutant fail)
+        run: node OS/gates/selftest.mjs
+
+      - name: Instance selfcheck
+        working-directory: plugins/classics
+        run: node scripts/selfcheck.mjs
+
+      - name: Instance probe (structure, not visual)
+        working-directory: plugins/classics
+        run: node scripts/probe.mjs
+
+      - name: npm pack precheck (must contain runtime files)
+        working-directory: plugins/classics
+        run: |
+          npm pack --dry-run --json > /tmp/pack.json
+          node -e "
+          const fs = require('node:fs');
+          const j = JSON.parse(fs.readFileSync('/tmp/pack.json', 'utf8'));
+          const k = Object.keys(j)[0];
+          const files = j[k].files.map(f => f.path);
+          const need = ['index.js','client.js','engine.js','engines.js','compute.js','catalog.js','cordis.patch.yml','locale/en.json','locale/zh.json','docs/DETAIL.md','docs/preview.svg','icon.svg'];
+          const missing = need.filter(n => !files.includes(n));
+          if (missing.length) { console.error('missing from package:', missing.join(', ')); process.exit(1); }
+          console.log('pack ok:', j[k].entryCount, 'files,', j[k].size, 'bytes');
+          "
