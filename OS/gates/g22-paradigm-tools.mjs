@@ -9,7 +9,7 @@
  *
  * `OS/CONTRACT-paradigm.md` 对每个范式都写了「工具」一行：
  *
- *   P1 task-chain       必须有 *_levels 与 *_timeline
+ *   P1 task-chain       必须有 *_levels 与 *_timeline（2026-12-19 ADR-0059 与契约统一；journey 可选）
  *   P2 faction-chronicle 必须有 *_faction 与 *_timeline
  *   P3 relation-community 必须有 *_relation 与 *_graph
  *   P4 anthology        必须有 *_search 与 *_detail

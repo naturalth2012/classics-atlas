@@ -65,6 +65,7 @@
 | [0056](0056-rulinsh-anthology-paradigm.md) | 儒林外史范式定为 anthology + 水浒改 faction-chronicle（纠正契约适用列表错配） | 已采纳 | 2026-12-19 |
 | [0057](0057-anthology-entries-export.md) | anthology 篇目用独立 ENTRIES 导出，与版本元数据 WORKS 语义分离（解 G2×G6 范式层死锁） | 已采纳 | 2026-12-19 |
 | [0058](0058-gazetteer-creatures-category.md) | gazetteer 异兽用独立 creatures 类别，不挂 artifacts（生物属性结构化） | 已采纳 | 2026-12-19 |
+| [0059](0059-paradigm-gate-alignment.md) | G13/G22 与范式契约严格对齐（补齐三处必需导出缺口 + task-chain 工具名统一） | 已采纳 | 2026-12-19 |
 
 ## 2. 何时必须写 ADR
 

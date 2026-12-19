@@ -18,11 +18,11 @@ import { issue, loadWorkData, kindOf } from './lib/core.mjs'
 
 export const RULE = 'G13'
 
-/** 五范式的必需导出（与 OS/CONTRACT-paradigm.md §一 严格对应）。 */
+/** 五范式的必需导出（与 OS/CONTRACT-paradigm.md §一 严格对应，2026-12-19 ADR-0059 补齐三处缺口）。 */
 export const PARADIGM_REQUIRED = {
-  'task-chain': ['characters', 'events', 'levels', 'places'],
-  'faction-chronicle': ['characters', 'factions', 'events', 'places'],
-  'relation-community': ['characters', 'events', 'places'],
+  'task-chain': ['characters', 'events', 'levels', 'places', 'glossary'],
+  'faction-chronicle': ['characters', 'factions', 'events', 'places', 'works'],
+  'relation-community': ['characters', 'events', 'places', 'glossary', 'quotes'],
   anthology: ['entries', 'themes'],
   gazetteer: ['places', 'creatures', 'glossary'],
 }

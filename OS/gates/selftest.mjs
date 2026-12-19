@@ -492,6 +492,7 @@ const PATH =`))
   {
     const { run } = await import('./g13-paradigm.mjs')
     // golden：task-chain 且有 LEVELS + EVENTS（两者都是该范式的必需导出）
+    // 2026-12-19 ADR-0059：G13 与契约严格对齐后，task-chain 还需要 GLOSSARY，golden 必须补。
     const dir = makeMinimal('g13-golden', (d) => {
       writeData(d, 'data/characters.js', ONE_OK)
       writeData(d, 'data/timeline.js', `export const ERAS = []
@@ -503,7 +504,9 @@ export const EVENTS = [
   { id: 'p1', name: '某地', region: '某处', type: '山', canon: ['底本'], edition: 'x', summary: 'x', characters: ['sunwukong'], works: [], verified: true },
 ]
 export const ARTIFACTS = []
-export const GLOSSARY = []
+export const GLOSSARY = [
+  { id: 'g1', term: '术语', category: '乙', definition: 'x', canon: ['底本'], edition: 'x', verified: true },
+]
 export const QUOTES = []
 `)
       writeData(d, 'data/plot.js', `export const PLOT = []
@@ -614,6 +617,27 @@ export const QUOTES = []
 `)
     })
     await check('G13', 'mutant(gazetteer 异兽挂 artifacts，无 CREATURES)', run, ctxFor(dirGazBad, { paradigm: 'gazetteer' }), true)
+
+    // 2026-12-19 ADR-0059：G13 与契约严格对齐——relation-community 缺 QUOTES 应红。
+    // 现有三书恰好都满足契约完整要求，所以缺口被掩盖；这个 mutant 防止「只满足旧最低要求」静默通过。
+    const dirRel = makeMinimal('g13-relcommunity-mutant-noquotes', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+      writeData(d, 'data/timeline.js', `export const ERAS = []
+export const EVENTS = [
+  { id: 'e1', era: 'x', year: '1', order: 1, title: '事件一', canon: ['底本'], edition: 'x', desc: 'x', characters: ['sunwukong'], works: [], importance: 1, verified: true },
+]
+`)
+      writeData(d, 'data/lore.js', `export const PLACES = [
+  { id: 'p1', name: '某宅', region: '某处', type: '园', canon: ['底本'], edition: 'x', summary: 'x', characters: ['sunwukong'], works: [], verified: true },
+]
+export const ARTIFACTS = []
+export const GLOSSARY = [
+  { id: 'g1', term: '术语', category: '乙', definition: 'x', canon: ['底本'], edition: 'x', verified: true },
+]
+export const QUOTES = []
+`)
+    })
+    await check('G13', 'mutant(relation-community 缺 QUOTES)', run, ctxFor(dirRel, { paradigm: 'relation-community' }), true)
   }
 
   // ── G16 client 模块形态 ────────────────────────────────────
