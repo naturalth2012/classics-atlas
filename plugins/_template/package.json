@@ -1,6 +1,7 @@
 {
   "name": "__PACKAGE_NAME__",
   "version": "__VERSION__",
+  "private": true,
   "description": "__DESCRIPTION__",
   "type": "module",
   "license": "MIT",

@@ -106,6 +106,13 @@ async function main() {
     __DESCRIPTION_EN__: `An explorable atlas of ${nameEn}: characters, events, places and glossary, sharing one dataset between the panel and the agent tools.`,
   })
 
+  // 母版 package.json 是 private（不是可发布包）；实例是真正要 publish 的，去掉这一行。
+  {
+    const pkgPath = path.join(dir, 'package.json')
+    const pkgText = fs.readFileSync(pkgPath, 'utf8')
+    fs.writeFileSync(pkgPath, pkgText.replace(/^\s*"private":\s*true,?\r?\n/m, ''), 'utf8')
+  }
+
   // 1b. 数据目录：母版的 data/_book/ → 实例的 data/<id>/
   //     2026-12-02 集合化：一本书一个子目录，data/index.js 只做转发。
   const bookDir = path.join(dir, 'data', id)

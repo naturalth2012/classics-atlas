@@ -90,6 +90,14 @@ function substituteText(text, map) {
   return out
 }
 
+/**
+ * 母版 package.json 带 `"private": true`（母版不是可发布包，防止 Git 源索引把它
+ * 当插件收进去）。实例是真正要 npm publish 的，refresh 时去掉这一行。
+ */
+function stripTemplatePrivate(text) {
+  return text.replace(/^\s*"private":\s*true,?\r?\n/m, '')
+}
+
 function refreshOne(work, { dry }) {
   const dir = resolveWorkDir(work)
   if (!fs.existsSync(dir)) {
@@ -104,7 +112,8 @@ function refreshOne(work, { dry }) {
     const src = path.join(TEMPLATE, rel)
     const dst = path.join(dir, rel)
     if (!fs.existsSync(src)) return
-    const next = substituteText(fs.readFileSync(src, 'utf8'), subs)
+    let next = substituteText(fs.readFileSync(src, 'utf8'), subs)
+    if (rel === 'package.json') next = stripTemplatePrivate(next)
     const prev = fs.existsSync(dst) ? fs.readFileSync(dst, 'utf8') : null
     if (prev === next) return
     changed.push(rel)
