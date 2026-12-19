@@ -54,6 +54,14 @@
 
 **验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute 全过；工具 17 注册、place 路径实测命中「水帘洞」；空书 entry 查询正确返回 not found。
 
+### 2026-12-19 · 插件中文名定稿：「名著图谱」（20a52e6 + 13597c4）
+
+多角色审核后用户提出重审名称。实测分析：官方 DSH 插件中文标题全部为纯中文（「自定义插件索引」「插件推荐」），中英混排「名著图鉴 · Classics Atlas」是生态异类；且「图鉴」语义偏看图，与「知识图谱+对话检索」的实际能力有预期差。**定名「名著图谱」**（atlas 对译准确、纯中文、直指核心能力）。
+
+- **改名链路**：实例 locale zh title（占位符真源）→ refresh 联动 panelTitle/package.json → noteExportDesc 显示串 + 注释 → check-copy 断言 → 模板同步盖章刷新；en title（Classics Atlas）不动，包名不动（断链风险为零收益）。
+- **顺带修复**：docs/index.json zh title 与 locale 不一致；index.json 重新生成——**版本 0.1.0→0.1.1、commit 8647aaa→20a52e6**（此前市场装到的是旧版）。
+- **线上验证**：Pages HTTP 200，live ver 0.1.1 + commit 20a52e6 + zh「名著图谱」；DSH validator VALID，installTarget 指向新 commit。
+
 ### 2026-12-19 · 批次二：三书 P1 引用链补全（3ccba5f）
 
 按 [批次二方案](planning/批次二-三书P1引用链补全方案.md)（逐事件映射 + 拒绝清单，先过 G4 id 预校验）执行：
