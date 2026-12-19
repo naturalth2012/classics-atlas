@@ -1,7 +1,7 @@
 # STATUS · 当前状态
 
 > **本项目唯一状态源**。任何「做到哪了」只改这里，其余文档引用本文而不复制。
-> 更新时间：2026-12-19 ｜ 当前阶段：**M2 完成 + 三书内容完善 + DSH 0.3.0 适配 + 发布前整理（准备上 GitHub / npm）**
+> 更新时间：2026-12-19 ｜ 当前阶段：**书籍 OS 全面审核完成 + 多书承载机制补齐（ENTRIES/creatures/G13 对齐/判词聚合）**
 
 ---
 
@@ -24,7 +24,23 @@
 
 🟢 **单插件多书 + 面板接线 + 计算层 + 两书内容细化都跑通了**：一个 `classics-atlas` 插件装西游记 + 三国演义，**12 个工具、22 条路由**（1 书架 + 21 操作）恒定不随书数增长；面板 14 个标签页；`compute.js` 做**五项**可复算统计（中心性/图谱指标/史源构成/关卡缺口/**妖怪存活率**）。
 
-**已兑现**：妖怪存活率（31 个妖魔、分母 29、**65.5%**，[ADR-0015](adr/0015-demon-outcome-and-survival-rate.md)）、判词-命运映射（[ADR-0023](adr/0023-hongloumeng-panci-mapping.md)）。**仍拒绝一项**：座次回归（水浒未开工）。**81 难已全部补齐**（81/81）。
+**已兑现**：妖怪存活率（31 个妖魔、分母 29、**65.5%**，[ADR-0015](adr/0015-demon-outcome-and-survival-rate.md)）、判词-命运映射（[ADR-0023](adr/0023-hongloumeng-panci-mapping.md)，**计算层 2026-12-19 兑现**：`compute().prophecy` 聚合 15 条判词）。**仍拒绝一项**：座次回归（水浒未开工）。**81 难已全部补齐**（81/81）。
+
+### 2026-12-19 · 书籍 OS 全面审核 + 多书承载机制补齐（ADR-0056~0059）
+
+按 [书籍OS全面审核](reports/书籍OS全面审核-20261219.md) 执行，核心原则：**所有修复落在 OS/契约/母版层，让同一套机制天然承载多书**。
+
+- **Phase A · G1 违规修复**（`8aee0c4`）：三个会话外提交私改实例骨架（package.json/locale），门禁 FAIL 9 ERROR。回写母版 → locale detail 占位符按语言区分（`__DETAIL_ZH__/__DETAIL_EN__`）→ 盖章刷新，门禁恢复绿。
+- **Phase B1 · 范式错配纠正**（`d61ef62`，[ADR-0056](adr/0056-rulinsh-anthology-paradigm.md)）：水浒 facts 改 faction-chronicle（契约 P2 本就列水浒）；儒林定为 anthology（鲁迅「虽云长篇，颇同短制」），契约 P3/P4 适用列表同步双改。
+- **Phase B2 · ENTRIES 导出**（`e37e722`，[ADR-0057](adr/0057-anthology-entries-export.md)）：解 anthology「WORKS 当篇目」的 G2×G6 范式层死锁——篇目用独立 `ENTRIES`（不含 edition，进 EDITION_FREE），契约 v1.4.0、G4 登记引用校验、G13 anthology 查 entries+themes，selftest 101 项。
+- **Phase B3 · creatures 类别**（`4dde7a7`，[ADR-0058](adr/0058-gazetteer-creatures-category.md)）：山海经异兽用独立 `CREATURES`（shape/sound/effect/omen 四类生物属性结构化，含 edition），不挂 artifacts，契约 v1.5.0，selftest 104 项。
+- **Phase B4 · G13/G22 与契约严格对齐**（`f71eb6e`，[ADR-0059](adr/0059-paradigm-gate-alignment.md)）：补 task-chain glossary / faction-chronicle works / relation-community glossary+quotes 三处必需导出缺口；task-chain 工具名统一 levels+timeline；selftest 105 项（含 relation-community 缺 QUOTES mutant）。审核时抓到 golden fixture 本身只满足旧最低要求——fixture 也要跟契约升级。
+- **Phase C · 占位书门禁规范化**（`fba72d7`）：G11 跳过无 dataModules 的作品（消 5 书 × 13 = 65 条假 WARN——占位书没有数字承诺）；G29/G13/G22 的「已登记未开工」提示保留（有信息量）；五书开工规划写入 facts `_why` 备忘（分母/范式/导出规划，非承诺）。
+- **Phase D · 诚实性修补**（`a221f34`）：① ADR-0023 计算层兑现——`prophecyProfile` 判词聚合（红楼 15 条全聚合、预言/应验结构化提取、无判词书返回 n=0/null，通用代码不写死作品名）；② 妖怪零样本 caveat 精确化（n=0 ≠ 样本量小）；③ STATUS passages 数字 11/15→12/15 校正；④ 市场文案注明关系口径（153 条关系条目 = 图谱去重 130 边）。
+
+**验证**（2026-12-19 实测）：门禁 27 PASS / selftest **105**（99→105，+6 fixture）/ selfcheck 673 / probe 44 / verify-compute 全过；红楼 prophecy n=15 fulfilled=15 speakers=15，西游/三国 n=0。契约 v1.5.0。
+
+**遗留**（审核报告 §4 完整清单）：范式**选择**正确性仍无机器门禁（盲区 3，靠 ADR 双改维持）；G27 之外的视觉验证仍未做；未来五书四项登记推迟到各自开工时。
 
 ### 2026-12-19 · 发布前整理（方案 A：当前仓库直接上 GitHub）
 

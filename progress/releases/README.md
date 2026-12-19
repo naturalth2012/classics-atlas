@@ -11,6 +11,7 @@
 | 2026-11-29 | **OS v1.1 自审修复**（新增 G13 + V5；修 G2×G6 死锁、G9 路径、拆 V3a/V3b） | 13/13 PASS，V3a 0.19 / V3b 0.48 | 34/34 | 已验收 | [2026-11-29-os-v1.1.md](2026-11-29-os-v1.1.md) |
 | 2026-11-29 | **目录重构**（OS / plugins / progress + AGENTS.md） | 13/13 PASS | 34/34 | 已验收 | 见 ADR-0007 |
 | 2026-12-19 | **发布前整理 + GitHub/Pages 上架** | 27/27 PASS，V3/V4 PASS | 99/99 | 已上架（npm 待发布） | [2026-12-19-release-prep.md](2026-12-19-release-prep.md) |
+| 2026-12-19 | **书籍 OS 审核 + 多书承载机制（ADR-0056~0059，契约 v1.5.0）** | 27/27 PASS | 105/105 | 已验收 | [2026-12-19-os-multibook-audit.md](2026-12-19-os-multibook-audit.md) |
 
 ## 记录模板
 
