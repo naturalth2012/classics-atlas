@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Classics Atlas",
-    "description": "Chinese classic novels as explorable knowledge graphs: pick a book from the shelf, browse the atlas, or ask in chat.",
+    "description": "Three Chinese classics as one knowledge-graph plugin: Journey to the West as an 81-trial task chain (64 characters, 153 relations), Romance of the Three Kingdoms as a faction chronicle (124 characters, 360 relations, 58 dated events, 30 romance-versus-history comparisons), and Dream of the Red Chamber as a household network (50 characters, 173 relations). The sidebar panel and sixteen agent tools share one engine, covering relation graphs with shortest-path lookup, era timelines, passage anchors with chapter references, curated reading paths, and recomputable statistics that state their sample sizes. Every record carries a source layer and a verification state; unchecked records are labelled rather than presented as verified. Open it from the sidebar entry 📖 Classics Atlas. All data ships with the plugin and works offline.",
     "detail": "docs/DETAIL.md"
   }
 }
