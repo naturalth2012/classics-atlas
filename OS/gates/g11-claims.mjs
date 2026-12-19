@@ -57,6 +57,11 @@ export async function run(ctx) {
     const dir = resolveWorkDir(work)
     // 2026-12-02 集合化：一个插件目录可装多本书，各书的数字不同，不能共用一份 README。
     // 作品可用 `claimsFile` 指定自己的 CLAIMS 文件（相对作品目录），省略则用 README.md。
+    // 2026-12-19：占位书（未登记 dataModules）没有数字承诺，跳过对拍——
+    // 否则它会继承共享目录里的 README CLAIMS，与自己的空数据对拍出 13 条假 WARN
+    // （2026-12-19 审核实测：五本占位书各 G11×13，全部是机制噪音不是缺陷）。
+    // 占位书开工时登记 dataModules，本门禁自动开始生效。
+    if (!Array.isArray(work.dataModules) || work.dataModules.length === 0) continue
     const claimsRel = work.claimsFile ?? 'README.md'
     const readmePath = path.join(dir, claimsRel)
     if (!fs.existsSync(readmePath)) continue

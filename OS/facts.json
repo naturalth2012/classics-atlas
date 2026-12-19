@@ -93,7 +93,7 @@
       "scope": "advisory",
       "paradigm": "gazetteer",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。开工规划（备忘，非承诺）：范式 gazetteer（ADR-0058 已建 creatures 类别），分母按今本 18 卷登记；异兽 shape/sound/effect/omen 按原书体例填，缺则留空不编造；dataModules/denominators/unverifiedBaseline 开工时登记。"
     },
     {
       "id": "shuihu",
@@ -101,7 +101,7 @@
       "scope": "advisory",
       "paradigm": "faction-chronicle",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。范式按 CONTRACT-paradigm P2（势力编年：梁山聚义→招安→征方腊，势力×时间双轴），2026-12-19 审核纠正原 relation-community 错配。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。范式按 CONTRACT-paradigm P2（势力编年：梁山聚义→招安→征方腊，势力×时间双轴），2026-12-19 审核纠正原 relation-community 错配。开工规划（备忘，非承诺）：分母 108 将（核心圈 108<150 上限）/ 120 回；1200+ 人物需 silent 名录层（与三国同模式）；dataModules/denominators/unverifiedBaseline 开工时登记。"
     },
     {
       "id": "hongloumeng",
@@ -121,7 +121,7 @@
       "scope": "advisory",
       "paradigm": "anthology",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。开工规划（备忘，非承诺）：范式 anthology（ADR-0056/0057），篇目用 ENTRIES 导出（不复用 WORKS）；篇数按底本定（通行说法 491/494/431，未逐条核对）；篇目人物稀疏、可不建关系图；dataModules/denominators/unverifiedBaseline 开工时登记。"
     },
     {
       "id": "jinpingmei",
@@ -129,7 +129,7 @@
       "scope": "advisory",
       "paradigm": "relation-community",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。开工规划（备忘，非承诺）：范式 relation-community（家族宅院网络，与红楼同范式但网络语义为血缘/主仆/情爱）；分母 100 回；核心圈需硬切（人物 100+，上限 150）；dataModules/denominators/unverifiedBaseline 开工时登记。"
     },
     {
       "id": "rulinsh",
@@ -137,7 +137,7 @@
       "scope": "advisory",
       "paradigm": "anthology",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。范式定为 anthology（ADR-0056，鲁迅「虽云长篇，颇同短制」），契约 P3 适用列表已同步删儒林。开工规划（备忘，非承诺）：篇目用 ENTRIES 按故事单元（非机械按回切）；分母 56 回按实际单元定；dataModules/denominators/unverifiedBaseline 开工时登记。"
     }
   ],
   "exemptions": {
