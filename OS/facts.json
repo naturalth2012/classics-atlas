@@ -99,9 +99,9 @@
       "id": "shuihu",
       "name": "水浒传",
       "scope": "advisory",
-      "paradigm": "relation-community",
+      "paradigm": "faction-chronicle",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。"
+      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。范式按 CONTRACT-paradigm P2（势力编年：梁山聚义→招安→征方腊，势力×时间双轴），2026-12-19 审核纠正原 relation-community 错配。"
     },
     {
       "id": "hongloumeng",
