@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: JCP gates (27 gates, exit 0 = no ERROR)
+      - name: JCP gates (28 gates, exit 0 = no ERROR)
         run: node OS/gates/run.mjs
 
       - name: Gate selftest (golden pass / mutant fail)

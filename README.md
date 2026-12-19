@@ -8,7 +8,7 @@
 
 | 目录 | 是什么 | 改它会影响 |
 |---|---|---|
-| **[OS/](OS/)** | 独立运行机制：27 条门禁、数据契约、权威清单、工具脚本 | **不影响任何插件运行**（它只是检查器） |
+| **[OS/](OS/)** | 独立运行机制：28 条门禁、数据契约、权威清单、工具脚本 | **不影响任何插件运行**（它只是检查器） |
 | **[plugins/](plugins/)** | 插件本体：`_template`（母版）+ `classics`（集合实例） | 对应插件的实际行为 |
 | **[progress/](progress/)** | 过程与决策：状态、路线、ADR、发布记录、报告、日志 | 不改变代码，只改变「我们记得什么」 |
 
@@ -17,8 +17,8 @@
 ## 三条命令
 
 ```bash
-node OS/gates/run.mjs          # 27 条门禁（退出码 0 = 无 ERROR）
-node OS/gates/selftest.mjs     # 门禁自证：golden 必须过、mutant 必须炸（99 项）
+node OS/gates/run.mjs          # 28 条门禁（退出码 0 = 无 ERROR）
+node OS/gates/selftest.mjs     # 门禁自证：golden 必须过、mutant 必须炸（108 项）
 node OS/tools/stamp-template.mjs   # 改完母版后盖章
 ```
 
@@ -27,8 +27,8 @@ node OS/tools/stamp-template.mjs   # 改完母版后盖章
 - 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.0，MIT）
 - 一个插件装多本书：**已就绪 3 本**（西游记 / 三国演义 / 红楼梦），**筹备中 5 本**（山海经 / 水浒传 / 聊斋志异 / 金瓶梅 / 儒林外史，占位卡片不可点入）
 - 能力：**16 个 Agent 工具 + 31 条路由**（1 书架 + 30 操作）、面板最多 21 个标签页
-- 可复算统计：关系中心性、图谱指标、史源构成、关卡缺口、妖怪存活率
-- 数据状态：门禁 27 条全 PASS、`selftest` 99/99、`selfcheck` 673/0、`probe` 44/0
+- 可复算统计：关系中心性、图谱指标、史源构成、关卡缺口、妖怪存活率、判词聚合
+- 数据状态：门禁 28 条全 PASS、`selftest` 108/108、`selfcheck` 673/0、`probe` 44/0
 - DSH 兼容：`engines.dsh: ^0.3.0-rc.2`（当前运行时 0.3.0-rc.3 实测通过）
 
 > 详细状态与最近一次验证见 **[progress/STATUS.md](progress/STATUS.md)**（唯一状态源）。

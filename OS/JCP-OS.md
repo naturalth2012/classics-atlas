@@ -3,7 +3,7 @@
 > JCP = **C**lassics **P**lugins
 > 性质：**系列治理宪法**。规则冲突时以本文为准。
 > 参照：`D:\Games\oxniu` 的 `docs/os/OxNiu-OS规则-v0.3.md` —— **只借骨架，不借体量**（取舍见附录 A）。
-> 日期：2026-12-10 ｜ **当前 v1.13**：27 条门禁全部可执行，99 项自证通过（新增 G29 数据可加载性，见 ADR-0046）。
+> 日期：2026-12-19 ｜ **当前 v1.14**：契约 v1.5.0（+entries/+creatures 类别，ADR-0057/0058）；G13/G22 与范式契约严格对齐（ADR-0059）；105 项自证通过；占位书门禁行为规范化（G11 跳过无 dataModules 作品）。
 > v1.0 = 草案经实测校准后落地；v1.1 = 首次自审后修 8 条结构缺陷（见 §九版本表）。
 > 入口：仓库根 [`AGENTS.md`](../AGENTS.md)。状态：[`progress/STATUS.md`](../progress/STATUS.md)。决策：[`progress/adr/`](../progress/adr/README.md)。
 
@@ -55,7 +55,7 @@
 
 ---
 
-## 四、硬门禁（G1–G27）
+## 四、硬门禁（G1–G30）
 
 > 纯 Node ESM，零外部依赖。每条都回答两件事：**判什么**、**什么样的错误会让它失败**。
 > 输出格式统一：`[G4] <work> :: <定位> — <说明> (期望: … / 实测: …)`。
@@ -185,6 +185,8 @@ G7 只统计第三层——**前两层不许用「未核」搪塞**。
 | v1.0 | 2026-11-29 | **落地**：12 条门禁全部可执行 + `selftest` 自证；据实测改写 G1/G2/G3/G6/G8/G9/G11/G12 判定口径；新增 `scope`（enforce/advisory）与 V1–V4 |
 | v1.0（目录重构） | 2026-11-29 | 目录三分为 `OS/` + `plugins/` + `progress/`，根加 `AGENTS.md`（决策 D5/D6，见 `progress/adr/0007`）；`facts.works[].dir` 改用 `plugin:<id>` 方案 |
 | v1.1（自审修复） | 2026-11-29 | 据 [`progress/reports/OS-自审报告-2026-11-29.md`](../progress/reports/OS-自审报告-2026-11-29.md) 修 8 条：**新增 G13 范式合规**、新增 **V5 全门禁同时通过**、拆 **V3 → V3a/V3b**、修 **G2×G6 死锁**（`EDITION_FREE`）、修 **G9 硬编码 spoiler.js 路径**（`spoilerPath`）、G7 噪声合并、写明「不提供历史作品迁移路径」与两条隐式依赖 |
+| v1.2–v1.13 | 2026-12-02 ~ 12-10 | 逐批见 [`progress/STATUS.md`](../progress/STATUS.md) 各日小节与 [`progress/adr/`](adr/README.md)：G16–G29 门禁扩充、集合化改造、DSH 0.3.0 适配等（版本表中途未逐版回填，事实源以 STATUS/ADR 为准） |
+| v1.14（多书承载） | 2026-12-19 | 契约 v1.5.0：**+entries**（anthology 篇目，ADR-0057）、**+creatures**（gazetteer 异兽，ADR-0058）；**G13/G22 与范式契约严格对齐**（ADR-0059）；**G11 跳过无 dataModules 作品**（占位书无数字承诺）；判词聚合 `prophecyProfile` 兑现 ADR-0023 计算层；selftest 99→105 |
 
 ---
 

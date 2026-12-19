@@ -1466,6 +1466,49 @@ ${clicks}
     await check('G29', 'mutant(数据入口文件缺失)', run, ctxFor(missing), true)
   }
 
+  // ── G30 范式选择正确性（2026-12-19 ADR-0060）────────────────
+  // 起因：水浒曾登记 relation-community，而该范式 appliesTo 只有红楼/金瓶梅
+  // —— G13 只判范式名存在，错配全绿放行，直到人工审核才发现。
+  // golden：fixture 作品 id 在其范式的 appliesTo 内；mutant：不在。
+  {
+    const { run } = await import('./g30-paradigm-fit.mjs')
+
+    // ctxFor 的 fixture work id 是 'fixture'，dir 是临时目录绝对路径。
+    // G30 只对 dir 为 plugin: 形态的系列作品判定（外部参照件豁免），
+    // 所以 fixture 覆写 dir 为 plugin: 形态——G30 不读文件系统，dir 是纯字符串判定。
+    const goldenBase = ctxFor(makeMinimal('g30-golden', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+    }))
+    goldenBase.works = [{ ...goldenBase.works[0], dir: 'plugin:fixture' }]
+    goldenBase.facts.paradigms = {
+      ...goldenBase.facts.paradigms,
+      'task-chain': { ...goldenBase.facts.paradigms['task-chain'], appliesTo: ['fixture'] },
+    }
+    await check('G30', 'golden(作品在 appliesTo 内)', run, goldenBase, false)
+
+    // mutant：作品不在 appliesTo 内（水浒错配的 fixture 复现）
+    const mutantBase = ctxFor(makeMinimal('g30-mutant', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+    }))
+    mutantBase.works = [{ ...mutantBase.works[0], dir: 'plugin:fixture' }]
+    mutantBase.facts.paradigms = {
+      ...mutantBase.facts.paradigms,
+      'task-chain': { ...mutantBase.facts.paradigms['task-chain'], appliesTo: ['xiyouji'] },
+    }
+    await check('G30', 'mutant(作品不在 appliesTo 内)', run, mutantBase, true)
+
+    // mutant2：范式白名单缺失（appliesTo 未登记 ⇒ G30 无法判定，应红）
+    const noListBase = ctxFor(makeMinimal('g30-mutant-nolist', (d) => {
+      writeData(d, 'data/characters.js', ONE_OK)
+    }))
+    noListBase.works = [{ ...noListBase.works[0], dir: 'plugin:fixture' }]
+    noListBase.facts.paradigms = {
+      ...noListBase.facts.paradigms,
+      'task-chain': { desc: '任务链', appliesTo: [] },
+    }
+    await check('G30', 'mutant(appliesTo 空白名单)', run, noListBase, true)
+  }
+
   // ── V5 全门禁同时通过（自审 P0：V1 的结构性盲区）───────────
   //
   // 为什么需要这条：V1 的 33 项 fixture 全部是「gateX/golden」与「gateX/mutant」——

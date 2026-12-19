@@ -34,7 +34,7 @@ DeepSeekBook/
 ├─ README.md                     人读的简介
 │
 ├─ OS/                           ★ 独立运行机制（改这里不影响任何插件运行）
-│  ├─ JCP-OS.md                  宪法 v1.13：27 门禁 + 3 纪律 + V1–V5
+│  ├─ JCP-OS.md                  宪法 v1.14：28 门禁 + 3 纪律 + V1–V5
 │  ├─ CONTRACT-data.md           数据契约（五类史源、字段语义、增删流程）
 │  ├─ CONTRACT-paradigm.md       五范式契约
 │  ├─ contract-fields.json       契约的机器可读副本（G2 直接判定）
@@ -42,10 +42,10 @@ DeepSeekBook/
 │  ├─ gates/
 │  │  ├─ lib/core.mjs            公共层（载入、计数、SPOILER_KIND、路径常量）
 │  │  ├─ run.mjs                 总调度 + V3a/V3b/V4
-│  │  ├─ selftest.mjs            V1+V5 自证（99 项）
+│  │  ├─ selftest.mjs            V1+V5 自证（108 项）
 │  │  ├─ gen-claims.mjs          G11 生成器
 │  │  ├─ extract-contract.mjs    契约抽取器
-│  │  └─ g1…g29-*.mjs            27 条门禁，各自独立
+│  │  └─ g1…g30-*.mjs            28 条门禁，各自独立
 │  └─ tools/
 │     ├─ stamp-template.mjs      母版盖章
 │     ├─ new-work.mjs            从母版生成实例
@@ -108,7 +108,7 @@ export const PROGRESS_DIR = path.join(ROOT, 'progress')
 
 ```bash
 # 门禁（退出码 0 = 无 ERROR）
-node OS/gates/run.mjs                      # 全部 27 条
+node OS/gates/run.mjs                      # 全部 28 条
 node OS/gates/run.mjs G4 G11               # 只跑指定
 node OS/gates/run.mjs --work xiyouji       # 只跑某作品（多书同插件时按 work id）
 node OS/gates/run.mjs --verbose            # 连 WARN 也全列
@@ -167,7 +167,7 @@ node OS/gates/extract-contract.mjs
 
 ---
 
-## 6. 27 条门禁速查
+## 6. 28 条门禁速查
 
 | # | 门禁 | 判什么 | 失败意味着 |
 |---|---|---|---|
@@ -198,8 +198,9 @@ node OS/gates/extract-contract.mjs
 | **G27** | 面板交互密度下限 | 交互元素 ≥40、输入控件 ≥9、CSS 规则 ≥100；三态齐全；有抽屉+Esc；有 focus-visible 与 prefers-reduced-motion | 数据全对但页面只能看不能操作（本项目「合法但不正确」第三次） |
 | **G28** | 引用字段语义唯一性 | 同一引用字段跨作品必须解析到同一实体类别 | 字段名相同但含义分裂（已抓 3 次） |
 | **G29** | 数据可加载性 | 登记作品的 dataModules 必须存在、可 import、导出非空 | 数据语法损坏时其余门禁静默跳过，假绿 |
+| **G30** | 范式选择正确性 | 作品 id 必须 ∈ `facts.paradigms[paradigm].appliesTo` 白名单（外部参照件豁免） | 范式错配（水浒式）当场红，不再靠人工审核发现 |
 
-**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 27 条必须能同时通过同一份完整 fixture**。
+**V1–V5 是 OS 自己的判据**：V1 每条门禁有 golden+mutant 双 fixture；V2 回显含定位与实测值；**V3a** 代码面文档 ≤ 代码 × 0.5；**V3b** 过程面（`progress/`）≤ 代码 × 1.0；V4 `facts.json` 的数字可复算；**V5 全部 28 条必须能同时通过同一份完整 fixture**。
 
 > **V5 是 2026-11-29 自审加的，不是原本就有的。** 原因：V1 的 86 项 fixture 全是「gateX/golden」与「gateX/mutant」——每次只跑一条，所以能证明「每条门禁会对自己的缺陷变红」，但**不能证明「同时满足全部门禁是可能的」**。G2×G6 的死锁正是这么漏掉的（写 `edition` ⇒ G2 红，不写 ⇒ G6 红）。这就是 oxniu 记录的「分项断言只验每一步对不对、不验整体还成立吗」。
 

@@ -46,6 +46,7 @@ const GATES = [
   ['G27', './g27-ui-interaction-floor.mjs'],
   ['G28', './g28-reference-semantics.mjs'],
   ['G29', './g29-data-loadable.mjs'],
+  ['G30', './g30-paradigm-fit.mjs'],
 ]
 
 function dirSize(dir, exts) {

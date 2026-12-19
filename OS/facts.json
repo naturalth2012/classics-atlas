@@ -8,11 +8,40 @@
     "progressDocRatioMax": 1
   },
   "paradigms": {
-    "task-chain": "任务链：关卡序列为核心（西游记 81 难 / 封神 36 路）",
-    "faction-chronicle": "势力编年：势力 × 时间双轴（三国 / 水浒）",
-    "relation-community": "关系社群：力导向图谱 + 社群检测（红楼 / 金瓶梅）",
-    "anthology": "选集：独立短篇集（聊斋 / 三言二拍）",
-    "gazetteer": "地理志：卷次索引 + 方位（山海经 / 水经注）"
+    "task-chain": {
+      "desc": "任务链：关卡序列为核心（西游记 81 难 / 封神 36 路）",
+      "appliesTo": [
+        "xiyouji"
+      ]
+    },
+    "faction-chronicle": {
+      "desc": "势力编年：势力 × 时间双轴（三国 / 水浒）",
+      "appliesTo": [
+        "sanguo",
+        "shuihu"
+      ]
+    },
+    "relation-community": {
+      "desc": "关系社群：力导向图谱 + 社群检测（红楼 / 金瓶梅）",
+      "appliesTo": [
+        "hongloumeng",
+        "jinpingmei"
+      ]
+    },
+    "anthology": {
+      "desc": "选集：独立短篇集（聊斋 / 三言二拍 / 儒林外史）",
+      "appliesTo": [
+        "liaozhai",
+        "rulinsh"
+      ]
+    },
+    "gazetteer": {
+      "desc": "地理志：卷次索引 + 方位（山海经 / 水经注）",
+      "appliesTo": [
+        "shanhaijing"
+      ]
+    },
+    "_note": "2026-12-19 ADR-0060：desc 为人读说明，appliesTo 为 G30 判定白名单。修改 appliesTo = 范式适用变更，必须写 ADR（与改契约同级）。外部参照件（dir 非 plugin:）豁免。"
   },
   "works": [
     {
