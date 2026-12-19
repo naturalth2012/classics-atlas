@@ -1,7 +1,7 @@
 {
   "_note": "由 node OS/tools/stamp-template.mjs 生成，勿手改。改母版后必须重新盖章，否则 G1 报错。",
   "version": "1.0.0",
-  "stampedAt": "2026-12-19T07:46:15.494Z",
+  "stampedAt": "2026-12-19T08:01:54.789Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -21,11 +21,11 @@
     "ai-history.js",
     "ai-llm.js"
   ],
-  "aggregate": "7ae1951140a589e7",
+  "aggregate": "eee5111d67aeb507",
   "files": {
     "engine.js": "e55ecfc7deb5d959",
     "engines.js": "a87370e66845c505",
-    "compute.js": "a0457a83ef554b61",
+    "compute.js": "c15dfe837c3d5865",
     "index.js": "06af8f87b737b531",
     "client.js": "4fa36d0057a71476",
     "spoiler.js": "05732091095890ab",

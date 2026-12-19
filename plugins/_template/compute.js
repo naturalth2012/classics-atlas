@@ -529,7 +529,11 @@ export function demonSurvival(chars = [], levels = []) {
     //   初版写死「不能表述成『西游妖怪的普遍规律』」，而三国也会调这个函数
     //   （n=0），于是三国页面上出现「西游」二字 —— 通用代码里写死专名，
     //   在第二个作品进来时就会露出来。
-    caveat: '分母不含 unknown。样本量小时，这是本批已收录记录的统计，不能当作作品的普遍规律。',
+    //   2026-12-19 审核：零样本（n=0）与「样本量小」是两种情形，分开表述。
+    caveat:
+      demons.length === 0
+        ? '本作品未收录妖魔记录（n=0），无统计可言。该范式/作品不适用此计算，不是算出 0%。'
+        : '分母不含 unknown。样本量小时，这是本批已收录记录的统计，不能当作作品的普遍规律。',
   }
 }
 
@@ -793,9 +797,74 @@ export function canonDivergence(bundle) {
 }
 
 // ══════════════════════════════════════════════════════════════
-// 汇总入口
+// C7 判词/预言聚合（2026-12-19，兑现 ADR-0023 承诺）
 // ══════════════════════════════════════════════════════════════
 
+/**
+ * 判词-命运映射的**计算层**：把 quotes 里结构化的判词条目按人物聚合。
+ *
+ * 识别规则（数据驱动，不写死作品名）：`context` 含「判词」且 `speaker` 指向具名人物。
+ * 红楼的判词 context 自带「| 预言：… | 应验：…」分段，本函数按分段提取；
+ * 没有「预言/应验」段的记录保留原文，不编造结构。
+ *
+ * 为什么现在才补：ADR-0023（2026-12-03）声称「compute() 能按人物聚合」，
+ * 但 2026-12-19 审核实测 compute 输出与 engine 方法表都没有判词入口 ——
+ * 承诺只兑现了数据层。这是「文档承诺 > 实现」的诚实性缺口，本函数补上计算层。
+ *
+ * @param {object[]} quotes bundle().quotes
+ * @param {object[]} chars  bundle().characters
+ */
+export function prophecyProfile(quotes = [], chars = []) {
+  const items = quotes.filter(
+    (q) => typeof q?.context === 'string' && q.context.includes('判词') && q?.speaker,
+  )
+  const nameOf = new Map(chars.map((c) => [c.id, c.name || c.id]))
+
+  const parsed = items.map((q) => {
+    const parts = q.context.split('|').map((s) => s.trim())
+    const prophecy = parts.find((s) => s.startsWith('预言')) ?? null
+    const fulfilled = parts.find((s) => s.startsWith('应验')) ?? null
+    return {
+      id: q.id,
+      speaker: q.speaker,
+      speakerName: nameOf.get(q.speaker) || q.speaker,
+      text: q.text,
+      // 去掉「预言：」「应验：」前缀，只留内容；无该段则 null（不编造）
+      prophecy: prophecy ? prophecy.replace(/^预言：?/, '') : null,
+      fulfilled: fulfilled ? fulfilled.replace(/^应验：?/, '') : null,
+      // 出处与核对状态随行 —— 聚合不丢史源（系列核心纪律）
+      edition: q.edition ?? null,
+      verified: q.verified === true,
+      verbatim: q.verbatim === true,
+    }
+  })
+
+  // 按人物聚合：一人可能有多条判词（跨册），group 后计数
+  const bySpeaker = new Map()
+  for (const p of parsed) {
+    const g = bySpeaker.get(p.speaker) ?? { speaker: p.speaker, speakerName: p.speakerName, count: 0, items: [] }
+    g.count++
+    g.items.push({ id: p.id, text: p.text, prophecy: p.prophecy, fulfilled: p.fulfilled, verified: p.verified })
+    bySpeaker.set(p.speaker, g)
+  }
+
+  const withFulfilled = parsed.filter((p) => p.fulfilled !== null).length
+
+  return {
+    scope: `本作品 quotes 中 context 含「判词」的 ${items.length} 条记录`,
+    n: items.length,
+    // 应验段覆盖率：判词预言多少条给了「应验在哪」的结构化答案
+    fulfilledCount: withFulfilled,
+    fulfilledRate: items.length > 0 ? withFulfilled / items.length : null,
+    speakers: [...bySpeaker.values()],
+    // ⚠ 数据里 speaker 悬空（指向不存在的人物）由 G4 负责；这里只聚合不校验。
+    note: '识别规则 = context 含「判词」且 speaker 非空；无预言/应验分段时保留 null，不编造结构。未核对的条目 verified=false 随行可见。',
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// 汇总入口
+// ══════════════════════════════════════════════════════════════
 /**
  * 全部计算的汇总。
  *
@@ -845,5 +914,9 @@ export function computeAll(bundle, opts = {}) {
     factionMatrix: factionMatrix(chars),
     characterSpans: characterSpans(chars, bundle.events || []),
     canonDivergence: canonDivergence(bundle),
+
+    // ── C7 判词聚合（2026-12-19，ADR-0023 承诺的计算层）──
+    // 无判词的作品返回 n=0 + fulfilledRate null，不是 0%。
+    prophecy: prophecyProfile(bundle.quotes || [], chars),
   }
 }
