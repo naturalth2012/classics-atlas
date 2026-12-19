@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DeepSeekBook · Chinese Classics Atlas",
+    "zh": "名著图鉴插件索引"
+  },
+  "description": {
+    "en": "Installable DeepSeek Harness plugin: explorable knowledge graphs of Chinese classic novels.",
+    "zh": "可安装的 DeepSeek Harness 插件：中国古典名著的可探索知识图谱。"
+  },
+  "metadata": {
+    "categories": {
+      "knowledge": {
+        "title": {
+          "en": "Knowledge",
+          "zh": "知识图谱"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@naturalth2012/classics-atlas",
+      "title": {
+        "en": "Classics Atlas",
+        "zh": "名著图鉴"
+      },
+      "description": {
+        "en": "Chinese classic novels as explorable knowledge graphs: bookshelf, atlas panels and chat tools.",
+        "zh": "中国古典名著知识图谱集合：书架选书、图鉴阅读、对话可查。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNsYXNzaWNzIEF0bGFzIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzhjMmYyZiIvPgogIDxwYXRoIGQ9Ik0xNCAxNmgxNmMzIDAgNSAyIDUgNXYyN2MwLTItMi00LTUtNEgxNHoiIGZpbGw9IiNmNWU3YzgiIG9wYWNpdHk9Ii45NSIvPgogIDxwYXRoIGQ9Ik01MCAxNkgzNGMtMyAwLTUgMi01IDV2MjdjMC0yIDItNCA1LTRoMTZ6IiBmaWxsPSIjZjBkOWE4IiBvcGFjaXR5PSIuOTIiLz4KICA8cGF0aCBkPSJNMzIgMjF2MjciIHN0cm9rZT0iIzhjMmYyZiIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjwvc3ZnPgo=",
+      "author": "naturalth2012",
+      "homepage": "https://github.com/naturalth2012/classics-atlas#readme",
+      "repository": {
+        "url": "https://github.com/naturalth2012/classics-atlas",
+        "directory": "plugins/classics"
+      },
+      "metadata": {
+        "category": "knowledge"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797648763,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/naturalth2012/classics-atlas",
+            "commit": "8647aaa4c689d1f8746fbb172da4a030cbac820c",
+            "path": "plugins/classics"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.2"
+          }
+        }
+      ]
+    }
+  ]
+}

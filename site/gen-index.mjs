@@ -1,0 +1,66 @@
+// 生成 DSH 插件市场索引（format 1），git 源固定到已推送的 commit。
+// 用法：node site/gen-index.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..')
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins', 'classics', 'package.json'), 'utf8'))
+const iconSvg = fs.readFileSync(path.join(ROOT, 'plugins', 'classics', 'icon.svg'), 'utf8')
+const iconDataUrl = 'data:image/svg+xml;base64,' + Buffer.from(iconSvg, 'utf8').toString('base64')
+
+const COMMIT = process.env.MARKET_COMMIT || ''
+if (!/^[0-9a-f]{40}$/.test(COMMIT)) {
+  console.error('需要 40 位 commit SHA：设置环境变量 MARKET_COMMIT')
+  process.exit(2)
+}
+
+const index = {
+  format: 1,
+  title: { en: 'DeepSeekBook · Chinese Classics Atlas', zh: '名著图鉴插件索引' },
+  description: {
+    en: 'Installable DeepSeek Harness plugin: explorable knowledge graphs of Chinese classic novels.',
+    zh: '可安装的 DeepSeek Harness 插件：中国古典名著的可探索知识图谱。',
+  },
+  metadata: {
+    categories: {
+      knowledge: { title: { en: 'Knowledge', zh: '知识图谱' } },
+    },
+  },
+  plugins: [
+    {
+      name: pkg.name,
+      title: { en: 'Classics Atlas', zh: '名著图鉴' },
+      description: {
+        en: 'Chinese classic novels as explorable knowledge graphs: bookshelf, atlas panels and chat tools.',
+        zh: '中国古典名著知识图谱集合：书架选书、图鉴阅读、对话可查。',
+      },
+      icon: iconDataUrl,
+      author: pkg.author,
+      homepage: pkg.homepage,
+      repository: {
+        url: 'https://github.com/naturalth2012/classics-atlas',
+        directory: 'plugins/classics',
+      },
+      metadata: { category: 'knowledge' },
+      versions: [
+        {
+          version: pkg.version,
+          publishTimestamp: Math.floor(Date.now() / 1000),
+          source: {
+            type: 'git',
+            url: 'https://github.com/naturalth2012/classics-atlas',
+            commit: COMMIT,
+            path: 'plugins/classics',
+          },
+          engines: { dsh: pkg.engines.dsh },
+        },
+      ],
+    },
+  ],
+}
+
+const out = path.join(HERE, 'index.json')
+fs.writeFileSync(out, JSON.stringify(index, null, 2) + '\n', 'utf8')
+console.log('已写入', path.relative(ROOT, out), '— commit', COMMIT, '— icon', iconDataUrl.length, 'chars')
