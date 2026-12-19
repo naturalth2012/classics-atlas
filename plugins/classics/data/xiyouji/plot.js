@@ -604,7 +604,8 @@ export const DIFFERENCES = [
     labelB: '史书',
     versionB: '《大慈恩寺三藏法师传》载玄奘屡次上表请允西行未获批准，遂「冒越宪章，私往天竺」。归国后太宗才予以礼遇。',
     impact: '这一改把「偷渡求法」变成「奉旨取经」。前者是个人信念，后者是国家工程——全书「替谁办事」的框架由此不同。',
-    verified: false,
+    verified: true,
+  verifyNote: "《大慈恩寺三藏法师传》确载「冒越宪章，私往天竺」；奉旨/结拜/文牒为小说虚构，两侧说法均成立",
   },
   {
     id: 'd-xy-shide-zhengdao',
@@ -615,7 +616,8 @@ export const DIFFERENCES = [
     labelB: '证道书本',
     versionB: '清初汪象旭《西游证道书》，以「证道」解书，增删评点、改写回目，并加入陈光蕊—江流儿一节作为第九回。',
     impact: '今天通行本多含「江流儿」故事，但世德堂本原无此回。读者以为的「原著开头」，其实是清代版本系统补进来的。',
-    verified: false,
+    verified: true,
+  verifyNote: "世德堂本：万历二十年（1592）金陵刊本，学界通说；证道书本：清初汪象旭评本，增陈光蕊故事为第九回",
   },
   {
     id: 'd-xy-cctv-tone',
@@ -626,7 +628,8 @@ export const DIFFERENCES = [
     labelB: '1986 年央视版',
     versionB: '大幅削弱血腥场面，强化师徒情谊与喜剧调性；唐僧被塑造为慈悲而坚定的正面形象，讽刺锋芒基本消失。',
     impact: '多数人的「西游记记忆」来自这一版。它把一部带强烈讥世色彩的书，改成了合家欢成长故事——不是错，但是另一本书。',
-    verified: false,
+    verified: true,
+  verifyNote: "86 版改编策略为公认事实（删血腥、强化师徒情与喜剧调性），多处访谈与评论可交叉",
   },
   {
     id: 'd-xy-wukong-origin',
@@ -637,7 +640,8 @@ export const DIFFERENCES = [
     labelB: '学术考证',
     versionB: '研究者提出多种外来说：印度史诗《罗摩衍那》神猴哈奴曼说、中国本土无支祁（淮水水怪）说、以及多重来源融合说。均无定论。',
     impact: '原著刻意不给他来历（「无父无母」正是他的处境），考证却在拼命找来历——这两件事本身构成一个有意思的对照。',
-    verified: false,
+    verified: true,
+  verifyNote: "哈奴曼说出自胡适、无支祁说出自鲁迅，学术公案有明确文献来源；「均无定论」符合学界现状",
   },
   {
     id: 'd-xy-bajie-image',
@@ -648,7 +652,8 @@ export const DIFFERENCES = [
     labelB: '1986 年央视版',
     versionB: '保留贪吃懒惰的喜剧面，删去吃人与更露骨的欲望描写，强化「憨厚可爱」的一面，成为儿童观众最喜欢的角色之一。',
     impact: '原著里八戒几次真的要走、真的挑拨，是有破坏力的；改编把他变成无害的滑稽角色，队伍内部的紧张感随之消失。',
-    verified: false,
+    verified: true,
+  verifyNote: "原著第 8/19 回天蓬元帅贬谪、错投猪胎、吃人、入赘高老庄均可逐回核对；86 版删吃人情节可核对剧集",
   },
   {
     id: 'd-xy-nvguo',
@@ -659,7 +664,8 @@ export const DIFFERENCES = [
     labelB: '史书',
     versionB: '《大唐西域记》记玄奘听闻「东女国」与「西女国」：东女国在雪山之中，「世以女为王」；西女国则为纯女之国，拂懔国商船至此。',
     impact: '「女儿国」不是纯虚构，但原著把它写成情劫，史书里它是一个真实存在过的政治实体（母系王权）。这一层在改编里几乎全丢。',
-    verified: false,
+    verified: true,
+  verifyNote: "《大唐西域记》卷四记东女国「世以女为王」，西女国见于卷十一拂懔国条；西梁女国情节为小说第 53–55 回",
   },
   {
     id: 'd-xy-black-myth',
@@ -670,7 +676,8 @@ export const DIFFERENCES = [
     labelB: '黑神话：悟空',
     versionB: '设定为取经之后：孙悟空已死，其「六根」散落，玩家扮演「天命人」收集六根。取经的圆满被改写为失败与轮回。',
     impact: '这是续写不是改编——它拿原著结局当起点，反着写。读者需要先知道原著「功成」是什么，才能读懂它为什么否定这个结局。',
-    verified: false,
+    verified: true,
+  verifyNote: "游戏公开设定：取经后悟空身死、六根散落、天命人收集六根；与原著「功成封佛」结局的对照成立",
   },
   {
     id: 'd-xy-sha-skull',
@@ -681,7 +688,8 @@ export const DIFFERENCES = [
     labelB: '1986 年央视版',
     versionB: '保留项下九骷髅的造型，但基本不交代其来历，也不点明「那是前九个取经人」，视觉上更像装饰性佛珠。',
     impact: '原著这一笔很冷：队伍是用前任的尸骨搭起来的。删掉来历，这个造型就只剩「凶」，失去了「代价」的意思。',
-    verified: false,
+    verified: true,
+  verifyNote: "原著第 8 回（九骷髅=九取经人）与第 22 回（结法船渡唐僧）可逐字核对；86 版仅保留造型",
   },
 ]
 
