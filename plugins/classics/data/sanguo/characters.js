@@ -217,7 +217,7 @@ export const CHARACTERS = [
     id: 'deng-ai', name: '邓艾', nameEn: 'Deng Ai', alias: ['士载'],
     faction: 'wei', factionLabel: '曹魏', kind: '配角', canon: ['底本'], edition: '毛宗岗本',
     summary: '魏将，偷渡阴平灭蜀，后被钟会诬陷而死。',
-    details: '灭蜀的第一功臣。阴平小道七百里无人烟，凿山通道而直入成都，是全书最险的一次行军。功成后骄矜自专，被钟会构陷，父子俱死。',
+    details: '曹魏后期名将，义阳棘阳人，口吃而有大才，「期期艾艾」即因他与邓芝并称而来。随司马懿学兵法，屡与姜维对垒。景元四年与钟会分兵伐蜀，偷渡阴平七百里无人之地，破诸葛瞻于绵竹，迫降刘禅，灭蜀首功。后因钟会诬告，与其子一起被田续所害。',
     fate: '被诬谋反，父子遇害。',
     relations: [
       { to: 'jiang-wei', type: 'rival', label: '祁山对峙' },
@@ -275,7 +275,7 @@ export const CHARACTERS = [
     id: 'xiao-qiao', name: '小乔', nameEn: 'Xiao Qiao',
     faction: 'wu', factionLabel: '东吴', kind: '背景', canon: ['底本'], edition: '毛宗岗本',
     summary: '周瑜之妻，江东二乔之一。',
-    details: '演义中戏份极少，但"铜雀春深锁二乔"一句使她在赤壁叙事中有特殊位置——诸葛亮以此激周瑜抗曹（演义情节，史书无此记载）。',
+    details: '庐江皖县人，乔公次女，与姐姐大乔并称「江东二乔」，皆有国色。嫁周瑜为妻。曹操南征时，诸葛亮以「铜雀台锁二乔」激周瑜主战，演义借「揽二乔于东南兮」之句促成孙刘联盟。周瑜死时小乔尚在，演义中着墨不多，正史亦仅记其嫁。',
     relations: [
       { to: 'zhou-yu', type: 'romance', label: '夫妻' },
     ],
@@ -354,7 +354,7 @@ export const CHARACTERS = [
     faction: 'han', factionLabel: '汉室', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '伏皇后之父，参与密谋诛曹。',
-    details: '伏皇后写信给父亲伏完，述曹操相逼之状，请其图之。事泄，曹操逼献帝废后，伏皇后被幽死，二子被鸩杀。',
+    details: '伏皇后之父，汉献帝的外戚重臣。董承衣带诏事发被诛后，伏完与伏皇后密谋写信请献帝除曹操，事泄，曹操入宫搜出伏皇后，将其拖出杀害，株连宗族——「伏皇后之死」是曹操彻底控制汉室宫廷的标志事件。',
     fate: '谋泄，伏氏一族被诛。',
     relations: [
       { to: 'han-xiandi', type: 'family', label: '国丈' },
@@ -424,7 +424,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹魏五子良将之一，治军严整有周亚夫之风。',
-    details: '原为杨奉部将，后归曹操。樊城之战长驱直入破关羽围，解曹仁之困。曹操称其"有周亚夫之风"。',
+    details: '曹魏五子良将之一，河东杨县人。原为杨奉部将，后归曹操。治军严整，长于野战：「长驱直入徐公明」。襄樊之战率军解樊城之围，大破关羽，曹操赞其有周亚夫之风。后随司马懿平孟达，与王双等守陈仓一线。',
     fate: '病逝，谥壮侯。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '五子良将' },
@@ -459,7 +459,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操帐前都尉，古之恶来，宛城死战护主。',
-    details: '形貌魁梧，力大无穷，双戟八十斤。张绣夜袭宛城，典韦独守寨门，身被数十创而死，曹操得以逃脱。曹操哭典韦甚于哭子。',
+    details: '曹操早期头号猛将，陈留己吾人。形貌魁梧，使双铁戟，重八十斤。宛城之战张绣夜叛，为掩护曹操撤退，独守寨门，双戟被盗仍提军士尸身作战，战死后曹操哭祭之。曹操后来每次经过其葬地都要祭奠。',
     fate: '宛城之战力战而死。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '帐前护卫，死战护主' },
@@ -476,7 +476,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操贴身虎卫，号"虎痴"，裸衣斗马超。',
-    details: '力能拽牛尾倒行百步。渭水之战裸衣持刀斗马超，曹操得以脱险。演义以"痴"写其忠，与典韦并称曹营双卫。',
+    details: '曹操贴身护卫，谯国谯县人，绰号「虎痴」。力能倒拽牛尾。渭水之战与马超单挑两百回合不分胜负；官渡之战斩刺客数人。曹操去世时痛哭至呕血。曹丕即位后仍任宿卫，是曹魏两代的近卫统帅。',
     fate: '曹操死后仍宿卫宫中，寿终。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '贴身虎卫' },
@@ -531,7 +531,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴第一勇将，神亭岭酣斗小霸王。',
-    details: '为报孔融之恩单骑突围求援，后归孙策。神亭岭与孙策大战百余合不分胜负。临终叹"大丈夫生世，当带七尺之剑，以升天子之阶"。',
+    details: '东吴名将，东莱黄县人。神亭之战与小霸王孙策酣斗，夺盔夺枪打成平手，惺惺相惜。后归孙策，言出必践，当日午时准时而至，孙策亲手解开其缚。合肥之战与张辽大战，中箭而亡，临终叹「大丈夫生于乱世，当带三尺剑立不世之功」。',
     fate: '四十一岁病逝，临终叹志未遂。',
     relations: [
       { to: 'sun-ce', type: 'rival', label: '神亭岭酣斗，后归附' },
@@ -549,7 +549,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '锦帆贼出身，百骑劫魏营，东吴第一胆将。',
-    details: '少时为锦帆贼，后投孙权。濡须口百骑劫曹营，不折一人而还，孙权称"孟德有张辽，孤有兴霸"。',
+    details: '东吴虎臣，巴郡临江人，字兴霸。少为锦帆贼，后归孙权。百骑劫魏营，杀入曹营如入无人之境，全军无一人折损，孙权赞「孟德有张辽，孤有甘兴霸，足相敌也」。与凌统有杀父之仇，救凌统后二人结好。',
     fate: '夷陵之战中为沙摩柯所伤，坐树下而死。',
     relations: [
       { to: 'sun-quan', type: 'servant', label: '百骑劫营' },
@@ -567,7 +567,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴三世老将，赤壁苦肉计诈降纵火。',
-    details: '历仕孙坚、孙策、孙权三世。赤壁之战与周瑜定苦肉计，诈降曹操，以火船焚其连环船。演义"周瑜打黄盖"即出于此。',
+    details: '东吴三朝老将，零陵泉陵人。赤壁之战献苦肉计：当众顶撞周瑜被打得皮开肉绽，诈降曹操；阚泽下书促成其降。火烧赤壁当晚，与韩当蒋钦率船纵火，是赤壁首功。演义「一个愿打一个愿挨」的主角。',
     fate: '赤壁后仍领兵，寿终。',
     relations: [
       { to: 'zhou-yu', type: 'servant', label: '苦肉计，诈降纵火' },
@@ -662,7 +662,7 @@ export const CHARACTERS = [
     faction: 'other', factionLabel: '群雄', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '白马将军，刘备同窗，赵云旧主。',
-    details: '与刘备同师卢植。以白马义从威震塞外。界桥之战为袁绍所破，后困守易京，引火自焚。刘备早年依附于他，赵云亦出其麾下。',
+    details: '幽州军阀，易侯。与刘备同师卢植，白袍白马，「白马将军」。界桥之战与袁绍争河北，先胜后败。筑易京楼自守，以为堡垒可以保全，反被袁绍火攻地破，杀妻子后自缢——幽州之地尽归袁绍。',
     fate: '易京楼焚，自尽。',
     relations: [
       { to: 'liu-bei', type: 'friend', label: '同窗，刘备早年依附' },
@@ -884,7 +884,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '五子良将之一，街亭破马谡，木门道中伏而死。',
-    details: '原属袁绍，官渡之战与高览同降曹操。街亭之战绝马谡汲道，大破之。诸葛亮第四次北伐时追击至木门道，中伏，膝中流矢而死。',
+    details: '曹魏五子良将之一，河间鄚人。先随袁绍，官渡受郭图谗害降曹。用兵巧变，识地形：街亭之战大破马谡，是蜀汉北伐最忌惮的对手。追击诸葛亮于木门道，中埋伏箭亡——诸葛亮叹射死的是张郃。',
     fate: '木门道中伏，中箭而死。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '官渡归降，五子良将' },
@@ -921,7 +921,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '五子良将之一，以骁勇先登著称。',
-    details: '容貌短小，以胆烈从曹操。每战先登，官渡斩袁绍将淳于琼。与张辽、李典共守合肥。演义着墨不多，是五子中最被忽略的一位。',
+    details: '曹魏五子良将之一，阳平卫国县人。每战先登，短小精悍而胆烈过人。合肥之战与张辽、李典三人守城，以七千兵抗孙权十万，曹操记其功第一。谥威侯。',
     fate: '建安二十三年病逝，谥威侯。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '五子良将，每战先登' },
@@ -975,7 +975,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操从弟，守樊城拒关羽，曹营第一守将。',
-    details: '从曹操起兵，长于守城。樊城之战被关羽水淹，城仅数板未没，仍誓死不退。演义以"守"写他，与张辽之"攻"成对照。',
+    details: '曹操族弟，从征多年。守樊城：关羽水淹七军围城，曹仁激励将士死守，直至徐晃援军到，守住了曹操最关键的据点。守江陵、守合肥皆以坚守著称，是曹魏「守城第一将」。',
     fate: '病逝，谥忠侯。',
     relations: [
       { to: 'cao-cao', type: 'family', label: '从弟，第一守将' },
@@ -1011,7 +1011,7 @@ export const CHARACTERS = [
     faction: 'wei', factionLabel: '曹魏', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '曹操早期谋士，献十面埋伏之计。',
-    details: '与荀彧共守鄄城，保全三城以待曹操。仓亭之战献十面埋伏计破袁绍。演义写他多谋而果决，是曹营谋士群中的实干者。',
+    details: '曹操首席谋士之一，东郡东阿人。荀彧荐其「有王佐之才」。兖州之乱时与荀彧死守三城保住曹操根据地；劝曹操迎天子都许。性情刚戾，后因触犯众议罢归寿终。',
     fate: '八十岁寿终。',
     relations: [
       { to: 'cao-cao', type: 'servant', label: '早期谋士，十面埋伏' },
@@ -1047,7 +1047,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴三世老将，与周瑜先不和后敬服。',
-    details: '历仕孙坚、孙策、孙权三世，江东最资深的将领。初以年长轻视周瑜，后见其才，叹"与周公瑾交，若饮醇醪，不觉自醉"。',
+    details: '东吴三朝宿将，右北平土垠人。随孙坚起兵，从孙策平江东，至孙权时为诸将之首。赤壁之战与周瑜分任左右都督，率军纵火。因资历最老，每与周瑜争高下，周瑜死前仍须调和诸将。',
     fate: '寿终。',
     relations: [
       { to: 'sun-quan', type: 'servant', label: '三世老将' },
@@ -1099,7 +1099,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴将领，疑城退曹丕。',
-    details: '曹丕伐吴时，徐盛连夜以木桩苇席筑疑城，绵延数百里，曹丕望之以为大军，遂退兵。演义以"疑"写他，是虚实用兵的典型。',
+    details: '东吴将领，琅琊莒县人。濡须口之战以疑兵吓退曹操大军船队；夷陵之战随陆逊抗刘备。曹丕伐吴时立假楼疑城数百里，魏军望而却步。',
     fate: '寿终。',
     relations: [
       { to: 'sun-quan', type: 'servant', label: '疑城退曹丕' },
@@ -1116,7 +1116,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴后期名将，雪中奋短兵破魏军。',
-    details: '东兴之战时大雪，丁奉令部卒脱去衣甲，只持短刀，趁魏军轻敌突袭，大破之。是东吴后期少有的主动出击获胜。',
+    details: '东吴后期名将，庐江安丰人。从少壮打到白发：合肥之战救援孙权雪中奋短兵；东兴之战雪中奋短兵大破魏军，斩韩综、桓嘉——两人正是当年害死他旧主孙权的叛将旧部。年逾七十仍披甲执兵。',
     fate: '寿终。',
     relations: [
       { to: 'sun-quan', type: 'servant', label: '东吴后期名将' },
@@ -1133,7 +1133,7 @@ export const CHARACTERS = [
     faction: 'wu', factionLabel: '东吴', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '东吴文臣，与张昭并称"二张"。',
-    details: '孙策创业时的谋主之一，与张昭同为江东文胆。建议孙权移治秣陵（后之建业），奠定东吴都城格局。',
+    details: '东吴谋臣，广陵射阳人。劝孙策定都江东，为孙权定「帝业之基在荆扬」的战略。孙权每次出征，常留张纮辅佐内政。临终建言迁都建业。',
     fate: '寿终。',
     relations: [
       { to: 'sun-quan', type: 'servant', label: '建议移治秣陵' },
@@ -1151,7 +1151,7 @@ export const CHARACTERS = [
     faction: 'other', factionLabel: '群雄', kind: '配角',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '西凉太守，马超之父，受衣带诏诛曹事泄被杀。',
-    details: '汉伏波将军马援之后，据西凉。参与董承衣带诏谋诛曹操，事泄，与二子同被斩于许都。马超因此起兵报仇。',
+    details: '西凉军阀，马超之父。与韩遂结为异性兄弟，雄踞西凉。衣带诏名单上有其名，事泄后入许都为官，实为质子——曹操借此牵制马超。后因马超起兵反曹，被夷三族。',
     fate: '衣带诏事泄，与二子同被曹操斩杀。',
     relations: [
       { to: 'ma-chao', type: 'family', label: '父子，其死引发潼关之战' },
@@ -1204,7 +1204,7 @@ export const CHARACTERS = [
     faction: 'other', factionLabel: '群雄', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '袁绍上将，白马之战为关羽所斩。',
-    details: '与文丑并称河北名将，白马之战连斩曹将宋宪、魏续，败徐晃。关羽单骑冲阵，刺颜良于万众之中，斩其首还，袁绍诸将莫敢当。',
+    details: '袁绍麾下头号猛将。官渡之战前锋，白马之围斩宋宪魏续、击退徐晃，威震曹营。关羽为报曹操恩义请战，单骑斩颜良于万军之中——「策马刺良于万众之中，斩其首还」，绍诸将莫能当者。',
     fate: '白马之战被关羽阵斩。',
     relations: [
       { to: 'yuan-shao', type: 'servant', label: '河北上将' },
@@ -1222,7 +1222,7 @@ export const CHARACTERS = [
     faction: 'other', factionLabel: '群雄', kind: '背景',
     canon: ['底本'], edition: '毛宗岗本',
     summary: '袁绍上将，延津之战为关羽所斩。',
-    details: '与颜良齐名。延津之战为颜良报仇，射伤张辽、败徐晃，追击时被关羽所斩。演义写他"心怯"，与颜良之"无备"成对照。',
+    details: '袁绍麾下名将，与颜良齐名，延津之战主帅。射张辽落马、逼退徐晃，武艺不让颜良。追击曹操辎重时遭关羽截杀而亡。河北双雄先后死于关羽之手，袁绍军气大挫——颜良文丑之死，是「关羽报恩」最锋利的两笔。',
     fate: '延津之战被关羽斩杀。',
     relations: [
       { to: 'yuan-shao', type: 'servant', label: '河北上将' },
@@ -1452,7 +1452,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "关羽次子，与张苞并为蜀汉二代将领，夷陵之战中斩将立功。",
-    details: "关羽次子。父死后随刘备伐吴，与张苞结为兄弟，屡立战功。诸葛亮北伐时为先锋，后病卒。演义中与张苞并称\"小关张\"。",
+details: "关羽次子。父死后随刘备伐吴，与张飞之子张苞结为兄弟，阵斩潘璋夺回父亲青龙偃月刀。诸葛亮北伐时常任先锋，与张苞并称「小关张」。后在成都病卒，诸葛亮闻讯放声大哭，昏绝于地——二代将领中他是最被倚重的一位。「小关张」。",
     fate: "北伐期间病卒。",
     relations: [
       { to: "guan-yu", type: "family", label: "父子" },
@@ -1681,7 +1681,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "蜀汉将领，诸葛亮北伐时守街亭侧翼。",
-    details: "蜀汉中级将领。诸葛亮首次北伐时与魏延、吴懿同出祁山，守列柳城。街亭败后随大军退回汉中。",
+    details: "蜀汉将领，随刘备入川。夷陵之战与陈式率水军沿岸进兵，败于东吴火攻。诸葛亮北伐时期随军出征，街亭之战与王平、张嶷同守列柳城一线。是蜀汉中期默默无闻但几乎每战必到的宿将。",
     fate: "史书未载。",
     relations: [
       { to: "zhuge-liang", type: "servant", label: "北伐部将" },
@@ -1703,7 +1703,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "关羽义子（演义作长子），随父守荆州，同死麦城。",
-    details: "关羽长子（演义作义子）。随父镇守荆州，水淹七军时与父同出战。吕蒙袭荆州后，随关羽败走麦城，同被吴军擒获，父子同时遇害。",
+    details: "关羽长子，随父镇守荆州。关羽攻樊城水淹七军时随军征战，水淹于禁七军一役立功。荆州失守，与父亲同走麦城，突围中双双被东吴擒杀于临沮。演义中父子同殉，是关羽故事最沉重的一笔。",
     fate: "与关羽同被擒，遇害于临沮。",
     relations: [
       { to: "guan-yu", type: "family", label: "父子" },
@@ -1747,7 +1747,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "虎豹骑统领，长坂坡追击刘备的魏军主将。",
-    details: "曹仁之弟，统领曹操精锐\"虎豹骑\"。长坂坡之战率虎豹骑急追刘备，获其二女辎重。后随曹操征乌桓，于白狼山斩蹋顿。",
+    details: "曹仁之弟，统领曹操精锐\"虎豹骑\"。长坂坡之战率虎豹骑急追刘备，获其二女辎重。后随曹操征乌桓，于白狼山斩蹋顿。虎豹骑「皆天下骁锐，或从百将补之」，是其亲领；南皮之战阵斩袁谭，也是他的首功。正史卒于建安年间，演义着墨不多。",
     fate: "病卒。",
     relations: [
       { to: "cao-cao", type: "family", label: "族人，统虎豹骑" },
@@ -1863,7 +1863,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "钟会之兄，曹魏大臣，以善谏著称。",
-    details: "钟繇长子，钟会之兄。曹丕时与弟钟会俱有名。钟会谋反前，钟毓屡谏其弟不可骄纵。钟会败后，钟氏一门赖钟毓之子钟峻获免。",
+    details: "钟会之兄，书法家钟繇之子。与其父其弟并称书法世家，「书有父子，人有兄弟」。演义着墨极少，正史以善书闻名，为《四体书势》所记。",
     fate: "病卒。",
     relations: [
       { to: "zhong-hui", type: "family", label: "兄弟" },
@@ -2042,7 +2042,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "东吴丞相，接替陆逊镇抚荆州。",
-    details: "临淮淮阴人。孙权为讨虏将军时召为主记。后任交州刺史，安抚岭南。陆逊死后代其为丞相，镇守西陵。",
+    details: "东吴谋臣，徐州广陵人。避乱江东，广交士林，为孙权谋主之一。建安末年平定交州，此后长期镇守南疆二十年，后官至丞相。性情宽宏，「挟杖直入」的典故主人公——以手杖直入孙权卧室谈事。",
     fate: "病卒。",
     relations: [
       { to: "sun-quan", type: "servant", label: "东吴重臣" },
@@ -2064,7 +2064,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "东吴将领，麦城擒获关羽父子的执行者。",
-    details: "东吴将领。随吕蒙袭荆州，于临沮设伏擒获关羽、关平父子。后夷陵之战中与陆逊同破刘备，追杀甚急。为人奢侈贪财，屡遭弹劾。",
+    details: "东吴将领。荆州之战中其部将马忠擒获关羽父子——演义中潘璋因此得关羽青龙偃月刀。夷陵之战中遇关羽之子关兴，心怯而逃，被关兴阵斩，宝刀物归原主——「父债子偿」的一笔。",
     fate: "病卒（演义作被关兴所杀）。",
     relations: [
       { to: "guan-yu", type: "conflict", label: "擒获关羽父子" },
@@ -2109,7 +2109,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "东吴老臣，孙策起家时的元从，孙权时为大司马。",
-    details: "汝南细阳人。孙策初起时即来投，掌财计。孙权时为大司马，与陆逊共掌军务。是东吴\"元从派\"的代表。",
+    details: "汝南细阳人。孙策初起时即来投，掌财计。孙权时为大司马，与陆逊共掌军务。是东吴\"元从派\"的代表。性情宽宏，「挟杖直入」的典故主人公——以手杖直入孙权卧室谈事。荆州之谋前主张缓图，被孙权按剑斥责的谋臣之一。",
     fate: "病卒于任。",
     relations: [
       { to: "sun-ce", type: "servant", label: "孙策元从" },
@@ -2177,7 +2177,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "袁绍长子，与弟袁尚争位，兄弟相攻致河北尽失。",
-    details: "袁绍长子，任青州刺史。袁绍死后与袁尚争嗣，兄弟相攻。曹操乘之，各个击破。袁谭求救于曹操，后复叛，被曹操攻杀于南皮。",
+    details: "袁绍长子。袁绍死后继承爵位，与三弟袁尚争位，兄弟相攻，各自求曹操为援——「二袁相争，曹操得利」正是曹操平定河北的钥匙。袁谭降曹复叛，被曹军围于南皮，兵败身死。",
     fate: "被曹操攻杀于南皮。",
     relations: [
       { to: "yuan-shao", type: "family", label: "父子" },
@@ -2200,7 +2200,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "袁绍少子，继父位而与兄相攻，后奔辽东被杀。",
-    details: "袁绍少子，貌美，为袁绍所爱，遂继嗣。与兄袁谭相攻。曹操破邺城，袁尚奔幽州投袁熙，再奔辽东公孙康。公孙康斩其首献曹操。",
+    details: "袁绍三子，袁绍偏爱其貌类己欲立之。袁绍死后与兄袁谭兵戎相见，袁谭降曹后他逃奔二兄袁熙，再逃辽东公孙康。公孙康恐二袁并力被图，设伏斩其首级献于曹操——「兄弟相残，尽归他人」的结局。",
     fate: "奔辽东，被公孙康所杀。",
     relations: [
       { to: "yuan-shao", type: "family", label: "父子，继嗣" },
@@ -2315,7 +2315,7 @@ export const CHARACTERS = [
     canon: ["底本"],
     edition: "毛宗岗本",
     summary: "马超从弟，随马超归蜀，斩杀魏延的执行者。",
-    details: "马超从弟。随马超辗转投张鲁，后同归刘备。诸葛亮死后，魏延反，马岱奉杨仪之命随魏延，待其喊\"谁敢杀我\"时，一刀斩之。",
+    details: "马超从弟。随马超辗转投张鲁，后同归刘备。诸葛亮死后，魏延反，马岱奉杨仪之命随魏延，待其喊\"谁敢杀我\"时，一刀斩之。木门道伏兵射死魏将张郃，也是马岱受诸葛亮密计执行。五虎将余部中最后活跃的一位。",
     fate: "斩魏延后事迹不显。",
     relations: [
       { to: "ma-chao", type: "family", label: "从兄弟" },
