@@ -33,8 +33,8 @@ const index = {
       name: pkg.name,
       title: { en: 'Classics Atlas', zh: '名著图谱' },
       description: {
-        en: 'Chinese classic novels as explorable knowledge graphs: bookshelf, atlas panels and chat tools.',
-        zh: '中国古典名著知识图谱集合：书架选书、图鉴阅读、对话可查。',
+        en: 'Chinese classics as explorable knowledge graphs: 3 ready books (Journey to the West, Romance of the Three Kingdoms, Dream of the Red Chamber) plus 5 planned, each with its own structure. One sidebar panel and 17 agent tools share a single engine: relation graphs, shortest paths, centrality, era timelines, passage anchors, curated reading paths and recomputable statistics with sample sizes. Source layers and verification states are shown; offline, with hand-compiled public-domain data.',
+        zh: '中国古典名著知识图谱：3 部已就绪（西游记 / 三国演义 / 红楼梦）+ 5 部筹备中，各按自己的叙事结构组织。侧边栏面板与 17 个对话工具共用一套引擎：关系图谱、最短路径、中心性排名、纪元时间线、原文段落锚点、导读路径与带样本量的可复算统计。每条记录标注史源层级与核对状态；数据随插件打包，离线可用，基于公有领域原著人工整理。',
       },
       icon: iconDataUrl,
       author: pkg.author,

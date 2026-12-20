@@ -3,7 +3,7 @@
   "workId": "hongloumeng",
   "templateAggregate": "cc367282104b894c",
   "version": "1.0.0",
-  "refreshedAt": "2026-12-19T11:38:45.331Z",
+  "refreshedAt": "2026-12-20T00:42:11.462Z",
   "skeleton": [
     "engine.js",
     "engines.js",
@@ -23,7 +23,7 @@
     "ai-history.js",
     "ai-llm.js"
   ],
-  "aggregate": "07e15dce69da8fb3",
+  "aggregate": "f5945249b1028499",
   "files": {
     "engine.js": "518c4d59c03a27d4",
     "engines.js": "a87370e66845c505",
@@ -33,9 +33,9 @@
     "spoiler.js": "05732091095890ab",
     "storage.js": "b622bbc8ed9d4b9b",
     "cordis.patch.yml": "348a18b8af81b3c9",
-    "package.json": "09046a52094d6872",
-    "locale/zh.json": "efc243d331b38377",
-    "locale/en.json": "38e95e852c56febc",
+    "package.json": "6dd18a10f5989630",
+    "locale/zh.json": "d1eba88ac4732111",
+    "locale/en.json": "9b84d0ec47d130bc",
     "scripts/selfcheck.mjs": "45421ae912f5aa63",
     "scripts/probe.mjs": "8412a2167d2435bf",
     "scripts/verify-compute.mjs": "ba04eb9cd23b0057",
