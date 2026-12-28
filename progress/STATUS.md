@@ -1,7 +1,7 @@
 # STATUS · 当前状态
 
 > **本项目唯一状态源**。任何「做到哪了」只改这里，其余文档引用本文而不复制。
-> 更新时间：2026-12-19 ｜ 当前阶段：**书籍 OS 全面审核完成 + 多书承载机制补齐（ENTRIES/creatures/G13 对齐/判词聚合）**
+> 更新时间：2026-12-28 ｜ 当前阶段：**书籍 OS 全面审核完成 + 多书承载机制补齐（ENTRIES/creatures/G13 对齐/判词聚合）+ DSH 0.4.0 适配**
 
 ---
 
@@ -12,10 +12,10 @@
 | 当前阶段 | **M2 完成 + 三书内容完善 + DSH 0.3.0 适配 + 书籍 OS 审核补齐**（M0 契约 ✅ / M1 母版 ✅ / M2 集合化 ✅ + 面板接线 ✅ + 计算层 ✅ + 三国内容 ✅ + 红楼内容完善 ✅ + OS 多书承载机制 ✅ / M3 待启动） |
 | WIP | **0** / 上限 2 |
 | 阻塞 | **0** |
-| 门禁 | `node OS/gates/run.mjs` → **27 条全 PASS**（G1–G13、G16–G29），V3a/V3b/V4 PASS，退出码 0 |
-| 自证 | `node OS/gates/selftest.mjs` → **105 项**通过，0 失败（2026-12-19 实测） |
-| 实例自检 | `selfcheck` **673** 项 / `probe` **44** 项，0 失败（2026-12-19 实测） |
-| DSH 版本 | 运行时 **0.3.0-rc.3**（2026-12-19 `cordis_inspect Runtime.getVersion` 实测）；插件 `engines.dsh: ^0.3.0-rc.2`（范围接受 rc.3） |
+| 门禁 | `node OS/gates/run.mjs` → **28 条全 PASS**（G1–G13、G16–G30），V3a/V3b/V4 PASS，退出码 0 |
+| 自证 | `node OS/gates/selftest.mjs` → **108 项**通过，0 失败（2026-12-28 实测） |
+| 实例自检 | `selfcheck` **673** 项 / `probe` **44** 项，0 失败（2026-12-28 实测） |
+| DSH 版本 | 运行时 **0.4.0-rc.1**（2026-12-28 `cordis_inspect Runtime.getVersion` 实测）；插件版本 **0.1.2**，`engines.dsh: ^0.4.0-rc.1` |
 | 文档/代码比 | **V3a 0.07**（代码面 ≤0.5）· **V3b 0.46**（过程面 ≤1.0，2026-12-19 实测） |
 | 目录结构 | `OS/`（机制）+ `plugins/`（产物）+ `progress/`（过程）+ 根 `AGENTS.md` |
 | OS 版本 | **v1.13**（契约 v1.5.0：ENTRIES/creatures 类别 + G13/G22 与范式契约严格对齐 + 判词聚合 prophecyProfile） |
@@ -26,6 +26,14 @@
 🟢 **单插件多书 + 面板接线 + 计算层 + OS 多书承载机制都跑通了**：一个 `classics-atlas` 插件装 3 本就绪书（西游记/三国演义/红楼梦）+ 5 部占位书，**17 个工具、31 条路由**（1 书架 + 30 操作）恒定不随书数增长；面板最多 21 个标签页；`compute()` 做**可复算统计**（中心性/图谱指标/史源构成/关卡缺口/妖怪存活率/**判词聚合**）。
 
 **已兑现**：妖怪存活率（31 个妖魔、分母 29、**65.5%**，[ADR-0015](adr/0015-demon-outcome-and-survival-rate.md)）、判词-命运映射（[ADR-0023](adr/0023-hongloumeng-panci-mapping.md)，**计算层 2026-12-19 兑现**：`compute().prophecy` 聚合 15 条判词）。**仍拒绝一项**：座次回归（水浒未开工）。**81 难已全部补齐**（81/81）。
+
+### 2026-12-28 · DSH 0.4.0-rc.1 适配（插件 0.1.2）
+
+- **触发**：DSH 运行时升至 **0.4.0-rc.1**（`cordis_inspect Runtime.getVersion` 实测）。插件旧声明 `^0.3.0-rc.2` 的 SemVer 上界为 `<0.4.0-0`，会拒绝 0.4 → 必须更新 `engines.dsh`。
+- **API 面核对**（升级指南 `v0.3.0-rc.4`、`v0.4.0-alpha.1`、`alpha.2`、`alpha.3`）：插件用到的 `ctx.tools.register`、`ctx.inject(['tools'])`、`ctx.inject(['webServer','connection'])`、`webServer.register({auth:'required'})`、`ctx.get('llm')` / `listProviders` / `listModels` / `resolveModelInfo` / `stream`、`ctx.slots.register/inject`、`window.__ModuleLoader__.load` 在 0.4.0-rc.1 均保留。受影响面（timer → `std:timer`、`ctx.on` 第三参 `EventOptions`、关联服务键 `:`、auxiliary-model、LLM 类型声明 `/types`）**本插件未使用**，因此无需改插件代码。
+- **改动**：`plugins/_template/package.json` 的 `engines.dsh` → `^0.4.0-rc.1`；盖章 + `refresh-work --all`；`plugins/classics/package.json` 版本 `0.1.1` → `0.1.2`；`AGENTS.md`、`README.md` 当前版本描述同步。
+- **验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute 全过；运行时 `include:classics-atlas enabled=true fiberPhase=active`，`classics_search`、`classics_meta`、`classics_compute` 实测正常；未认证 `/plugins/classics-atlas/catalog` 返回 401。
+- **发布**：推送 `master` 后重生成 `docs/index.json` 固定到新提交；awesome-dsh-plugin 已收录条目 URL 指向 `tree/master/plugins/classics`，随 `master` 更新生效。发布记录见 [progress/releases/2026-12-28-dsh-0.4.0.md](releases/2026-12-28-dsh-0.4.0.md)。
 
 ### 2026-12-19 · 书籍 OS 全面审核 + 多书承载机制补齐（ADR-0056~0059）
 

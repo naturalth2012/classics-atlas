@@ -25,7 +25,7 @@
     "url": "https://github.com/naturalth2012/__WORK_SLUG__/issues"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-rc.1"
   },
   "publishConfig": {
     "access": "public"

@@ -24,12 +24,12 @@ node OS/tools/stamp-template.mjs   # 改完母版后盖章
 
 ## 现在做到哪
 
-- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.0，MIT）
+- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.2，MIT）
 - 一个插件装多本书：**已就绪 3 本**（西游记 / 三国演义 / 红楼梦），**筹备中 5 本**（山海经 / 水浒传 / 聊斋志异 / 金瓶梅 / 儒林外史，占位卡片不可点入）
 - 能力：**17 个 Agent 工具 + 31 条路由**（1 书架 + 30 操作）、面板最多 21 个标签页
 - 可复算统计：关系中心性、图谱指标、史源构成、关卡缺口、妖怪存活率、判词聚合
 - 数据状态：门禁 28 条全 PASS、`selftest` 108/108、`selfcheck` 673/0、`probe` 44/0
-- DSH 兼容：`engines.dsh: ^0.3.0-rc.2`（当前运行时 0.3.0-rc.3 实测通过）
+- DSH 兼容：`engines.dsh: ^0.4.0-rc.1`（当前运行时 0.4.0-rc.1 实测通过）
 
 > 详细状态与最近一次验证见 **[progress/STATUS.md](progress/STATUS.md)**（唯一状态源）。
 

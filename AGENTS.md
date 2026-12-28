@@ -159,7 +159,7 @@ node OS/gates/extract-contract.mjs
 
 10. **不要给核心圈塞人**。进图谱（有 ≥1 条关系、非 `silent`）的人物数 ≤ 150（G5）。三国的正确做法是核心 120 进图谱、其余 1080 进名录（`silent: true`）。
 
-11. **`npm` 包名用 scoped + `publishConfig.access: public`**，否则市场读不到。`engines.dsh` 用**当前运行版本作下界并带 prerelease 后缀**（2026-12-16 起 `^0.3.0-rc.2`；DSH 运行版本用 `cordis_inspect Runtime.getVersion` 查，不要从 profile 的 node_modules 猜），**不要用裸 `>=`**——那会接受 0.4.0，而 0.4 换 API 时声明拦不住。`^0.3.0-rc.2` 等价 `>=0.3.0-rc.2 <0.4.0-0`：接受 0.3.0-rc.2 及后续 0.3.x，拒绝 0.4。升级大版本时同步改这里与 `_template/package.json`（走母版盖章+刷新）。
+11. **`npm` 包名用 scoped + `publishConfig.access: public`**，否则市场读不到。`engines.dsh` 用**当前运行版本作下界并带 prerelease 后缀**（2026-12-28 起 `^0.4.0-rc.1`；DSH 运行版本用 `cordis_inspect Runtime.getVersion` 查，不要从 profile 的 node_modules 猜），**不要用裸 `>=`**——那会接受 0.5.0，而 0.5 换 API 时声明拦不住。`^0.4.0-rc.1` 等价 `>=0.4.0-rc.1 <0.5.0-0`：接受 0.4.0-rc.1 及后续 0.4.x，拒绝 0.5。升级大版本时同步改这里与 `_template/package.json`（走母版盖章+刷新）。
 
 12. **`plugin_manager` 会改 profile**。`install_bundle` / `remove_bundle` / `set_plugin` 影响该 profile 下**全部会话**，执行前必须用户确认。
 
