@@ -67,6 +67,8 @@
 | [0058](0058-gazetteer-creatures-category.md) | gazetteer 异兽用独立 creatures 类别，不挂 artifacts（生物属性结构化） | 已采纳 | 2026-12-19 |
 | [0059](0059-paradigm-gate-alignment.md) | G13/G22 与范式契约严格对齐（补齐三处必需导出缺口 + task-chain 工具名统一） | 已采纳 | 2026-12-19 |
 | [0060](0060-g30-paradigm-fit-gate.md) | 新增 G30 范式选择正确性门禁（appliesTo 白名单，盲区 3 闭环，27→28 条） | 已采纳 | 2026-12-19 |
+| [0061](0061-jinpingmei-launch.md) | 《金瓶梅》开工：51 人世情网络 + 三系底本对照 + 不伪造判词与逐字原文的诚实口径 | 已采纳（部分口径被 0062 修正） | 2026-12-28 |
+| [0062](0062-jinpingmei-audit-fix.md) | 《金瓶梅》审核修复：武松线按原著重写、回目/版本学纠正、面板判词判据对齐、补 FACTIONS | 已采纳 | 2026-12-30 |
 
 ## 2. 何时必须写 ADR
 

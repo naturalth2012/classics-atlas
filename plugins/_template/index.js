@@ -914,7 +914,7 @@ export function apply(ctx, config = {}) {
     register({
       name: '__PREFIX___guides',
       description: '阅读路径（导读）。每条路径是一种有立场的读法，每步的 why 说明「为什么读这一段」。'
-        + '西游记 / 三国演义 / 红楼梦各有三条，立场为人民史观：'
+        + '每本已就绪的书各收录若干条，立场为人民史观：'
         + '看谁在劳动、谁承担代价、这套秩序靠谁维持。'
         + '数据是手写策展，不是算法生成。',
       parameters: {

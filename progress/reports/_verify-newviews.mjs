@@ -21,9 +21,16 @@ const check = (name, ok, detail) => {
   else { fail++; console.log(`  ✗ ${name}${detail ? '  ' + detail : ''}`) }
 }
 
-// ── 复刻 client.js 里的判定逻辑 ──
+// ── 复刻 client.js 里的判定逻辑（2026-12-30 与 compute().prophecy 对齐）──
+// 必须明说「判词」或分段带「预言/应验/拆字」前缀，不能只看「| 分段 ≥3」
+// （否则非判词书的分段说明会被误判为判词，金瓶梅四贪词实测中招）。
 const segsOf = (q) => (q.context || '').split('|').map((x) => x.trim()).filter(Boolean)
-const isStructured = (q) => segsOf(q).length >= 3
+const isStructured = (q) => {
+  const segs = segsOf(q)
+  if (segs.length < 3) return false
+  if ((q.context || '').includes('判词')) return true
+  return segs.some((s) => /^(预言|应验|拆字)[:：]/.test(s))
+}
 
 console.log('═══ 新视图渲染逻辑验证 ═══\n')
 
@@ -39,9 +46,9 @@ for (const [name, m] of books) {
 // 红楼：15 条判词应被识别为结构化
 const hlm = books[2][1].QUOTES
 const hlmStruct = hlm.filter(isStructured)
-// 实测：红楼 19 条全部是多段（15 条判词 + 4 条总纲式：好了歌注/葬花吟/芙蓉诔/结尾）。
-// 我原先假设「只有判词是多段」是错的 —— 总纲同样是三段结构（出处/说明/应验）。
-check('红楼 19 条全部识别为结构化', hlmStruct.length === 19, `实际 ${hlmStruct.length}`)
+// 2026-12-30 判据对齐后：15 条判词 + 葬花吟（带「应验：」前缀）= 16 条结构化；
+// 好了歌注 / 芙蓉女儿诔 / 宝玉出家所唱 无「判词」字样也无 预言/应验/拆字 前缀，走普通卡片。
+check('红楼 16 条识别为结构化（15 判词 + 葬花吟）', hlmStruct.length === 16, `实际 ${hlmStruct.length}`)
 // 关键不是数量，而是「判词」这一类必须都在
 const panciIds = hlmStruct.filter((q) => /判词/.test(q.context))
 check('其中 15 条是判词', panciIds.length === 15, `实际 ${panciIds.length}`)

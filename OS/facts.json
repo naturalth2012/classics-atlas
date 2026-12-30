@@ -155,10 +155,15 @@
     {
       "id": "jinpingmei",
       "name": "金瓶梅",
-      "scope": "advisory",
+      "scope": "enforce",
       "paradigm": "relation-community",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。开工规划（备忘，非承诺）：范式 relation-community（家族宅院网络，与红楼同范式但网络语义为血缘/主仆/情爱）；分母 100 回；核心圈需硬切（人物 100+，上限 150）；dataModules/denominators/unverifiedBaseline 开工时登记。"
+      "_note": "2026-12-28 开工，转 enforce。范式 relation-community（家族宅院网络，与红楼同范式而网络语义为银钱/官场/情爱/主仆）；核心圈硬切 51 人，均未超 150 上限。",
+      "dataModules": [
+        "data/jinpingmei/index.js"
+      ],
+      "claimsFile": "README-jinpingmei.md",
+      "proseNumbers": "error"
     },
     {
       "id": "rulinsh",
@@ -205,7 +210,8 @@
       "middle-earth-atlas": 0.02,
       "xiyouji": 0.35,
       "sanguo": 0.35,
-      "hongloumeng": 0.021
+      "hongloumeng": 0.021,
+      "jinpingmei": 0.30
     }
   },
   "denominators": {
@@ -226,6 +232,15 @@
         "expected": 124,
         "reachable": false,
         "debt": "核心圈已扩至 124 人（五虎/五子/四大都督/四相/司马氏/三曹/二荀骨架齐）；名录层 1080 人未建，不凭记忆编造无法核实的名字。此处登记为欠账，与 81 难同等处理。"
+      }
+    ],
+    "jinpingmei": [
+      {
+        "label": "100 回",
+        "export": "EVENTS",
+        "expected": 100,
+        "reachable": false,
+        "debt": "原书 100 回，本数据集按关系社群范式收录 33 个锚点事件（不按回逐条铺满）；回目定位以词话本为骨架，未逐回建事件。此处登记为覆盖欠账，不宣称 100 回全覆盖。"
       }
     ]
   },

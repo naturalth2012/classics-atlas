@@ -24,8 +24,8 @@ node OS/tools/stamp-template.mjs   # 改完母版后盖章
 
 ## 现在做到哪
 
-- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.2，MIT）
-- 一个插件装多本书：**已就绪 3 本**（西游记 / 三国演义 / 红楼梦），**筹备中 5 本**（山海经 / 水浒传 / 聊斋志异 / 金瓶梅 / 儒林外史，占位卡片不可点入）
+- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.3，MIT）
+- 一个插件装多本书：**已就绪 4 本**（西游记 / 三国演义 / 红楼梦 / 金瓶梅），**筹备中 4 本**（山海经 / 水浒传 / 聊斋志异 / 儒林外史，占位卡片不可点入）
 - 能力：**17 个 Agent 工具 + 31 条路由**（1 书架 + 30 操作）、面板最多 21 个标签页
 - 可复算统计：关系中心性、图谱指标、史源构成、关卡缺口、妖怪存活率、判词聚合
 - 数据状态：门禁 28 条全 PASS、`selftest` 108/108、`selfcheck` 673/0、`probe` 44/0
@@ -42,4 +42,3 @@ node OS/tools/stamp-template.mjs   # 改完母版后盖章
 ## 许可
 
 代码 MIT（见 [LICENSE](LICENSE)）。各名著的文本本身属公有领域；现代出版社的**校勘标点**可能有独立权利，因此底本取公有领域通行电子本，并在各作品的 `docs/DETAIL.md` 标注所据版本。
-

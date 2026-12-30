@@ -594,7 +594,7 @@ export function factionTimeline(characters, events) {
     return {
       scope: '无可解析为纪年的事件',
       n: 0,
-      note: '本作品的 events[].year 不是公元纪年（如西游用回目），时间轴无法计算',
+      note: '本作品的 events[].year 不是公元纪年（用回目定位），时间轴无法计算',
       undated,
       years: [],
       series: [],

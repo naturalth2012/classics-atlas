@@ -2787,10 +2787,17 @@ aiTab: 'Compare Read',
         // 说话人可点击 → 抽屉。名句最自然的下一步就是「这人是谁」。
         if (tab === 'quotes') {
           if (!quotes.length) return empty(t('noData'))
-          // 结构化语境判定：context 按 | 分段 ≥3 条，视为「判词式」。
-          // 不按书名判断 —— 通用代码里不能写死作品名（诚实边界第 10 条）。
+          // 判词式语境判定：context 必须明说「判词」，或分段带「预言/应验/拆字」前缀。
+          // 不能只看「按 | 分成 ≥3 段」——非判词书的题旨/核对说明也会分段
+          // （2026-12-30 实测：金瓶梅四贪词两条被误判为「判词」并按预言/应验渲染）。
+          // 与 compute().prophecy 的判据（context 含「判词」）对齐；不按书名判断（诚实边界第 10 条）。
           const segsOf = (q) => (q.context || '').split('|').map((x) => x.trim()).filter(Boolean)
-          const isStructured = (q) => segsOf(q).length >= 3
+          const isStructured = (q) => {
+            const segs = segsOf(q)
+            if (segs.length < 3) return false
+            if ((q.context || '').includes('判词')) return true
+            return segs.some((s) => /^(预言|应验|拆字)[:：]/.test(s))
+          }
           const structuredCount = quotes.filter(isStructured).length
           const mode = quoteMode === 'structured' && structuredCount ? 'structured' : 'plain'
           const pool = mode === 'structured' ? quotes.filter(isStructured) : quotes
