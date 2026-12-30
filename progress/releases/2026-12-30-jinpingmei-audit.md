@@ -55,3 +55,12 @@ node progress/reports/_runtime-smoke.mjs           → 通过
 1. `git checkout -- plugins/_template plugins/classics plugins/classics/TEMPLATE-VERSION OS/facts.json docs plugins/classics/README.md plugins/classics/market-entry.yml plugins/classics/docs README.md progress/STATUS.md progress/adr/README.md progress/reports/_verify-newviews.mjs`
 2. 删除 `progress/adr/0062-jinpingmei-audit-fix.md`、本文件、`progress/reports/_verify-jinpingmei.mjs`
 3. 重跑 `node OS/gates/run.mjs` 与 `node OS/tools/refresh-work.mjs --all`
+
+## 发布结果（2026-12-30）
+
+- 提交 `ddae6f4`（代码 + 数据 + 文档）已推送 `origin/master`
+- 索引提交 `3b3625f`（`docs/index.json` 固定到 `ddae6f4`，version 0.1.3 / engines `^0.4.0-rc.1`）已推送
+- GitHub Pages `https://naturalth2012.github.io/classics-atlas/index.json` 实测 HTTP 200，
+  `version 0.1.3`、`commit ddae6f4`、中文描述「4 部已就绪（西游记 / 三国演义 / 红楼梦 / 金瓶梅）+ 4 部筹备中」
+- **npm 未发布**：`npm publish` 返回 `ENEEDAUTH`（本机 npm 未登录，无 NPM_TOKEN）。需 `npm login`
+  后执行 `cd plugins/classics && npm publish --registry https://registry.npmjs.org`

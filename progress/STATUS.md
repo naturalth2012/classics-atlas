@@ -38,6 +38,7 @@
 - **面板判词判据对齐**（母版 `client.js` 改后盖章+刷新）：从「context 按 | 分段 ≥3」改为「含『判词』或带 预言/应验/拆字 前缀」；金瓶梅四贪词不再被误判为判词（0 条），红楼仍 16 条（15 判词+葬花吟）。
 - **文案同步**：`README.md`、`market-entry.yml`、`docs/gen-index.mjs`、`docs/index.json`、`DETAIL*.md`、`README-jinpingmei.md` 改 4 就绪/4 筹备；`facts` 补 `proseNumbers:error`。
 - **版本与发布**：插件版本 **0.1.2 → 0.1.3**；提交并推送 `master`，重生成 `docs/index.json` 固定到新提交。
+- **发布状态**：GitHub `ddae6f4` + 索引 `3b3625f` 已推送，Pages 实测 0.1.3 / commit `ddae6f4`；**npm publish 因本机未登录（ENEEDAUTH）未执行**，需 `npm login` 后补发。
 - **验证**：门禁 28 PASS / selftest 108 / selfcheck 673 / probe 44 / verify-compute / `_verify-jinpingmei` **44 项** / `_verify-newviews` 20 项 / `_runtime-smoke` 全过；未核率 39/146 → **34/146 = 23.3%**（基线 30%）。仍存：`_verify-guides.mjs` 2 项与两个 `_probe-sanguo-*` 既存失败（与本批无关）。
 
 ### 2026-12-28 · 《金瓶梅》开工（第 4 本就绪，ADR-0061）
