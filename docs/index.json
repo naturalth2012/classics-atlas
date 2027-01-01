@@ -41,12 +41,12 @@
       },
       "versions": [
         {
-          "version": "0.1.4",
-          "publishTimestamp": 1798793049,
+          "version": "0.1.5",
+          "publishTimestamp": 1798805215,
           "source": {
             "type": "git",
             "url": "https://github.com/naturalth2012/classics-atlas",
-            "commit": "6907927b7775a168a883d2a06c293d3177146056",
+            "commit": "a6a977748b9432d741bf4d56f1667a5d4b5beea8",
             "path": "plugins/classics"
           },
           "engines": {
