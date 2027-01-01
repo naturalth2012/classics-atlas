@@ -156,6 +156,18 @@ assert(host.includes('workFromOpPath'), '必须由 handler 自行解析 work 段
 const client = fs.readFileSync(path.join(ROOT, 'client.js'), 'utf8')
 assert(client.includes('ctx.slots.inject'), 'client 通过 slots 注册')
 assert(!client.includes('document.body'), 'client 不写 document.body')
+// 2027-01-01 ADR-0063：anthology 选集闭环（写进母版，refresh 不丢——边界 17）
+assert(host.includes('DETAIL_KINDS') && /detail:\s*\(e,\s*p\)\s*=>/.test(host), 'OPS.detail 支持 kind 白名单透传（不单写死 character）')
+assert(/const HASH_TAB_IDS = \[[\s\S]*'entries'[\s\S]*\]/.test(client), 'HASH_TAB_IDS 含 entries')
+assert(/const HASH_DRAWER_KINDS = \[[\s\S]*'entry'[\s\S]*\]/.test(client), 'HASH_DRAWER_KINDS 含 entry')
+assert(client.includes("if (tab === 'entries')"), '篇目 tab 有对应渲染分支（注册 ↔ 分支成对）')
+assert(client.includes('entryDetailView') && client.includes('setEntryTheme'), '单篇详情抽屉与母题过滤已实现')
+assert(client.includes('cnChapterNumber') && client.includes('entryChapterRangeOf'), '单篇抽屉原文锚点支持按回目区间收敛')
+assert(client.includes("t('entryDetailHint')") && client.includes('aiEmptyPane:'), '篇目卡提示键已使用且 aiEmptyPane 字典键补齐')
+assert(!client.includes('setTab(parsed.tab); return'), 'hash 深链恢复 tab 与 open 抽屉不得因切 tab 提前 return（E2E 回归）')
+assert(client.includes('encodeHashState({ work: workId, tab, open })') && client.includes('out.work = work'), 'hash 编码含 work 参数且解析端白名单校验 work（冷启动深链回归）')
+assert(client.includes("const HASH_DRAWER_KINDS = ['character', 'entry']"), 'HASH_DRAWER_KINDS 与 Reader 实际渲染的抽屉类型严格一致（无死抽屉白名单）')
+assert(client.includes("addEventListener('popstate'"), '浏览器前进后退 popstate 同步 tab 与抽屉')
 
 // ── 计算层（compute.js）：结果必须可复算，且必须带范围声明 ──────
 //

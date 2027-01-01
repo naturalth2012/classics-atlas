@@ -84,7 +84,7 @@
 | **G10** | 分母可达性 | 凡登记 `denominators`（`N 难/N 将/N 回/N 篇`），对应枚举导出长度必须 == N，或显式 `reachable:false` + 欠账说明 | 写「81 难」只做 60 关而不声明 |
 | **G11** | 文档数字 = 实测 | `README.md` 的 `<!-- CLAIMS -->` 块数字 == 重算值；块外散文出现「N + 量词 + 名物名词」按 `proseNumbers` 策略处理（原生作品 ERROR，外部参照 WARN） | 抄了别的作品的数字；先写文档后写数据 |
 | **G12** | UI 零硬编码中文（增量） | `client.js` 中含 CJK 的字符串字面量，必须全部在 `baseline/cjk-literals.txt` 内；基线数量不得高于 `facts` 记录值 | 新加控件忘了走 `t()`（两图鉴都踩过：三体 348 处、中土 169 处） |
-| **G13** | 范式合规 | `facts.paradigm` ∈ 五范式；该范式的**必需导出**存在（`task-chain`→characters/events/levels/places；`faction-chronicle`→+factions；`relation-community`→characters/events/places；`anthology`→works；`gazetteer`→places） | 声明任务链却没有关卡序列；声明地理志却没有地点 |
+| **G13** | 范式合规 | `facts.paradigm` ∈ 五范式；该范式的**必需导出**非空（`task-chain`→characters/events/levels/places/glossary；`faction-chronicle`→characters/factions/events/places/works；`relation-community`→characters/events/places/glossary/quotes；`anthology`→entries/themes（WORKS 底本元数据按契约 P4 仍需提供，不单独由 G13 卡）；`gazetteer`→places/creatures/glossary，ADR-0057/0059） | 声明任务链却没有关卡序列；声明地理志却没有地点 |
 | **G16** | client 模块形态 | `client.js` 必须用 `window.__ModuleLoader__.load({ id, factory(require) })` 外壳；不得有顶层 `export`（浏览器 `<script>` 会 SyntaxError）；React 走 `require('react')`；模块 id == 包名 | 面板完全空白，控制台报 SyntaxError |
 | **G17** | Host 工具形态 | 每个工具定义的入参 schema 必须写在 `parameters` 字段（且 `type:'object'`），不得用 `input` | 工具全部注册失败，每轮对话弹同一条错误 |
 | **G18** | C 层不变式 | 化身每幕 `canon:true` 的选项数 ∈ {0,1}；为 0 时必须标 `noCanon:true`；`tone` 取值合法 | 「对照原著」的卖点失效（可以同时有两条原著路） |

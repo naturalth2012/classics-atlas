@@ -75,10 +75,17 @@ const CATEGORY_TABS = [
   ['artifacts', '器物'],
   ['glossary', '术语'],
   ['levels', '关卡'],
+  ['entries', '篇目'],
 ]
 for (const [cat, label] of CATEGORY_TABS) {
   ok(new RegExp(`data\\.${cat}\\b`).test(client), `client.js 读取 data.${cat}（${label}有入口）`)
 }
+// ADR-0063：anthology 选集闭环——注册 ↔ 分支成对，抽屉白名单不遗漏
+ok(/if \(entries\.length\) TABS\.push\(\['entries'/.test(client) && client.includes("if (tab === 'entries')"),
+  'entries tab 注册与渲染分支成对')
+ok(/const HASH_TAB_IDS = \[[\s\S]*'entries'[\s\S]*\]/.test(client), 'HASH_TAB_IDS 包含 entries')
+ok(/const HASH_DRAWER_KINDS = \[[\s\S]*'entry'[\s\S]*\]/.test(client), 'HASH_DRAWER_KINDS 包含 entry')
+ok(client.includes('entryDetailView') && client.includes('setEntryTheme'), '单篇详情与母题过滤闭环存在')
 
 // 人物记录的关键字段必须有渲染入口（记录字段多、面板只显示 name/summary 是曾经的缺陷）
 for (const field of ['summary', 'details', 'fate', 'tags', 'alias', 'canon', 'relations', 'factionLabel']) {

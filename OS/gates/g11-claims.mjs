@@ -36,6 +36,7 @@ const LABEL_TO_KEY = {
   议题: 'themes',
   差异条目: 'differences',
   可扮演角色: 'avatars',
+  篇目: 'entries',
 }
 
 /** 散文里「数字 + 量词 + 名物名词」的窄形态 */

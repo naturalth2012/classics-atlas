@@ -453,6 +453,16 @@ export function maskList(kind, list, maxTier) {
     await syncClaimsAsync(dirB)
     editFile(dirB, 'README.md', (s) => s.replace(/\| 人物 \| \*\*(\d+)\*\* \|/, '| 人物 | **9999** |'))
     await check('G11', 'mutant(CLAIMS 手改)', run, ctxFor(dirB), true)
+
+    // 2027-01-01 ADR-0063：选集作品 entries > 0 时 CLAIMS 含「篇目」行且 G11 真校验它。
+    const ENTRIES_ONE = `export const ENTRIES = [{ id: 'e1', title: '篇一' }]\n`
+    const dirEntries = makeMinimal('g11-entries-golden', (d) => writeData(d, 'data/plot.js', ENTRIES_ONE))
+    await syncClaimsAsync(dirEntries)
+    await check('G11', 'golden(选集 CLAIMS 含篇目行)', run, ctxFor(dirEntries), false)
+    const dirEntriesMut = makeMinimal('g11-entries-mutant', (d) => writeData(d, 'data/plot.js', ENTRIES_ONE))
+    await syncClaimsAsync(dirEntriesMut)
+    editFile(dirEntriesMut, 'README.md', (s) => s.replace(/\| 篇目 \| \*\*(\d+)\*\* \|/, '| 篇目 | **999** |'))
+    await check('G11', 'mutant(CLAIMS 手改篇目数)', run, ctxFor(dirEntriesMut), true)
   }
 
   // ── G12 UI 硬编码中文 ──────────────────────────────────────

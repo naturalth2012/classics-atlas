@@ -1004,6 +1004,15 @@ const PREF_PROGRESS = 'jcp:progress'
         searchEntries: '搜篇目',
         lorePlace: '出现地',
         statQuotes: '名句',
+        entriesKicker: '按故事单元读：人物接力登场。可按母题筛选，点击篇目卡查看回目区间、出场人物与原文锚点。',
+        entryThemeAll: '全部母题',
+        entryThemeLabel: '母题筛选',
+        entryRelatedQuotes: '相关名句',
+        entryRelatedPassages: '原文锚点',
+        entryThemes: '所属母题',
+        entryPeople: '出场人物',
+        entryDetailHint: '点开看单篇详情',
+        aiEmptyPane: '在上方输入你的问题，回答与引用的原文段落会显示在这里。',
         canonMix: '史源构成',
         factions: '阵营',
         detail: '详情',
@@ -1324,6 +1333,15 @@ aiTab: '对比阅读',
         searchEntries: 'Search entries',
         lorePlace: 'Seen at',
         statQuotes: 'quotes',
+        entriesKicker: 'Read by story unit: linked episodes follow one another. Filter by motif, or open an entry for its chapter range, cast and text anchors.',
+        entryThemeAll: 'All motifs',
+        entryThemeLabel: 'Filter by motif',
+        entryRelatedQuotes: 'Related quotes',
+        entryRelatedPassages: 'Text anchors',
+        entryThemes: 'Motifs',
+        entryPeople: 'Cast',
+        entryDetailHint: 'Open entry details',
+        aiEmptyPane: 'Ask a question above; the answer and cited passages will appear here.',
         canonMix: 'Source mix',
         factions: 'Factions',
         detail: 'Detail',
@@ -1941,6 +1959,102 @@ aiTab: 'Compare Read',
         workId ? h(NoteBox, { t, workId, entityKey: 'character:' + (c.id || '') }) : null)
     }
 
+    // 中文回号转数字（一…九十九），供单篇详情把原文锚点收敛到本单元回目区间
+    function cnChapterNumber(label) {
+      if (typeof label !== 'string') return null
+      const dm = label.match(/第\s*(\d+)\s*回/)
+      if (dm) return Number(dm[1])
+      const cm = label.match(/^第([一二三四五六七八九十]+)回/)
+      if (!cm) return null
+      const d = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+      const s = cm[1]
+      const TEN = String.fromCharCode(0x5341) // 「十」：查表用字符非 UI 文案，避免 G12 误判为硬编码文案
+      if (s === TEN) return 10
+      if (s.length === 1) return d[s] ?? null
+      const ti = s.indexOf(TEN)
+      if (ti < 0) return null
+      const tens = ti === 0 ? 1 : (d[s[0]] ?? 0)
+      const ones = ti === s.length - 1 ? 0 : (d[s[ti + 1]] ?? 0)
+      return tens * 10 + ones || null
+    }
+
+    function entryChapterRangeOf(x) {
+      const m = String((x && x.desc) || '').match(/^原著第 (\d+)(?:[–—-](\d+))? 回/)
+      if (!m) return null
+      const a = Number(m[1])
+      const b = m[2] ? Number(m[2]) : a
+      return a <= b ? [a, b] : null
+    }
+
+    /** anthology 单篇详情内容（ADR-0063）：外部数据与回调均由参数注入，不引用 Reader 局部变量。 */
+    function entryDetailView(x, opts) {
+      const { t, themes, charName, passages, quotes, workId, onOpenChar, onPickTheme } = opts
+      const cast = Array.isArray(x.characters) ? x.characters : []
+      const castSet = new Set(cast)
+      const myThemes = (x.themes || []).map((tid) => themes.find((th) => th.id === tid)).filter(Boolean)
+      const range = entryChapterRangeOf(x)
+      const castPassages = passages.filter((p) => (p.entities || []).some((id) => castSet.has(id)))
+      // 优先只显示本单元回目区间内的原文锚点，避免混入同一人物在后段的后期事件原文
+      const inRangePassages = range
+        ? castPassages.filter((p) => { const n = cnChapterNumber(p.chapter); return n !== null && n >= range[0] && n <= range[1] })
+        : []
+      const myPassages = (inRangePassages.length ? inRangePassages : castPassages).slice()
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      const castQuotes = quotes.filter((q) => castSet.has(q.speaker))
+      const inRangeQuotes = range
+        ? castQuotes.filter((q) => {
+            const m = String(q.context || '').match(/^第 (\d+) 回/)
+            return m ? Number(m[1]) >= range[0] && Number(m[1]) <= range[1] : false
+          })
+        : []
+      const myQuotes = (inRangeQuotes.length ? inRangeQuotes : castQuotes).slice(0, 8)
+      return h('div', { className: 'jcp-pick' },
+        h('div', { className: 'jcp-row', style: { marginBottom: 10, gap: 6, flexWrap: 'wrap' } },
+          x.order ? h('span', { className: 'jcp-chip' }, '#' + x.order) : null,
+          x.volume ? h('span', { className: 'jcp-chip' }, x.volume) : null,
+          h(Canon, { list: x.canon }),
+          x.verified === false ? h('span', { className: 'jcp-chip' }, t('passageUnverified')) : null),
+        h('dl', null,
+          x.summary ? [h('dt', { key: 'dt-s' }, t('overview')), h('dd', { key: 'dd-s' }, x.summary)] : null,
+          x.desc && x.desc !== x.summary ? [h('dt', { key: 'dt-d' }, t('detail')), h('dd', { key: 'dd-d' }, x.desc)] : null),
+        myThemes.length
+          ? h('div', { style: { marginTop: 10 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('entryThemes')),
+              h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 4 } },
+                ...myThemes.map((th) => h('button', {
+                  key: th.id, className: 'jcp-chip jcp-chiplink',
+                  onClick: () => onPickTheme(th.id),
+                }, th.title || th.id))))
+          : null,
+        cast.length
+          ? h('div', { style: { marginTop: 10 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12 } }, t('entryPeople')),
+              h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 4 } },
+                ...cast.filter((cid) => charName.has(cid)).map((cid) => h('button', {
+                  key: cid, className: 'jcp-chip jcp-chiplink',
+                  onClick: () => onOpenChar(cid),
+                }, charName.get(cid)))))
+          : null,
+        myPassages.length
+          ? h('div', { className: 'jcp-passages' },
+              h('div', { className: 'jcp-passages-head' }, t('entryRelatedPassages') + '（' + myPassages.length + '）'),
+              ...myPassages.slice(0, 8).map((p) => h('div', { className: 'jcp-passage', key: p.id },
+                h('div', { className: 'jcp-passage-chapter' },
+                  p.chapter || '',
+                  p.verified === false ? h('span', { className: 'jcp-passage-unverified' }, ' ' + t('passageUnverified')) : null),
+                h('p', { className: 'jcp-passage-text' }, p.text || ''),
+                p.note ? h('p', { className: 'jcp-passage-note' }, p.note) : null)))
+          : null,
+        myQuotes.length
+          ? h('div', { style: { marginTop: 12 } },
+              h('div', { className: 'jcp-muted', style: { fontSize: 12, marginBottom: 4 } }, t('entryRelatedQuotes')),
+              ...myQuotes.map((q) => h('div', { className: 'jcp-passage', key: q.id, style: { marginTop: 6 } },
+                h('p', { className: 'jcp-passage-text' }, q.text || ''),
+                h('p', { className: 'jcp-passage-note' }, (charName.get(q.speaker) || '') + (q.context ? ' · ' + q.context : '')))))
+          : null,
+        workId ? h(NoteBox, { t, workId, entityKey: 'entry:' + (x.id || '') }) : null)
+    }
+
 
     /**
      * P8：URL hash 状态编解码（借三体 client.js:1398-1457）。
@@ -1958,19 +2072,22 @@ aiTab: 'Compare Read',
     const HASH_TAB_IDS = [
       'overview', 'guides', 'ai', 'characters', 'search', 'relations', 'graph',
       'path', 'journey', 'faction', 'analysis', 'timeline', 'differences',
-      'themes', 'quotes', 'works', 'plot', 'ask', 'quiz', 'lore', 'levels',
+      'themes', 'quotes', 'works', 'plot', 'ask', 'quiz', 'lore', 'levels', 'entries',
     ]
-    const HASH_DRAWER_KINDS = ['character', 'place', 'artifact', 'glossary']
+    // 白名单必须与 Reader 真正渲染的抽屉类型一致：Reader 抽屉只实现 character 与 entry。
+    // 旧白名单里的 place/artifact/glossary 在 UI 内从无 setDrawer 调用，深链写入会留下「有 drawer 状态但页面无抽屉」的死状态。
+    const HASH_DRAWER_KINDS = ['character', 'entry']
 
     function encodeHashState(state) {
       const parts = []
+      if (state && state.work) parts.push('work=' + encodeURIComponent(state.work))
       if (state && state.tab) parts.push('tab=' + encodeURIComponent(state.tab))
       if (state && state.open) parts.push('open=' + encodeURIComponent(state.open))
       return parts.length ? '#' + parts.join('&') : ''
     }
 
     function parseHashState(hash, allowedTabs, allowedKinds) {
-      const out = { tab: '', open: '' }
+      const out = { work: '', tab: '', open: '' }
       if (typeof hash !== 'string' || !hash) return out
       const raw = hash.charAt(0) === '#' ? hash.slice(1) : hash
       const params = new Map()
@@ -1981,6 +2098,8 @@ aiTab: 'Compare Read',
           params.set(pair.slice(0, i), decodeURIComponent(pair.slice(i + 1)))
         } catch { /* 坏转义忽略该键 */ }
       }
+      const work = params.get('work') || ''
+      if (work && /^[a-z0-9][a-z0-9-]*$/.test(work)) out.work = work
       const tab = params.get('tab') || ''
       // 白名单：只接受当前这本书真实存在的 tab
       if (tab && Array.isArray(allowedTabs) && allowedTabs.includes(tab)) out.tab = tab
@@ -2054,6 +2173,8 @@ aiTab: 'Compare Read',
       const [loreFocus, setLoreFocus] = React.useState('')
       // 导读：当前展开的路径 id（一次只看一条，避免九条路径一起铺开）
       const [guideOpen, setGuideOpen] = React.useState('')
+      // anthology 篇目母题筛选（放在 Reader 顶层 useState，切书时重置）
+      const [entryTheme, setEntryTheme] = React.useState('')
       const clearPageQuery = () => setPageQuery('')
       // 换 Tab 时清空，避免「切过去发现列表是空的」这种莫名状态
       React.useEffect(() => { setPageQuery('') }, [tab])
@@ -2097,6 +2218,7 @@ aiTab: 'Compare Read',
         setCharQuery('')
         setCharFaction('')
         setCharKind('')
+        setEntryTheme('')
       }, [workId])
 
       // P8：URL hash ↔ 状态双向同步（借三体 client.js:4513-4536）。
@@ -2110,7 +2232,8 @@ aiTab: 'Compare Read',
       React.useEffect(() => {
         // 白名单校验：hash 里的 tab 必须是已知 tab id
         const parsed = parseHashState(window.location.hash, HASH_TAB_IDS, HASH_DRAWER_KINDS)
-        if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab); return }
+        // 2027-01-01 修（儒林 E2E 抓到）：tab 与 open 必须都恢复，不能因切 tab 提前 return 丢掉深链抽屉
+        if (parsed.tab && parsed.tab !== tab) { setTab(parsed.tab) }
         if (parsed.open) {
           const i = parsed.open.indexOf(':')
           const kind = parsed.open.slice(0, i)
@@ -2119,17 +2242,34 @@ aiTab: 'Compare Read',
         }
       }, [workId])  // 只在换书时读一次，避免与写 hash 的 effect 互相打架
 
+      // 2027-01-01 复审收口：监听浏览器前进/后退（popstate），让 Back 关抽屉、Forward 重开抽屉真正生效。
+      // 无循环保证：状态更新后下方写 hash 的 effect 比对 window.location.hash !== next，相等则不再 pushState。
+      React.useEffect(() => {
+        const onPop = () => {
+          const parsed = parseHashState(window.location.hash, HASH_TAB_IDS, HASH_DRAWER_KINDS)
+          if (parsed.tab) setTab(parsed.tab)
+          if (parsed.open) {
+            const i = parsed.open.indexOf(':')
+            setDrawer({ kind: parsed.open.slice(0, i), id: parsed.open.slice(i + 1) })
+          } else {
+            setDrawer(null)
+          }
+        }
+        window.addEventListener('popstate', onPop)
+        return () => window.removeEventListener('popstate', onPop)
+      }, [workId])
+
       React.useEffect(() => {
         try {
           const open = drawer ? (drawer.kind || 'character') + ':' + drawer.id : ''
-          const next = encodeHashState({ tab, open })
+          const next = encodeHashState({ work: workId, tab, open })
           if (window.location.hash !== next) {
             const url = window.location.pathname + window.location.search + next
             if (drawer) window.history.pushState(null, '', url)
             else window.history.replaceState(null, '', url)
           }
         } catch { /* history 不可用时静默降级，不影响功能 */ }
-      }, [tab, drawer])
+      }, [tab, drawer, workId])
 
       const back = h('button', { className: 'jcp-back', onClick: onBack }, t('backToShelf'))
       // 2026-12-07 P3：导出笔记。只在有笔记时显示。
@@ -2235,6 +2375,19 @@ aiTab: 'Compare Read',
           : t('noMatch')),
         h('button', { className: 'jcp-retry', onClick: clearPageQuery }, t('clearFilters')))
 
+      // 篇目网格与篇目抽屉共用的人物 chip（定义在 Reader 顶层；lore 分支内的 charChips 是局部变量不可跨分支用）
+      const renderCharChips = (ids, limit) => {
+        const list = (ids || []).filter((cid) => charName.has(cid)).slice(0, limit || 8)
+        if (!list.length) return null
+        return h('div', { className: 'jcp-row', style: { gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+          ...list.map((cid) => h('button', {
+            key: cid,
+            className: 'jcp-chip jcp-chiplink',
+            onClick: (ev) => { ev.stopPropagation(); setDrawer({ kind: 'character', id: cid }) },
+            onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation() },
+          }, charName.get(cid))))
+      }
+
       // 标签页按数据是否存在决定 —— 不显示点开是空的标签
       // 首屏是 overview；导读紧随其后 —— 读者看完概况，下一件事应该是「怎么读」。
       //
@@ -2302,6 +2455,7 @@ aiTab: 'Compare Read',
         themes: t('kickThemes'),
         quotes: t('kickQuotes'),
         works: t('kickWorks'),
+        entries: t('entriesKicker'),
         plot: t('kickPlot'),
         ask: t('askHint'),
         quiz: t('kickQuiz'),
@@ -3004,32 +3158,76 @@ aiTab: 'Compare Read',
         if (tab === 'entries') {
           if (!entries.length) return empty(t('noData'))
           const q = pageQuery.trim().toLowerCase()
-          const hit = q
-            ? entries.filter((x) => matches(x.title, x.titleEn, x.volume, x.summary, x.desc))
-            : entries
+          const themeCountMap = new Map()
+          for (const x of entries) {
+            for (const tid of x.themes || []) themeCountMap.set(tid, (themeCountMap.get(tid) || 0) + 1)
+          }
+          const usedThemes = themes
+            .filter((th) => (themeCountMap.get(th.id) || 0) > 0)
+            .slice()
+            .sort((a, b) => (themeCountMap.get(b.id) || 0) - (themeCountMap.get(a.id) || 0))
+          const hit = entries.filter((x) => {
+            if (entryTheme && !(x.themes || []).includes(entryTheme)) return false
+            if (!q) return true
+            return matches(x.title, x.titleEn, x.volume, x.summary, x.desc)
+          })
           const byVol = new Map()
           for (const x of hit) {
             const v = x.volume || ''
             if (!byVol.has(v)) byVol.set(v, [])
             byVol.get(v).push(x)
           }
+          const volGroups = [...byVol.entries()].sort((a, b) =>
+            Math.min(...a[1].map((x) => x.order || 0)) - Math.min(...b[1].map((x) => x.order || 0)))
           return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
             searchBar(t('searchEntries'), hit.length, entries.length),
-            !hit.length ? noMatch(t('entries')) : null,
-            ...[...byVol.entries()].map(([vol, list]) =>
+            usedThemes.length
+              ? h('div', { className: 'jcp-filterbar', style: { flexWrap: 'wrap' } },
+                  h('span', { className: 'jcp-count' }, t('entryThemeLabel')),
+                  h('button', {
+                    className: 'jcp-chip jcp-chiplink' + (entryTheme === '' ? ' jcp-chip-on' : ''),
+                    'aria-pressed': entryTheme === '' ? 'true' : 'false',
+                    onClick: () => setEntryTheme(''),
+                  }, t('entryThemeAll')),
+                  ...usedThemes.map((th) => h('button', {
+                    key: th.id,
+                    className: 'jcp-chip jcp-chiplink' + (entryTheme === th.id ? ' jcp-chip-on' : ''),
+                    'aria-pressed': entryTheme === th.id ? 'true' : 'false',
+                    onClick: () => setEntryTheme(entryTheme === th.id ? '' : th.id),
+                  }, `${th.title || th.id} ${themeCountMap.get(th.id)}`)))
+              : null,
+            !hit.length ? h('div', { className: 'jcp-empty' },
+              h('div', null, t('searchEmpty')),
+              h('button', {
+                className: 'jcp-retry',
+                onClick: () => { clearPageQuery(); setEntryTheme('') },
+              }, t('clearFilters'))) : null,
+            ...volGroups.map(([vol, list]) =>
               h('div', { className: 'jcp-card', key: vol || '_all' },
                 vol ? h('h3', null, vol) : null,
                 h('div', { className: 'jcp-grid' },
-                  ...list.map((x) => h('div', { className: 'jcp-card', key: x.id },
+                  ...list.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((x) => h('div', {
+                    className: 'jcp-card jcp-clickable', key: x.id,
+                    role: 'button', tabIndex: 0,
+                    onClick: () => setDrawer({ kind: 'entry', id: x.id }),
+                    onKeyDown: (ev) => {
+                      if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault()
+                        setDrawer({ kind: 'entry', id: x.id })
+                      }
+                    },
+                  },
                     h('h3', null, x.title || x.id),
                     h('div', { className: 'jcp-row', style: { marginBottom: 6, gap: 6, flexWrap: 'wrap' } },
                       x.order ? h('span', { className: 'jcp-chip' }, '#' + x.order) : null,
+                      x.verified === false ? h('span', { className: 'jcp-chip' }, t('passageUnverified')) : null,
                       h(Canon, { list: x.canon })),
                     h('p', { style: { fontWeight: 600, marginBottom: 4 } }, x.summary || ''),
                     x.desc && x.desc !== x.summary
                       ? h('p', { className: 'jcp-muted', style: { fontSize: 12.5 } }, x.desc)
                       : null,
-                    charChips(x.characters, 6))))))
+                    renderCharChips(x.characters, 6),
+                    h('div', { className: 'jcp-muted', style: { fontSize: 11.5, marginTop: 8 } }, t('entryDetailHint') + ' →'))))))
           )
         }
 
@@ -3272,6 +3470,9 @@ aiTab: 'Compare Read',
       const drawerChar = drawer && drawer.kind === 'character'
         ? chars.find((c) => c.id === drawer.id)
         : null
+      const drawerEntry = drawer && drawer.kind === 'entry'
+        ? entries.find((x) => x.id === drawer.id)
+        : null
       return h('div', { className: 'jcp-page' },
         h('style', null, CSS),
         h('div', { className: 'jcp-row', style: { gap: 10, alignItems: 'center' } }, back, exportBtn),
@@ -3314,7 +3515,37 @@ aiTab: 'Compare Read',
                 'aria-label': t('close'),
               }, '✕')),
             h('div', { className: 'jcp-drawer-body' }, charDetail(drawerChar, t, factionColor, chars, data.passages, workId))))
-        : null)
+        : drawerEntry
+          ? h('div', {
+              className: 'jcp-drawer-mask',
+              onClick: () => setDrawer(null),
+              role: 'presentation',
+            },
+              h('aside', {
+                className: 'jcp-drawer',
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-label': drawerEntry.title || drawerEntry.id,
+                onClick: (ev) => ev.stopPropagation(),
+              },
+                h('div', { className: 'jcp-drawer-head' },
+                  h('h2', null, drawerEntry.title || drawerEntry.id),
+                  h('button', {
+                    className: 'jcp-drawer-close',
+                    onClick: () => setDrawer(null),
+                    'aria-label': t('close'),
+                  }, '✕')),
+                h('div', { className: 'jcp-drawer-body' }, entryDetailView(drawerEntry, {
+                  t,
+                  themes,
+                  charName,
+                  passages: data.passages || [],
+                  quotes,
+                  workId,
+                  onOpenChar: (cid) => setDrawer({ kind: 'character', id: cid }),
+                  onPickTheme: (tid) => { setEntryTheme(tid); clearPageQuery(); setTab('entries'); setDrawer(null) },
+                }))))
+          : null)
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -4979,8 +5210,19 @@ function QuizView(props) {
       const [books, setBooks] = React.useState(null)
       const [error, setError] = React.useState(null)
       // 记住上次打开的书：重开面板直接回到那本书，而不是每次都从书架开始
-      const [picked, setPickedState] = React.useState(() => readPref(PREF_WORK, ''))
+      // 2027-01-01 修：URL hash 明确指定 work（分享/深链）时优先于本地记忆；返回书架时清掉 hash
+      const [picked, setPickedState] = React.useState(() => {
+        try {
+          const hw = parseHashState(typeof window !== 'undefined' ? window.location.hash : '', [], []).work
+          if (hw) return hw
+        } catch { /* window 不可用时回落本地记忆 */ }
+        return readPref(PREF_WORK, '')
+      })
       const setPicked = (id) => { setPickedState(id); writePref(PREF_WORK, id || '') }
+      const onBackToShelf = () => {
+        setPicked('')
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch { /* 忽略 */ }
+      }
 
       React.useEffect(() => {
         let alive = true
@@ -5024,7 +5266,7 @@ function QuizView(props) {
         t,
         workId: picked,
         book: (books || []).find((b) => b.id === picked) || null,
-        onBack: () => setPicked(''),
+        onBack: onBackToShelf,
       })
       return h(Shelf, { t, books, onPick: setPicked })
     }

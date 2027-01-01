@@ -166,10 +166,13 @@ export const BOOKS = [
     titleEn: 'The Scholars',
     dynasty: '清',
     paradigm: 'anthology',
-    blurb: '讽刺士林，无主线而有人物链。结构特殊的长篇。',
-    status: 'planned',
-    plannedFocus: '链式结构：无中心主角，人物接力式出场，验证「非单主线」的图形态',
+    blurb: '虽云长篇，颇同短制。37 个故事单元接力写出八股与银钱里的人心，收在 55/56 回两种结尾的分岔上。',
+    updatedAt: '2027-01-01',
+    updateNote: '37 个故事单元 / 77 人核心圈（194 条双向关系，97 条去重边）/ 66 个锚点事件 / 26 段逐字原文锚点 / 55 回与 56 回幽榜版本对照',
+    status: 'ready',
+    plannedFocus: '',
     default: false,
+    load: () => import('./data/rulinsh/index.js'),
   },
 ]
 

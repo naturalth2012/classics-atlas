@@ -1552,11 +1552,18 @@ function pick(p, ...names) {
   return ''
 }
 
+// 2027-01-01 ADR-0063：HTTP /detail 支持按类别取详情（与 Agent 工具 classics_detail 的 kind enum 一致）。
+// 白名单外的值或缺省一律回落 character，保持旧调用行为不变；面板与工具由此共用 engine.detailAny。
+const DETAIL_KINDS = new Set(['character', 'place', 'artifact', 'glossary', 'entry', 'creature'])
+
 const OPS = {
   bundle: (e, p) => e.bundle({ maxTier: p.get('maxTier') }),
   search: (e, p) => e.searchAny(pick(p, 'query', 'q'), { kind: 'character', maxTier: p.get('maxTier') }),
   'search-all': (e, p) => e.searchAny(pick(p, 'query', 'q'), { maxTier: p.get('maxTier') }),
-  detail: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'character', maxTier: p.get('maxTier') }),
+  detail: (e, p) => {
+    const k = p.get('kind')
+    return e.detailAny(pick(p, 'query', 'id'), { kind: DETAIL_KINDS.has(k) ? k : 'character', maxTier: p.get('maxTier') })
+  },
   place: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'place', maxTier: p.get('maxTier') }),
   artifact: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'artifact', maxTier: p.get('maxTier') }),
   glossary: (e, p) => e.detailAny(pick(p, 'query', 'id'), { kind: 'glossary', maxTier: p.get('maxTier') }),

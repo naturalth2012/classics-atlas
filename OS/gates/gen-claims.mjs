@@ -37,6 +37,10 @@ export function renderClaims(counts) {
   const rows = Object.entries(LABELS)
     .filter(([key]) => typeof counts[key] === 'number')
     .map(([key, label]) => `| ${label} | **${counts[key]}** |`)
+  // 2027-01-01 ADR-0063：仅选集作品（entries > 0）展示「篇目」行，避免非选集书多出一行「篇目 0」。
+  if (typeof counts.entries === 'number' && counts.entries > 0) {
+    rows.push(`| 篇目 | **${counts.entries}** |`)
+  }
   const body = [
     CLAIMS_BEGIN,
     '',

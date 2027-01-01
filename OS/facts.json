@@ -168,10 +168,15 @@
     {
       "id": "rulinsh",
       "name": "儒林外史",
-      "scope": "advisory",
+      "scope": "enforce",
       "paradigm": "anthology",
       "dir": "plugin:classics",
-      "_why": "占位书：已上架但内容未开工。scope=advisory 让 ERROR 降级为 WARN，不阻塞退出码；开工时改为 enforce。范式定为 anthology（ADR-0056，鲁迅「虽云长篇，颇同短制」），契约 P3 适用列表已同步删儒林。开工规划（备忘，非承诺）：篇目用 ENTRIES 按故事单元（非机械按回切）；分母 56 回按实际单元定；dataModules/denominators/unverifiedBaseline 开工时登记。"
+      "_note": "2027-01-01 开工，转 enforce（ADR-0063）。范式 anthology：37 个故事单元（ENTRIES）+ 77 人核心圈；首个真正落地的选集实例。原占位说明见 progress/adr/0056-rulinsh-anthology-paradigm.md 与 0063。",
+      "dataModules": [
+        "data/rulinsh/index.js"
+      ],
+      "claimsFile": "README-rulinsh.md",
+      "proseNumbers": "error"
     }
   ],
   "exemptions": {
@@ -211,7 +216,8 @@
       "xiyouji": 0.35,
       "sanguo": 0.35,
       "hongloumeng": 0.021,
-      "jinpingmei": 0.30
+      "jinpingmei": 0.3,
+      "rulinsh": 0.12
     }
   },
   "denominators": {
@@ -242,6 +248,15 @@
         "reachable": false,
         "debt": "原书 100 回，本数据集按关系社群范式收录 33 个锚点事件（不按回逐条铺满）；回目定位以词话本为骨架，未逐回建事件。此处登记为覆盖欠账，不宣称 100 回全覆盖。"
       }
+    ],
+    "rulinsh": [
+      {
+        "label": "56 回（按故事单元组织）",
+        "export": "ENTRIES",
+        "expected": 37,
+        "reachable": false,
+        "debt": "按故事单元切分为 37 个单元（非 1 回 1 篇），故 entries.length 不等于 56。37 个单元回目区间在 desc 首句标明，并经 _verify-rulinsh.mjs 解析校验：区间并集恰为 1..56、相邻共享不超过 1 个铰链回，不宣称逐回数组长度相等。"
+      }
     ]
   },
   "claimsKeys": {
@@ -258,6 +273,7 @@
     "levels": "LEVELS",
     "themes": "THEMES",
     "differences": "DIFFERENCES",
-    "avatars": "AVATARS"
+    "avatars": "AVATARS",
+    "entries": "ENTRIES"
   }
 }

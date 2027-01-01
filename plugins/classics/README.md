@@ -1,6 +1,6 @@
 # 名著图谱
 
-> 一个插件装四本已就绪的书：**西游记**、**三国演义**、**红楼梦**、**金瓶梅**（另有 4 部筹备中）。本文件是「西游记」的 CLAIMS 数字块（G11 默认 claimsFile）；三国、红楼梦与金瓶梅各自的数字块见 `README-sanguo.md` / `README-hongloumeng.md` / `README-jinpingmei.md`。
+> 一个插件装五本已就绪的书：**西游记**、**三国演义**、**红楼梦**、**金瓶梅**、**儒林外史**（另有 3 部筹备中）。本文件是「西游记」的 CLAIMS 数字块（G11 默认 claimsFile）；三国、红楼梦、金瓶梅与儒林外史各自的数字块见 `README-sanguo.md` / `README-hongloumeng.md` / `README-jinpingmei.md` / `README-rulinsh.md`。
 >
 > 本文件由母版模板生成。**数字块（CLAIMS）由 `node OS/gates/gen-claims.mjs` 机生成，勿手改**（G11 对拍）。
 
