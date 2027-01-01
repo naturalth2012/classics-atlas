@@ -283,6 +283,45 @@ try {
   ok(await ev(`document.documentElement.scrollWidth <= window.innerWidth + 5`), '窄屏 390px 无横向页面溢出')
   await shot('08-entries-narrow-390.png')
 
+  // ── 图谱拖拽（pan）竞态回归（2027-01-01 用户实测白屏）：pointerdown→move→up 在同一任务内同步派发，
+  // setView 的 updater 延迟到渲染期才执行；若 updater 读可变 ref pan.current，pointerup 已把它置 null →
+  // 渲染期 TypeError → 无错误边界时整棵 React 树卸载 → 整个插件白屏。修复后必须在事件期捕获局部快照。
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false })
+  await send('Page.navigate', { url: `${BASE}/?graph=${Date.now()}#work=rulinsh&tab=graph` })
+  await sleep(2500)
+  ok(await ev(`(() => { if (document.querySelector('.jcp-graphsvg')) return 'deep'; const tb = [...document.querySelectorAll('[role="tab"]')].find(x => (x.innerText || '').includes('图谱')); if (!tb) return ''; tb.click(); return 'click'; })()`) !== '', '进入儒林外史图谱 tab（hash 深链直达或点入）')
+  await sleep(1500)
+  ok(await ev(`!!document.querySelector('.jcp-graphsvg')`), '图谱 tab 渲染出 SVG 关系图与力导向节点')
+  const errsBefore = await ev(`window.__UI_ERRORS__.length`)
+  const excBefore = exceptions.length
+  await ev(`(() => {
+    const svg = document.querySelector('.jcp-graphsvg')
+    if (!svg) return false
+    const fire = (type, x, y) => { try { svg.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true })) } catch {} }
+    // 合成 PointerEvent 无活跃 pointer，真实 setPointerCapture 会抛 NotFoundError 污染错误计数——仅测试期对实例打桩，finally 还原
+    svg.setPointerCapture = function () {}
+    try {
+      fire('pointerdown', 700, 480)
+      fire('pointermove', 760, 430)
+      fire('pointermove', 820, 380)
+      fire('pointerup', 820, 380)
+    } finally {
+      delete svg.setPointerCapture
+    }
+    return true
+  })()`)
+  await sleep(800)
+  const panState = await ev(`(() => { const g = document.querySelector('.jcp-graphsvg g'); const t = g ? (g.getAttribute('transform') || '') : ''; const m = t.match(/translate\\(([-\\d.]+)[,\\s]+([-\\d.]+)\\)/); const root = document.getElementById('root'); return { alive: !!document.querySelector('.jcp-graphsvg'), rootChildren: root ? root.children.length : 0, tx: m ? Number(m[1]) : 0, ty: m ? Number(m[2]) : 0, errors: window.__UI_ERRORS__.length }; })()`)
+  if (panState.errors !== errsBefore || exceptions.length !== excBefore) {
+    console.log('  DEBUG 拖拽新增 window 错误:', JSON.stringify(await ev(`(window.__UI_ERRORS__ || []).slice(-2)`)))
+    console.log('  DEBUG 拖拽新增 exception:', exceptions.slice(excBefore).join(' || ').slice(0, 600))
+  }
+  ok(panState.alive && panState.rootChildren > 0, 'pointerdown→move→up 同步拖拽序列后插件树未卸载（无白屏）')
+  ok(panState.errors === errsBefore, `拖拽过程零新增 window 错误（+${panState.errors - errsBefore}）`)
+  ok(exceptions.length === excBefore, '拖拽过程零新增 Runtime.exceptionThrown')
+  ok(Math.abs(panState.tx) > 5 || Math.abs(panState.ty) > 5, `拖拽后视图实际平移（transform ${panState.tx},${panState.ty}，非零证明 pan 功能生效）`)
+  await shot('09-graph-pan-drag.png')
+
   ok(await ev(`window.__UI_ERRORS__.length`) === 0, '全程 window.__UI_ERRORS__ 为 0')
   ok(exceptions.length === 0, '全程 Chrome Runtime.exceptionThrown 为 0')
 } catch (e) {

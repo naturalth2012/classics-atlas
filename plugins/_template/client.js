@@ -4330,7 +4330,6 @@ function QuizView(props) {
       const [hover, setHover] = React.useState(null)
       const [view, setView] = React.useState({ x: 0, y: 0, k: 1 })
       const [err, setErr] = React.useState(null)
-      const drag = React.useRef(null)
       const pan = React.useRef(null)
       const [onOpen, setOnOpen] = React.useState(null)
 
@@ -4560,12 +4559,14 @@ function QuizView(props) {
         ev.currentTarget.setPointerCapture?.(ev.pointerId)
       }
       const onPointerMove = (ev) => {
-        if (!pan.current) return
-        setView((v) => ({
-          ...v,
-          x: pan.current.ox + (ev.clientX - pan.current.sx),
-          y: pan.current.oy + (ev.clientY - pan.current.sy),
-        }))
+        // setView 的 updater 被推迟到下一次渲染才执行；期间 pointerup 可能已把 pan.current 置 null，
+        // 渲染期读 null.ox 会抛 TypeError，无错误边界时整棵 React 树卸载 = 白屏（2027-01-01 用户实测）。
+        // 因此必须在事件期同步捕获快照，updater 只读局部闭包值，绝不读可变 ref。
+        const p = pan.current
+        if (!p) return
+        const nx = p.ox + (ev.clientX - p.sx)
+        const ny = p.oy + (ev.clientY - p.sy)
+        setView((v) => ({ ...v, x: nx, y: ny }))
       }
       const onPointerUp = () => { pan.current = null }
 

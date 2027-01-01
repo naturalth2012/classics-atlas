@@ -8,7 +8,7 @@
 
 ## 一、已实现能力（当前状态：单插件五本就绪书 + 三本就绪筹备书）
 
-- 插件包：`@naturalth2012/classics-atlas`（version `0.1.4`，已发布上线：代码提交 `6907927`、市场索引提交 `bf0762f`，GitHub Pages 与 DSH 市场实测同步）。
+- 插件包：`@naturalth2012/classics-atlas`（version `0.1.5`，已发布上线；0.1.5 为图谱拖拽 pan 竞态白屏修复版，根因/复现/验证/回滚见 progress/releases/2027-01-01-rulinsh.md §8）。
 - 书架 **8 部**：已就绪 **5 部**（西游记 / 三国演义 / 红楼梦 / 金瓶梅 / **儒林外史**），筹备中不可点入 **3 部**（山海经 / 水浒传 / 聊斋志异）。
 
 ### 1.1 Host 半部（`plugins/_template/index.js`）
@@ -52,7 +52,7 @@
 | 门禁自证 | `selftest.mjs` **110 项**（含 G11 篇目行 golden/mutant、G13 anthology ENTRIES golden 与 WORKS 冒充 mutant、V5 全门禁同时通过） | ✅ |
 | 契约与工具 | `contract-fields.json` v1.5.1（含 `entries` / `creatures`）；`gen-claims.mjs`（选集 `entries>0` 时追加「篇目」行）；`start-work.mjs` 仅供骨架参考（儒林采用数据先行后原子转 enforce，见 ADR-0063） | ✅ |
 | 母版单向流 | `stamp-template.mjs` 盖章 + `refresh-work.mjs` 刷新实例（只替换 `SKELETON`，`data/<workId>/*.js` 不在骨架清单内永不覆盖） | ✅（G1） |
-| 语义与浏览器验证 | 实例 `selfcheck.mjs`（684 项）+ `probe.mjs`（49 项）+ 各书 `_verify-*.mjs` 探针；儒林另附一键自包含真实无头 Edge E2E `_verify-rulinsh-browser.mjs`（真实 `client.js` + 真实 Host 路由 handler） | ✅ |
+| 语义与浏览器验证 | 实例 `selfcheck.mjs`（686 项）+ `probe.mjs`（50 项）+ 各书 `_verify-*.mjs` 探针；儒林另附一键自包含真实无头 Edge E2E `_verify-rulinsh-browser.mjs`（31 项，含图谱拖拽 pan 竞态回归；真实 `client.js` + 真实 Host 路由 handler） | ✅ |
 
 ---
 

@@ -86,6 +86,8 @@ ok(/if \(entries\.length\) TABS\.push\(\['entries'/.test(client) && client.inclu
 ok(/const HASH_TAB_IDS = \[[\s\S]*'entries'[\s\S]*\]/.test(client), 'HASH_TAB_IDS 包含 entries')
 ok(/const HASH_DRAWER_KINDS = \[[\s\S]*'entry'[\s\S]*\]/.test(client), 'HASH_DRAWER_KINDS 包含 entry')
 ok(client.includes('entryDetailView') && client.includes('setEntryTheme'), '单篇详情与母题过滤闭环存在')
+ok(client.includes('const p = pan.current') && !/setView\(\s*\(v\)\s*=>\s*\(\{[^}]*pan\.current/.test(client),
+  '图谱 pan：事件期捕获快照，updater 内不引用可变 ref（防渲染期 null 解引用白屏）')
 
 // 人物记录的关键字段必须有渲染入口（记录字段多、面板只显示 name/summary 是曾经的缺陷）
 for (const field of ['summary', 'details', 'fate', 'tags', 'alias', 'canon', 'relations', 'factionLabel']) {

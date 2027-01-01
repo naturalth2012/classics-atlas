@@ -168,6 +168,8 @@ assert(!client.includes('setTab(parsed.tab); return'), 'hash 深链恢复 tab �
 assert(client.includes('encodeHashState({ work: workId, tab, open })') && client.includes('out.work = work'), 'hash 编码含 work 参数且解析端白名单校验 work（冷启动深链回归）')
 assert(client.includes("const HASH_DRAWER_KINDS = ['character', 'entry']"), 'HASH_DRAWER_KINDS 与 Reader 实际渲染的抽屉类型严格一致（无死抽屉白名单）')
 assert(client.includes("addEventListener('popstate'"), '浏览器前进后退 popstate 同步 tab 与抽屉')
+assert(client.includes('const p = pan.current'), '图谱 pan 在事件期同步捕获快照（updater 不延迟读 ref）')
+assert(!/setView\(\s*\(v\)\s*=>\s*\(\{[^}]*pan\.current/.test(client), 'setView updater 内不引用 pan.current（渲染期才执行，遇 pointerup 置空即 null 解引用白屏——2027-01-01 用户实测回归）')
 
 // ── 计算层（compute.js）：结果必须可复算，且必须带范围声明 ──────
 //
