@@ -62,5 +62,12 @@ node progress/reports/_runtime-smoke.mjs           → 通过
 - 索引提交 `3b3625f`（`docs/index.json` 固定到 `ddae6f4`，version 0.1.3 / engines `^0.4.0-rc.1`）已推送
 - GitHub Pages `https://naturalth2012.github.io/classics-atlas/index.json` 实测 HTTP 200，
   `version 0.1.3`、`commit ddae6f4`、中文描述「4 部已就绪（西游记 / 三国演义 / 红楼梦 / 金瓶梅）+ 4 部筹备中」
-- **npm 未发布**：`npm publish` 返回 `ENEEDAUTH`（本机 npm 未登录，无 NPM_TOKEN）。需 `npm login`
-  后执行 `cd plugins/classics && npm publish --registry https://registry.npmjs.org`
+- **npm 未发布（且历史上从未发布过）**：`npm view @naturalth2012/classics-atlas --registry https://registry.npmjs.org`
+  返回 **404**，`npm search @naturalth2012` 0 条；本机 `~/.npmrc` 只有 `registry=https://registry.npmmirror.com`，
+  无 authToken，无 `NPM_TOKEN`/`NODE_AUTH_TOKEN`，`npm whoami` 两个 registry 均 `ENEEDAUTH`。
+  `progress/releases/2026-12-19-release-prep.md` 已记录「npm 未发布：本机 npm 未登录，无法 npm publish；
+  市场索引用 git 源固定 commit 规避了这一点」。**DSH 插件市场（`plugin_market list_indexes` 唯一索引
+  `https://naturalth2012.github.io/classics-atlas/index.json`）的安装源是 git，不需要 npm**；
+  实测 `plugin_market list_plugins` 显示 0.1.3、installedVersion 0.1.3、compatible=true、
+  install.target `git+https://github.com/naturalth2012/classics-atlas.git#ddae6f4...&path:/plugins/classics`。
+  若日后要发 npm，需先 `npm login --registry https://registry.npmjs.org`（npmmirror 只读镜像不收发布）。
