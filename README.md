@@ -24,7 +24,7 @@ node OS/tools/stamp-template.mjs   # 改完母版后盖章
 
 ## 现在做到哪
 
-- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，本地预升 version 0.1.4、已推送市场索引仍为 0.1.3，MIT）
+- 插件包：`@naturalth2012/classics-atlas`（`plugins/classics/`，version 0.1.4，已发布到 GitHub / Pages 市场索引，MIT）
 - 一个插件装多本书：**已就绪 5 本**（西游记 / 三国演义 / 红楼梦 / 金瓶梅 / 儒林外史），**筹备中 3 本**（山海经 / 水浒传 / 聊斋志异，占位卡片不可点入）
 - 能力：**17 个 Agent 工具 + 31 条路由**（1 条书架 exact + 30 条操作 prefix，其中 24 个 OPS 前缀与 6 条 AI 专用前缀）、面板二十余个标签页按各书数据显隐（儒林外史含选集篇目网格、母题过滤与单篇详情抽屉）
 - 可复算统计：关系中心性、图谱指标、史源构成、关卡缺口、妖怪存活率、判词聚合
